@@ -58,13 +58,18 @@ button{font:inherit;cursor:pointer}button:disabled{background:var(--sidebar);col
   .material-roles { grid-template-columns: minmax(0,1fr); }
   .material-character { display: none; }
 }</style>
-  <script defer src="../speech.js"></script>
+  <link rel="stylesheet" href="lesson-studio-play.css?v=1">
+  <script type="application/json" id="lesson-play-data">{"slug":"platform-change","title":"Диспетчерская платформ","lead":"Найди нужный рейс среди похожих объявлений, затем объясни попутчику, что произошло.","alt":"Две подруги с билетом смотрят на табло в железнодорожном вокзале","finish":"Маршрут уточнён","collection":"Сведения для попутчика","final":"Скажи попутчику по-китайски три вещи: билет уже найден, табло ты ещё не дочитала, ждать поезд нужно на пятой платформе.","model":"我已经找到车票了。我还没看完屏幕上的消息。我们去五号站台等车吧。","stages":[{"type":"board","title":"Первое объявление","prompt":"Найди строку, которая верно передаёт объявление. Важно сверить поезд и новую платформу.","clue":{"zh":"请注意，去上海的G18次列车改到三号站台。请拿好车票，去三号站台等车。","ru":"Внимание, поезд G18 в Шанхай перенесли на третью платформу. Приготовьте билет и ждите поезд на третьей платформе."},"answer":"g18-3","choices":[{"id":"g18-8","cells":["G18","上海","8"],"feedback":"Поезд и город совпали. После 改到 назвали другую платформу."},{"id":"d52-3","cells":["D52","天津","3"],"feedback":"Платформа совпала. Проверь номер поезда и город."},{"id":"g18-3","cells":["G18","上海","3"]}],"fact":["G18 → 上海","3 号站台"],"success":"改到三号站台 означает «перенесли на третью платформу»."},{"type":"board","title":"Второе объявление","prompt":"Объявили ещё один поезд. Что нужно обновить на табло?","clue":{"zh":"请注意，去天津的D52次列车改到五号站台。请拿好车票。","ru":"Внимание, поезд D52 в Тяньцзинь перенесли на пятую платформу. Приготовьте билеты."},"answer":"d52-5","choices":[{"id":"d52-5","cells":["D52","天津","5"]},{"id":"g18-5","cells":["G18","上海","5"],"feedback":"Верный номер платформы, но эта строка про другой поезд."},{"id":"d52-3","cells":["D52","天津","3"],"feedback":"Это нужный поезд. Переслушай число после 改到."}],"fact":["D52 → 天津","5 号站台"],"success":"На пятую платформу перенесли D52. Строку G18 менять не нужно."},{"type":"assemble","title":"Действие и результат","prompt":"Собери фразу «Я слушала объявление, но не поняла его».","tokens":[["notlisten","没听广播"],["me","我"],["notunderstand","没听懂"],["but","，可是"],["listen","听了广播"]],"solution":["me","listen","but","notunderstand"],"hint":"Действие было: 听了广播. После 可是 скажи, какого результата не получилось достичь.","example":{"zh":"我听了广播，可是没听懂。"},"success":"听了 — действие было. 没听懂 — результат не достигнут."},{"title":"Что делать дальше","prompt":"Предложи попутчику пойти на пятую платформу ждать поезд.","answer":"go","choices":[{"id":"found","label":"我们找到五号站台了。","feedback":"找到 означает «нашли». Нам нужно предложить следующий шаг."},{"id":"go","label":"我们去五号站台等车吧。","feedback":""},{"id":"buy","label":"我们去五号站台买票吧。","feedback":"Направление правильное. 等车 — ждать поезд, а 买票 — покупать билет."}],"fact":["Следующий шаг","去五号站台等车"],"success":"去五号站台 — куда идём, 等车 — зачем."}],"listeningFile":"step-1"}</script>
   <script type="application/json" id="lesson-data">{"name":"Лера","title":"Смена платформы: успеть на поезд","intro":"Разберись, что объявили на вокзале, и объясни попутчику, что ты уже сделала и что ещё предстоит.","pinyin":false,"theme":"station","words":[["站台","","платформа"],["广播","","объявление по громкой связи"],["改到","","перенести, изменить на"],["检票","","проверять билеты"],["屏幕","","экран, табло"],["拿好","","держать наготове, как следует взять"]],"patterns":[["我去售票处买票。","","Я иду в кассу за билетом. 买票 объясняет, зачем я иду."],["我买到票了。","","Мне удалось купить билет. 到 сообщает о результате."],["我听了广播，可是没听懂。","","Я слушала объявление, но не поняла. 没 относится к результату 听懂."],["我还没看完。","","Я ещё не дочитала или не досмотрела. 完 показывает завершение действия."]],"dialogue":[["Линь","你买到票了吗？","","Ты смогла купить билет?"],["Юэ","买到了。我去屏幕前看一下站台号。","","Да. Пойду к табло посмотрю номер платформы."],["Линь","你听懂刚才的广播了吗？","","Ты поняла, что только что объявили?"],["Юэ","我听了，可是没听懂。你听懂了吗？","","Я слушала, но не поняла. А ты поняла?"],["Линь","听懂了。我们的车改到八号站台了。","","Да. Наш поезд перенесли на восьмую платформу."],["Юэ","好！我找到车票了。我们去八号站台等车吧。","","Хорошо! Я нашла билет. Пойдём ждать поезд на восьмой платформе."]],"quiz":[{"question":"Нужен ответ «Я слушала объявление, но не поняла его». Какой вариант подходит?","options":[["我没听广播。"],["我听了广播，可是没听懂。"],["我听懂了广播。"]],"answer":1,"reason":"听了 сообщает о действии, а 没听懂 — о результате, которого не удалось достичь."},{"question":"Попутчик сообщает, что ещё не дочитал сообщение. Как он скажет это по-китайски?","options":[["我还没看完这条消息。"],["我还没找到车票。"],["我已经看完这条消息了。"]],"answer":0,"reason":"看完 означает «дочитать» или «досмотреть». 还没 показывает, что действие пока не завершено."},{"question":"Кассир сообщил, что касса закрыта и здесь сейчас нельзя купить билет. Как сказать это попутчику?","options":[["我买到票了。"],["我去售票处买票。"],["这里现在买不了票。"]],"answer":2,"reason":"买不了 выражает невозможность в этих обстоятельствах. 没买到 сообщает, что покупка пока не удалась."},{"question":"Как сказать «Пойдём на третью платформу ждать поезд»?","options":[["我们找到三号站台了。"],["我们去三号站台等车吧。"],["我们看完车票了。"]],"answer":1,"reason":"В конструкции 去 + место + действие 等车 отвечает на вопрос, зачем мы идём."}],"listening":["Какой номер у поезда?","На какую платформу его перенесли?","Что просят держать наготове?"],"roleplay":{"intro":"Один игрок — пассажир, другой — сотрудник вокзала. Пассажир сначала говорит, что уже получилось, затем уточняет платформу и сообщает свой следующий шаг. Во втором раунде поменяйтесь ролями.","cards":[{"title":"Смена платформы","facts":["Поезд G18","Билет уже найден","Табло ещё не прочитано","Сотрудник знает, что поезд перенесли на платформу №3"]},{"title":"Объявление не разобрали","facts":["Поезд D52","Билет уже куплен","Пассажир слушал объявление и не понял его","Сотрудник сообщает номер новой платформы — №5"]}],"challenge":"В финальном раунде сотрудник говорит, что касса закрыта. Объясни разницу между «пока не удалось купить билет» и «здесь сейчас нельзя его купить»."},"homework":"Напиши четыре реплики мини-диалога о смене платформы. В первой скажи, зачем идёшь к табло, во второй — что уже нашла, в третьей — что ещё не успела дочитать, в четвёртой — куда пойдёшь ждать поезд. Используй 去…看, 找到, 还没看完 и 去…等车. Затем прочитай диалог вслух.","back":"../index.html","listenText":["请注意，去上海的G18次列车改到三号站台。请拿好车票，去三号站台等车。",""]}</script>
 </head>
 <body>
   <a class="skip" href="#lesson-material">Перейти к уроку</a>
   <main id="lesson-material"><noscript>Включи JavaScript, чтобы открыть задания урока.</noscript></main>
-  <script type="module">const lesson = JSON.parse(document.querySelector("#lesson-data").textContent);
+  <script type="module">
+import {lessonAudio, startLessonGame} from "./lesson-studio-play.js?v=1";
+
+const play = JSON.parse(document.querySelector("#lesson-play-data").textContent);
+const lesson = JSON.parse(document.querySelector("#lesson-data").textContent);
 const page = document.querySelector("#lesson-material");
 const esc = value => String(value ?? "").replace(/[&<>"']/g, char =>
   ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
@@ -113,8 +118,9 @@ page.innerHTML = `<header class="material-top">
     <div><p class="caption">${esc(lesson.name)} · 60 минут</p><h1>${esc(lesson.title)}</h1><p>${esc(lesson.intro)}</p></div>
     <span lang="zh" class="material-character" aria-hidden="true">${{ field: "球", station: "站", routine: "日" }[lesson.theme]}</span>
   </section>
-  <nav aria-label="Разделы урока" class="material-nav">${lesson.warmup ? '<a href="#warmup">Разминка</a>' : ""}<a href="#phrases">Слова и фразы</a><a href="#dialogue">Диалог</a>
+  <nav aria-label="Разделы урока" class="material-nav"><a href="#lesson-play">Игра</a>${lesson.warmup ? '<a href="#warmup">Разминка</a>' : ""}<a href="#phrases">Слова и фразы</a><a href="#dialogue">Диалог</a>
     <a href="#practice">Практика</a><a href="#listening">На слух</a><a href="#speaking">По ролям</a><a href="#homework">Домашнее</a></nav>
+  <section class="lesson-play" id="lesson-play" aria-labelledby="lesson-play-title"></section>
   ${warmup()}
   ${block("phrases", "Слова и фразы", `<div class="material-words">${lesson.words.map(phrase).join("")}</div>
     <div class="material-patterns">${lesson.patterns.map(phrase).join("")}</div>`)}
@@ -122,8 +128,7 @@ page.innerHTML = `<header class="material-top">
     `<div><strong>${esc(speaker)}</strong>${phrase(line)}</div>`).join("")}</div>`)}
   ${block("practice", "Выбери подходящую фразу", quiz())}
   ${block("listening", "Послушай и ответь", `<p>Послушай реплику дважды и ответь на вопросы.</p>
-    <div class="actions material-listen-actions"><button type="button" class="button primary" id="lesson-listen">Прослушать текст</button>
-      <p class="caption" role="status" id="lesson-listen-status"></p></div>
+    <div class="material-listen-actions" id="lesson-listen"></div>
     ${list(lesson.listening)}
     <details class="material-transcript"><summary>Текст для чтения</summary>${phrase(lesson.listenText)}</details>`)}
   ${block("speaking", "Сыграйте по ролям", `<p>${esc(lesson.roleplay.intro)}</p>
@@ -166,21 +171,19 @@ pinyin?.addEventListener("click", () => {
   const hidden = page.classList.toggle("material-no-pinyin");
   pinyin.setAttribute("aria-pressed", String(!hidden));
 });
-const listenButton = document.querySelector("#lesson-listen");
-const listenStatus = document.querySelector("#lesson-listen-status");
-listenButton.addEventListener("click", async () => {
-  const voices = window.LearningSpeech ?? window.AskarSpeech;
-  listenButton.disabled = true;
-  listenStatus.textContent = "Запускаем озвучку…";
-  try {
-    const played = await voices?.speak(lesson.listenText[0]);
-    listenStatus.textContent = played ? "Готово. Можно прослушать ещё раз." : "Китайский голос недоступен. Открой текст для чтения.";
-  } catch {
-    listenStatus.textContent = "Озвучка не запустилась. Открой текст для чтения.";
-  } finally {
-    listenButton.disabled = false;
-  }
-});
+const listeningSlot = document.querySelector("#lesson-listen");
+const player = lessonAudio(play, play.listeningFile, "Озвучка для аудирования");
+listeningSlot.append(player);
+player.addEventListener("error", () => {
+  const status = document.createElement("p");
+  status.className = "caption";
+  status.setAttribute("role", "status");
+  status.textContent = "Аудио не загрузилось. Текст доступен ниже.";
+  listeningSlot.append(status);
+  document.querySelector("#listening details").open = true;
+}, {once: true});
+
+startLessonGame(document.querySelector("#lesson-play"), play);
 </script>
 </body>
 </html>
