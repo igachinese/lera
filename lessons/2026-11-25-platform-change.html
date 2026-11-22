@@ -3,187 +3,47 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f6f7f4">
-  <title>Смена платформы: успеть на поезд · Китайский</title>
-  <style>:root{--paper:#f6f7f4;--surface:#fffefb;--white:#fff;--ink:#233730;--muted:#515f58;--line:#dce4d8;--line-strong:#a7b8ad;--green:#27634e;--green-soft:#eaf1e9;--green-deep:#194b3a;--moss:#a3bcab;--blue:#e5edf5;--blue-ink:#285779;--sand:#f7ecdb;--sand-ink:#765522;--sidebar:#f0f3ed;--clay-ink:#943528;--focus:#ad4c24;--radius:.9rem;--type:Manrope,system-ui,"Segoe UI",sans-serif;--han:"Noto Sans SC","Microsoft YaHei",sans-serif;color-scheme:light}
-*{box-sizing:border-box}html,body{overflow-x:clip}body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.55 var(--type)}
-h1,h2,h3,p{margin:0}h1,h2,h3{line-height:1.17;overflow-wrap:break-word}h1{font-size:clamp(1.8rem,5.8vw,3rem);letter-spacing:-.04em}h2{font-size:1.35rem}a{color:var(--green);text-underline-offset:.2em}[lang=zh]{font-family:var(--han)}
-button{font:inherit;cursor:pointer}button:disabled{background:var(--sidebar);color:var(--muted);cursor:wait}a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--focus);outline-offset:3px}[hidden]{display:none!important}
-.skip{position:fixed;top:.5rem;left:.5rem;translate:0 -160%;z-index:2}.skip:focus{translate:0;background:var(--surface);padding:.5rem .75rem}
-.actions{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap}.button{min-height:2.75rem;display:inline-flex;justify-content:center;align-items:center;padding:.45rem .75rem;color:var(--green);background:var(--surface);border:1px solid var(--line-strong);border-radius:.5rem;text-decoration:none;font-size:.94rem;font-weight:650}.button:hover{background:var(--green-soft)}.button.primary{color:var(--white);background:var(--green)}.button.primary:not(:disabled):hover{background:var(--green-deep)}.button.quiet{background:transparent}
-.panel{border:1px solid var(--line);background:var(--surface);border-radius:var(--radius);min-width:0}.caption{color:var(--muted);font-size:.9rem}.material-listen-actions{margin-top:.8rem}.material-transcript{border-top:1px solid var(--line);padding-top:.6rem}.material-transcript summary{min-height:2.4rem;cursor:pointer}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
-.material-page { max-width: 58rem; margin: 0 auto; padding: 1.15rem clamp(1rem, 4vw, 2rem) 3rem; }
-.material-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .5rem; padding-bottom: 1rem; }
-.material-intro { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .8rem; background: var(--green-soft); padding: clamp(1.1rem, 4vw, 2rem); border-radius: var(--radius); }
-.material-station .material-intro { background: var(--blue); }
-.material-routine .material-intro { background: var(--sand); }
-.material-intro h1 { margin: .32rem 0 .65rem; }
-.material-intro p:last-child { max-width: 36rem; }
-.material-character { color: var(--green); font-size: clamp(2.8rem, 14vw, 7rem); line-height: 1; padding: .2rem; }
-.material-station .material-character { color: var(--blue-ink); }
-.material-routine .material-character { color: var(--sand-ink); }
-.material-nav { display: flex; flex-wrap: wrap; gap: .2rem 1rem; margin: .65rem 0 1.05rem; }
-.material-nav a { display: inline-flex; min-height: 2.6rem; align-items: center; font-size: .95rem; }
-.material-block { padding: clamp(.95rem, 3vw, 1.45rem); margin-bottom: .9rem; scroll-margin-top: .8rem; }
-.material-block h2 { margin-bottom: .9rem; }
-.material-block h3 { margin: .95rem 0 .35rem; }
-.material-block ul { margin-block: .65rem; padding-left: 1.3rem; }
-.material-block li + li { margin-top: .35rem; }
-.material-words { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: .75rem; }
-.material-words .material-phrase { background: var(--sidebar); border-radius: .5rem; padding: .62rem .72rem; }
-.material-phrase { display: grid; gap: .12rem; overflow-wrap: anywhere; }
-.material-phrase [lang="zh"] { font-size: 1.16rem; }
-.material-pinyin { display: block; color: var(--green); font-size: .92rem; }
-.material-no-pinyin .material-pinyin { display: none; }
-.material-patterns, .material-dialogue { display: grid; gap: .6rem; margin-top: .8rem; }
-.material-patterns .material-phrase { border-left: 3px solid var(--moss); padding: .35rem .65rem; }
-.material-dialogue > div { display: grid; grid-template-columns: minmax(5rem, .22fr) minmax(0, 1fr); align-items: start; gap: .5rem; border-top: 1px solid var(--line); padding-top: .55rem; }
-.material-block fieldset { border: 0; border-bottom: 1px solid var(--line); margin: 0 0 1.1rem; min-width: 0; padding: 0 0 1rem; }
-.material-block legend { font-weight: 650; margin-bottom: .5rem; }
-.material-options { display: grid; gap: .35rem; }
-.material-options label { display: flex; align-items: center; min-height: 2.7rem; gap: .65rem; padding: .35rem .58rem; border: 1px solid var(--line); border-radius: .46rem; cursor: pointer; }
-.material-options label:focus-within { outline: 2px solid var(--focus); }
-.material-options label:has(input:checked) { background: var(--green-soft); border-color: var(--moss); }
-.material-options input[type=radio] { accent-color: var(--green); flex: none; width: 1.15rem; height: 1.15rem; min-height: 0; padding: 0; margin: 0; }
-.material-feedback, .material-result { margin-top: .6rem; }
-.material-feedback[data-result="retry"] { color: var(--clay-ink); }
-.material-feedback[data-result="correct"] { color: var(--green-deep); }
-.material-roles { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .6rem; margin: .7rem 0; }
-.material-roles details { border: 1px solid var(--line); border-radius: .48rem; padding: .45rem .6rem; }
-.material-roles summary { cursor: pointer; min-height: 2.35rem; padding-top: .35rem; font-weight: 650; }
-
-@media (max-width:34rem) {
-  .material-words { grid-template-columns: repeat(2,minmax(0,1fr)); }
-  .material-roles { grid-template-columns: minmax(0,1fr); }
-  .material-character { display: none; }
-}</style>
-  <link rel="stylesheet" href="lesson-studio-play.css?v=1">
-  <script type="application/json" id="lesson-play-data">{"slug":"platform-change","title":"Диспетчерская платформ","lead":"Найди нужный рейс среди похожих объявлений, затем объясни попутчику, что произошло.","alt":"Две подруги с билетом смотрят на табло в железнодорожном вокзале","finish":"Маршрут уточнён","collection":"Сведения для попутчика","final":"Скажи попутчику по-китайски три вещи: билет уже найден, табло ты ещё не дочитала, ждать поезд нужно на пятой платформе.","model":"我已经找到车票了。我还没看完屏幕上的消息。我们去五号站台等车吧。","stages":[{"type":"board","title":"Первое объявление","prompt":"Найди строку, которая верно передаёт объявление. Важно сверить поезд и новую платформу.","clue":{"zh":"请注意，去上海的G18次列车改到三号站台。请拿好车票，去三号站台等车。","ru":"Внимание, поезд G18 в Шанхай перенесли на третью платформу. Приготовьте билет и ждите поезд на третьей платформе."},"answer":"g18-3","choices":[{"id":"g18-8","cells":["G18","上海","8"],"feedback":"Поезд и город совпали. После 改到 назвали другую платформу."},{"id":"d52-3","cells":["D52","天津","3"],"feedback":"Платформа совпала. Проверь номер поезда и город."},{"id":"g18-3","cells":["G18","上海","3"]}],"fact":["G18 → 上海","3 号站台"],"success":"改到三号站台 означает «перенесли на третью платформу»."},{"type":"board","title":"Второе объявление","prompt":"Объявили ещё один поезд. Что нужно обновить на табло?","clue":{"zh":"请注意，去天津的D52次列车改到五号站台。请拿好车票。","ru":"Внимание, поезд D52 в Тяньцзинь перенесли на пятую платформу. Приготовьте билеты."},"answer":"d52-5","choices":[{"id":"d52-5","cells":["D52","天津","5"]},{"id":"g18-5","cells":["G18","上海","5"],"feedback":"Верный номер платформы, но эта строка про другой поезд."},{"id":"d52-3","cells":["D52","天津","3"],"feedback":"Это нужный поезд. Переслушай число после 改到."}],"fact":["D52 → 天津","5 号站台"],"success":"На пятую платформу перенесли D52. Строку G18 менять не нужно."},{"type":"assemble","title":"Действие и результат","prompt":"Собери фразу «Я слушала объявление, но не поняла его».","tokens":[["notlisten","没听广播"],["me","我"],["notunderstand","没听懂"],["but","，可是"],["listen","听了广播"]],"solution":["me","listen","but","notunderstand"],"hint":"Действие было: 听了广播. После 可是 скажи, какого результата не получилось достичь.","example":{"zh":"我听了广播，可是没听懂。"},"success":"听了 — действие было. 没听懂 — результат не достигнут."},{"title":"Что делать дальше","prompt":"Предложи попутчику пойти на пятую платформу ждать поезд.","answer":"go","choices":[{"id":"found","label":"我们找到五号站台了。","feedback":"找到 означает «нашли». Нам нужно предложить следующий шаг."},{"id":"go","label":"我们去五号站台等车吧。","feedback":""},{"id":"buy","label":"我们去五号站台买票吧。","feedback":"Направление правильное. 等车 — ждать поезд, а 买票 — покупать билет."}],"fact":["Следующий шаг","去五号站台等车"],"success":"去五号站台 — куда идём, 等车 — зачем."}],"listeningFile":"step-1"}</script>
-  <script type="application/json" id="lesson-data">{"name":"Лера","title":"Смена платформы: успеть на поезд","intro":"Разберись, что объявили на вокзале, и объясни попутчику, что ты уже сделала и что ещё предстоит.","pinyin":false,"theme":"station","words":[["站台","","платформа"],["广播","","объявление по громкой связи"],["改到","","перенести, изменить на"],["检票","","проверять билеты"],["屏幕","","экран, табло"],["拿好","","держать наготове, как следует взять"]],"patterns":[["我去售票处买票。","","Я иду в кассу за билетом. 买票 объясняет, зачем я иду."],["我买到票了。","","Мне удалось купить билет. 到 сообщает о результате."],["我听了广播，可是没听懂。","","Я слушала объявление, но не поняла. 没 относится к результату 听懂."],["我还没看完。","","Я ещё не дочитала или не досмотрела. 完 показывает завершение действия."]],"dialogue":[["Линь","你买到票了吗？","","Ты смогла купить билет?"],["Юэ","买到了。我去屏幕前看一下站台号。","","Да. Пойду к табло посмотрю номер платформы."],["Линь","你听懂刚才的广播了吗？","","Ты поняла, что только что объявили?"],["Юэ","我听了，可是没听懂。你听懂了吗？","","Я слушала, но не поняла. А ты поняла?"],["Линь","听懂了。我们的车改到八号站台了。","","Да. Наш поезд перенесли на восьмую платформу."],["Юэ","好！我找到车票了。我们去八号站台等车吧。","","Хорошо! Я нашла билет. Пойдём ждать поезд на восьмой платформе."]],"quiz":[{"question":"Нужен ответ «Я слушала объявление, но не поняла его». Какой вариант подходит?","options":[["我没听广播。"],["我听了广播，可是没听懂。"],["我听懂了广播。"]],"answer":1,"reason":"听了 сообщает о действии, а 没听懂 — о результате, которого не удалось достичь."},{"question":"Попутчик сообщает, что ещё не дочитал сообщение. Как он скажет это по-китайски?","options":[["我还没看完这条消息。"],["我还没找到车票。"],["我已经看完这条消息了。"]],"answer":0,"reason":"看完 означает «дочитать» или «досмотреть». 还没 показывает, что действие пока не завершено."},{"question":"Кассир сообщил, что касса закрыта и здесь сейчас нельзя купить билет. Как сказать это попутчику?","options":[["我买到票了。"],["我去售票处买票。"],["这里现在买不了票。"]],"answer":2,"reason":"买不了 выражает невозможность в этих обстоятельствах. 没买到 сообщает, что покупка пока не удалась."},{"question":"Как сказать «Пойдём на третью платформу ждать поезд»?","options":[["我们找到三号站台了。"],["我们去三号站台等车吧。"],["我们看完车票了。"]],"answer":1,"reason":"В конструкции 去 + место + действие 等车 отвечает на вопрос, зачем мы идём."}],"listening":["Какой номер у поезда?","На какую платформу его перенесли?","Что просят держать наготове?"],"roleplay":{"intro":"Один игрок — пассажир, другой — сотрудник вокзала. Пассажир сначала говорит, что уже получилось, затем уточняет платформу и сообщает свой следующий шаг. Во втором раунде поменяйтесь ролями.","cards":[{"title":"Смена платформы","facts":["Поезд G18","Билет уже найден","Табло ещё не прочитано","Сотрудник знает, что поезд перенесли на платформу №3"]},{"title":"Объявление не разобрали","facts":["Поезд D52","Билет уже куплен","Пассажир слушал объявление и не понял его","Сотрудник сообщает номер новой платформы — №5"]}],"challenge":"В финальном раунде сотрудник говорит, что касса закрыта. Объясни разницу между «пока не удалось купить билет» и «здесь сейчас нельзя его купить»."},"homework":"Напиши четыре реплики мини-диалога о смене платформы. В первой скажи, зачем идёшь к табло, во второй — что уже нашла, в третьей — что ещё не успела дочитать, в четвёртой — куда пойдёшь ждать поезд. Используй 去…看, 找到, 还没看完 и 去…等车. Затем прочитай диалог вслух.","back":"../index.html","listenText":["请注意，去上海的G18次列车改到三号站台。请拿好车票，去三号站台等车。",""]}</script>
+  <meta name="theme-color" content="#286a63">
+  <title>Смена платформы · Китайский</title>
+  <link rel="stylesheet" href="lesson-studio-v2.css">
+  <link rel="preload" as="image" href="media/platform-change/studio/hero.webp">
+  <script type="application/json" id="lesson-content">{"file":"2026-11-25-platform-change.html","slug":"platform-change","name":"Лера","title":"Смена платформы","hero":"Две подруги с билетом смотрят на табло в китайском вокзале","accent":"#286a63","intro":"На вокзале поменяли платформу. Сверь объявления с табло и объясни попутчице, что уже сделано и куда теперь идти.","go":"На вокзал","theme":"Вокзал","finish":"Маршрут подтверждён","success":"Ты сверила рейсы с табло и смогла объяснить следующий шаг.","hook":{"zh":"请注意，站台改了！你找到车票了吗？","py":"qǐng zhù yì  zhàn tái gǎi le  nǐ zhǎo dào chē piào le ma","ru":"Внимание, платформу поменяли! Ты нашла билет?","voice":"friend"},"words":[{"id":"platform","zh":"站台","py":"zhàn tái","ru":"платформа","parts":"站 — стоять, 台 — площадка. Представь площадку, на которой ждут поезд."},{"id":"announcement","zh":"广播","py":"guǎng bō","ru":"громкое объявление","parts":"广 — широкий, 播 — распространять. Объявление слышно по всему вокзалу."},{"id":"change","zh":"改到","py":"gǎi dào","ru":"перенести на","parts":"改 — изменить, 到 — до, к. 到 указывает новую точку назначения."},{"id":"check","zh":"检票","py":"jiǎn piào","ru":"проверять билеты","parts":"检 — проверять, 票 — билет. Представь билет у сканера."},{"id":"screen","zh":"屏幕","py":"píng mù","ru":"экран, табло","parts":"У 幕 внизу видно 巾 «ткань». Представь экран как полотно. Это подсказка для памяти."},{"id":"hold","zh":"拿好","py":"ná hǎo","ru":"держать наготове","parts":"В 拿 снизу 手 «рука». Здесь 好 — результат: билет уже крепко в руке."}],"tones":[{"clip":"platform","index":0,"tone":4,"why":"zhàn падает, а следующий слог tái поднимается."},{"clip":"announcement","index":0,"tone":3,"why":"В guǎng голос держится низко перед ровным bō."},{"clip":"screen","index":0,"tone":2,"why":"píng идёт вверх перед нисходящим mù."}],"secret":{"clip":"oneplatform","body":"В 一号站台 слог 一 звучит yí перед 号 (4-й тон). Вторая ловушка: 不去 произносится bú qù (2 + 4)."},"phrases":{"oneplatform":{"zh":"一号站台","py":"yí hào zhàn tái","ru":"первая платформа"},"me":{"zh":"我","py":"wǒ","ru":"я"},"wel":{"zh":"我们","py":"wǒ men","ru":"мы"},"heard":{"zh":"听了广播","py":"tīng le guǎng bō","ru":"слушала объявление"},"but":{"zh":"可是","py":"kě shì","ru":"но"},"notheard":{"zh":"没听懂","py":"méi tīng dǒng","ru":"не поняла на слух"},"still":{"zh":"还没","py":"hái méi","ru":"ещё не"},"read":{"zh":"看完","py":"kàn wán","ru":"дочитать до конца"},"message":{"zh":"屏幕上的消息","py":"píng mù shàng de xiāo xi","ru":"сообщение на табло"},"go5":{"zh":"去五号站台","py":"qù wǔ hào zhàn tái","ru":"идти на пятую платформу"},"wait":{"zh":"等车吧","py":"děng chē ba","ru":"давай подождём поезд"},"heardfull":{"zh":"我听了广播，可是没听懂。","py":"wǒ tīng le guǎng bō  kě shì méi tīng dǒng","ru":"Я слушала объявление, но не поняла."},"readfull":{"zh":"我还没看完屏幕上的消息。","py":"wǒ hái méi kàn wán píng mù shàng de xiāo xi","ru":"Я ещё не дочитала сообщение на табло."},"gofull":{"zh":"我们去五号站台等车吧。","py":"wǒ men qù wǔ hào zhàn tái děng chē ba","ru":"Давай пойдём на пятую платформу ждать поезд."},"found":{"zh":"我已经找到车票了。","py":"wǒ yǐ jīng zhǎo dào chē piào le","ru":"Я уже нашла билет."},"both":{"zh":"我已经找到车票了，可是还没看完屏幕上的消息。","py":"wǒ yǐ jīng zhǎo dào chē piào le  kě shì hái méi kàn wán píng mù shàng de xiāo xi","ru":"Я уже нашла билет, но ещё не дочитала сообщение на табло."},"foundq":{"zh":"你找到车票了吗？看完了吗？","py":"nǐ zhǎo dào chē piào le ma  kàn wán le ma","ru":"Ты нашла билет? Дочитала?","voice":"friend"},"heardq":{"zh":"你听懂刚才的广播了吗？","py":"nǐ tīng dǒng gāng cái de guǎng bō le ma","ru":"Ты поняла, что только что объявили?","voice":"friend"},"goq":{"zh":"我们的车改到五号站台了。现在去哪儿？","py":"wǒ men de chē gǎi dào wǔ hào zhàn tái le  xiàn zài qù nǎr","ru":"Наш поезд перенесли на пятую платформу. Куда теперь?","voice":"friend"},"pa1":{"zh":"请注意，去上海的G十八次列车改到三号站台。请拿好车票，去三号站台等车。","py":"qǐng zhù yì  qù shàng hǎi de G shí bā cì liè chē gǎi dào sān hào zhàn tái  qǐng ná hǎo chē piào  qù sān hào zhàn tái děng chē","ru":"Поезд G18 до Шанхая перенесли на третью платформу. Держите билеты при себе и ждите поезд на третьей платформе.","voice":"pa","reuse":"step-1"},"pa2":{"zh":"请注意，去天津的D五十二次列车改到五号站台。请拿好车票。","py":"qǐng zhù yì  qù tiān jīn de D wǔ shí èr cì liè chē gǎi dào wǔ hào zhàn tái  qǐng ná hǎo chē piào","ru":"Поезд D52 до Тяньцзиня перенесли на пятую платформу. Приготовьте билеты.","voice":"pa","reuse":"step-2"}},"bonus":{"type":"board","title":"Сверь табло","prompt":"Выбери строку, где совпали номер поезда, город и новая платформа.","rounds":[{"clip":"pa1","answer":"g3","choices":[["g8","G18","上海","8"],["d3","D52","天津","3"],["g3","G18","上海","3"]]},{"clip":"pa2","answer":"d5","choices":[["d5","D52","天津","5"],["g5","G18","上海","5"],["d3","D52","天津","3"]]}]},"builds":[{"key":"heard","task":"Скажи, что слушала объявление, но не поняла.","pieces":["me","heard","but","notheard"],"full":"heardfull"},{"key":"read","task":"Скажи, что ещё не дочитала сообщение на табло.","pieces":["me","still","read","message"],"full":"readfull"},{"key":"go","task":"Предложи ждать поезд на пятой платформе.","pieces":["wel","go5","wait"],"full":"gofull"}],"roles":[{"question":"heardq","task":"Скажи, что слушала объявление, но не поняла.","models":["heardfull"]},{"question":"foundq","task":"Объясни: билет уже нашла, но сообщение ещё не дочитала.","models":["both"]},{"question":"goq","task":"Предложи попутчице пойти на пятую платформу ждать поезд.","models":["gofull"]}],"teacher":{"can":"Сверяет номер, город и платформу по объявлению. Различает действие и достигнутый результат. Предлагает следующий шаг по-китайски.","warm":"Дайте два коротких объявления. При первом прослушивании Лера фиксирует только город, при втором — новую платформу.","extra":"Сыграйте сцену с закрытой кассой и сравните 没买到票 с 买不了票. Затем смените город и платформу в объявлении.","sound":"В 广播 низкий guǎng не должен остановить фразу. Отработайте gǎi dào как 3 + 4. Сравните yí hào и yì zhāng.","home":"Напиши четыре реплики о смене платформы с 去…看, 找到, 还没看完 и 去…等车. Прочитай вслух."},"praise":{"great":{"zh":"太棒了！","py":"tài bàng le","ru":"Здорово!"},"nice":{"zh":"真厉害！","py":"zhēn lì hai","ru":"Вот это да!"},"again":{"zh":"加油，再试一次！","py":"jiā yóu  zài shì yí cì","ru":"Давай, попробуй ещё раз!"},"passed":{"zh":"做得好！","py":"zuò de hǎo","ru":"Хорошая работа!"},"ready":{"zh":"继续加油！","py":"jì xù jiā yóu","ru":"Продолжай в том же духе!"}}}</script>
+  <script type="module" src="lesson-studio-v2.js"></script>
 </head>
-<body>
-  <a class="skip" href="#lesson-material">Перейти к уроку</a>
-  <main id="lesson-material"><noscript>Включи JavaScript, чтобы открыть задания урока.</noscript></main>
-  <script type="module">
-import {lessonAudio, startLessonGame} from "./lesson-studio-play.js?v=1";
-
-const play = JSON.parse(document.querySelector("#lesson-play-data").textContent);
-const lesson = JSON.parse(document.querySelector("#lesson-data").textContent);
-const page = document.querySelector("#lesson-material");
-const esc = value => String(value ?? "").replace(/[&<>"']/g, char =>
-  ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
-
-function phrase([chinese, pinyin, russian]) {
-  return `<div class="material-phrase"><span lang="zh">${esc(chinese)}</span>
-    ${pinyin ? `<span class="material-pinyin">${esc(pinyin)}</span>` : ""}
-    ${russian ? `<span class="caption">${esc(russian)}</span>` : ""}</div>`;
-}
-
-function block(id, title, content) {
-  return `<section class="panel material-block" id="${id}" aria-labelledby="${id}-title">
-    <h2 id="${id}-title">${title}</h2>${content}</section>`;
-}
-
-function list(values) {
-  return `<ul>${values.map(value => `<li>${esc(value)}</li>`).join("")}</ul>`;
-}
-
-function warmup() {
-  if (!lesson.warmup) return "";
-  return block("warmup", "Разминка на время", `<p>Скажи время по-китайски, потом открой карточку и проверь себя.</p>
-    <div class="material-roles">${lesson.warmup.map(([title, ...line]) => `<details><summary>${esc(title)}</summary>${phrase(line)}</details>`).join("")}</div>`);
-}
-
-function quiz() {
-  const questions = lesson.quiz.map(({ question, options }, index) =>
-    `<fieldset><legend>${esc(question)}</legend><div class="material-options">
-      ${options.map(([answer, pinyin], n) => `<label><input type="radio" name="q${index}" value="${n}">
-        <span>${esc(answer)}${pinyin ? `<span class="material-pinyin">${esc(pinyin)}</span>` : ""}</span></label>`).join("")}
-      </div><p class="material-feedback" hidden></p></fieldset>`).join("");
-  return `<form id="material-quiz">${questions}<div class="actions">
-    <button class="button primary" type="submit">Проверить ответы</button>
-    <button class="button" type="reset">Начать заново</button>
-    </div><p class="material-result" role="status"></p></form>`;
-}
-
-document.title = `${lesson.title} · Китайский по плану`;
-page.className = `material-page material-${lesson.theme}`;
-page.innerHTML = `<header class="material-top">
-  <a class="button quiet" href="${esc(lesson.back)}">К урокам</a>
-  <div class="actions">
-  ${lesson.pinyin ? '<button type="button" aria-pressed="true" class="button" id="material-pinyin">Пиньинь в карточках</button>' : ""}
-  </div></header>
-  <section class="material-intro">
-    <div><p class="caption">${esc(lesson.name)} · 60 минут</p><h1>${esc(lesson.title)}</h1><p>${esc(lesson.intro)}</p></div>
-    <span lang="zh" class="material-character" aria-hidden="true">${{ field: "球", station: "站", routine: "日" }[lesson.theme]}</span>
-  </section>
-  <nav aria-label="Разделы урока" class="material-nav"><a href="#lesson-play">Игра</a>${lesson.warmup ? '<a href="#warmup">Разминка</a>' : ""}<a href="#phrases">Слова и фразы</a><a href="#dialogue">Диалог</a>
-    <a href="#practice">Практика</a><a href="#listening">На слух</a><a href="#speaking">По ролям</a><a href="#homework">Домашнее</a></nav>
-  <section class="lesson-play" id="lesson-play" aria-labelledby="lesson-play-title"></section>
-  ${warmup()}
-  ${block("phrases", "Слова и фразы", `<div class="material-words">${lesson.words.map(phrase).join("")}</div>
-    <div class="material-patterns">${lesson.patterns.map(phrase).join("")}</div>`)}
-  ${block("dialogue", "Диалог", `<div class="material-dialogue">${lesson.dialogue.map(([speaker, ...line]) =>
-    `<div><strong>${esc(speaker)}</strong>${phrase(line)}</div>`).join("")}</div>`)}
-  ${block("practice", "Выбери подходящую фразу", quiz())}
-  ${block("listening", "Послушай и ответь", `<p>Послушай реплику дважды и ответь на вопросы.</p>
-    <div class="material-listen-actions" id="lesson-listen"></div>
-    ${list(lesson.listening)}
-    <details class="material-transcript"><summary>Текст для чтения</summary>${phrase(lesson.listenText)}</details>`)}
-  ${block("speaking", "Сыграйте по ролям", `<p>${esc(lesson.roleplay.intro)}</p>
-    <div class="material-roles">${lesson.roleplay.cards.map(card => `<details><summary>${esc(card.title)}</summary>${list(card.facts)}</details>`).join("")}</div>
-    <p>${esc(lesson.roleplay.challenge)}</p>`)}
-  ${block("homework", "Домашнее задание", `<p>${esc(lesson.homework)}</p>`)}`;
-
-const quizForm = document.querySelector("#material-quiz");
-const status = quizForm.querySelector(".material-result");
-quizForm.addEventListener("submit", event => {
-  event.preventDefault();
-  const values = new FormData(quizForm);
-  let right = 0;
-  let answered = 0;
-  quizForm.querySelectorAll("fieldset").forEach((question, index) => {
-    const choice = values.get(`q${index}`);
-    const note = question.querySelector(".material-feedback");
-    const { answer, reason } = lesson.quiz[index];
-    note.hidden = false;
-    if (choice === null) {
-      note.textContent = "Выбери один вариант.";
-      note.dataset.result = "empty";
-      return;
-    }
-    const correct = Number(choice) === answer;
-    answered++;
-    if (correct) right++;
-    note.textContent = correct ? `Верно. ${reason}` : "Попробуй ещё раз.";
-    note.dataset.result = correct ? "correct" : "retry";
-  });
-  status.textContent = `Верно ${right} из ${lesson.quiz.length}.${answered < lesson.quiz.length ? " Ответь на пропущенные вопросы." : ""}`;
-});
-quizForm.addEventListener("reset", () => {
-  for (const note of quizForm.querySelectorAll(".material-feedback")) note.hidden = true;
-  status.textContent = "";
-});
-
-const pinyin = document.querySelector("#material-pinyin");
-pinyin?.addEventListener("click", () => {
-  const hidden = page.classList.toggle("material-no-pinyin");
-  pinyin.setAttribute("aria-pressed", String(!hidden));
-});
-const listeningSlot = document.querySelector("#lesson-listen");
-const player = lessonAudio(play, play.listeningFile, "Озвучка для аудирования");
-listeningSlot.append(player);
-player.addEventListener("error", () => {
-  const status = document.createElement("p");
-  status.className = "caption";
-  status.setAttribute("role", "status");
-  status.textContent = "Аудио не загрузилось. Текст доступен ниже.";
-  listeningSlot.append(status);
-  document.querySelector("#listening details").open = true;
-}, {once: true});
-
-startLessonGame(document.querySelector("#lesson-play"), play);
-</script>
+<body style="--accent: #286a63">
+  <a class="skip" href="#lesson-play">Перейти к уроку</a>
+  <main>
+    <header class="top">
+      <a href="../index.html">← К урокам</a>
+      <span class="theme">Лера · Китайский</span>
+    </header>
+    <div class="toolbar">
+      <nav class="steps" aria-label="Пять этапов урока"></nav>
+      <progress class="progress" id="stage-progress" max="5" value="0" aria-label="Прогресс урока"></progress>
+      <div class="settings">
+        <label for="mode">Подсказки</label>
+        <select id="mode">
+          <option value="pinyin">Пиньинь + иероглифы</option>
+          <option value="hanzi">Только иероглифы</option>
+          <option value="sound">Только звук (профи)</option>
+        </select>
+        <button class="btn secondary" id="tone-color" type="button" aria-pressed="true">Цвет тонов</button>
+        <button class="btn secondary teacher-trigger" id="teacher-open" type="button" title="Клавиша T">Преподавателю</button>
+      </div>
+      <p id="audio-notice" class="status" role="status"></p>
+    </div>
+    <section class="stage" id="lesson-play" tabindex="-1" aria-label="Смена платформы">
+      <noscript>Включи JavaScript, чтобы открыть задания урока.</noscript>
+    </section>
+  </main>
+  <dialog id="teacher-panel" aria-labelledby="teacher-title">
+    <h2 id="teacher-title">Шторка преподавателя</h2>
+    <p><strong>Цель урока</strong><br>Сверяет номер, город и платформу по объявлению. Различает действие и достигнутый результат. Предлагает следующий шаг по-китайски.</p>
+    <p><strong>Устный разогрев</strong><br>Дайте два коротких объявления. При первом прослушивании Лера фиксирует только город, при втором — новую платформу.</p>
+    <p><strong>Если легко</strong><br>Сыграйте сцену с закрытой кассой и сравните 没买到票 с 买不了票. Затем смените город и платформу в объявлении.</p>
+    <p><strong>На что обратить внимание в произношении</strong><br>В 广播 низкий guǎng не должен остановить фразу. Отработайте gǎi dào как 3 + 4. Сравните yí hào и yì zhāng.</p>
+    <p><strong>После урока</strong><br>Напиши четыре реплики о смене платформы с 去…看, 找到, 还没看完 и 去…等车. Прочитай вслух.</p>
+    <form method="dialog"><button class="btn" autofocus>Закрыть</button></form>
+  </dialog>
 </body>
 </html>
