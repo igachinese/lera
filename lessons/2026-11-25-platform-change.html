@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7f4">
+  <title>Смена платформы: успеть на поезд · Китайский</title>
+  <style>:root{--paper:#f6f7f4;--surface:#fffefb;--white:#fff;--ink:#233730;--muted:#515f58;--line:#dce4d8;--line-strong:#a7b8ad;--green:#27634e;--green-soft:#eaf1e9;--green-deep:#194b3a;--moss:#a3bcab;--blue:#e5edf5;--blue-ink:#285779;--sand:#f7ecdb;--sand-ink:#765522;--sidebar:#f0f3ed;--clay-ink:#943528;--focus:#ad4c24;--radius:.9rem;--type:Manrope,system-ui,"Segoe UI",sans-serif;--han:"Noto Sans SC","Microsoft YaHei",sans-serif;color-scheme:light}
+*{box-sizing:border-box}html,body{overflow-x:clip}body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.55 var(--type)}
+h1,h2,h3,p{margin:0}h1,h2,h3{line-height:1.17;overflow-wrap:break-word}h1{font-size:clamp(1.8rem,5.8vw,3rem);letter-spacing:-.04em}h2{font-size:1.35rem}a{color:var(--green);text-underline-offset:.2em}[lang=zh]{font-family:var(--han)}
+button{font:inherit;cursor:pointer}button:disabled{background:var(--sidebar);color:var(--muted);cursor:wait}a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--focus);outline-offset:3px}[hidden]{display:none!important}
+.skip{position:fixed;top:.5rem;left:.5rem;translate:0 -160%;z-index:2}.skip:focus{translate:0;background:var(--surface);padding:.5rem .75rem}
+.actions{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap}.button{min-height:2.75rem;display:inline-flex;justify-content:center;align-items:center;padding:.45rem .75rem;color:var(--green);background:var(--surface);border:1px solid var(--line-strong);border-radius:.5rem;text-decoration:none;font-size:.94rem;font-weight:650}.button:hover{background:var(--green-soft)}.button.primary{color:var(--white);background:var(--green)}.button.primary:not(:disabled):hover{background:var(--green-deep)}.button.quiet{background:transparent}
+.panel{border:1px solid var(--line);background:var(--surface);border-radius:var(--radius);min-width:0}.caption{color:var(--muted);font-size:.9rem}.material-listen-actions{margin-top:.8rem}.material-transcript{border-top:1px solid var(--line);padding-top:.6rem}.material-transcript summary{min-height:2.4rem;cursor:pointer}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+.material-page { max-width: 58rem; margin: 0 auto; padding: 1.15rem clamp(1rem, 4vw, 2rem) 3rem; }
+.material-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .5rem; padding-bottom: 1rem; }
+.material-intro { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .8rem; background: var(--green-soft); padding: clamp(1.1rem, 4vw, 2rem); border-radius: var(--radius); }
+.material-station .material-intro { background: var(--blue); }
+.material-routine .material-intro { background: var(--sand); }
+.material-intro h1 { margin: .32rem 0 .65rem; }
+.material-intro p:last-child { max-width: 36rem; }
+.material-character { color: var(--green); font-size: clamp(2.8rem, 14vw, 7rem); line-height: 1; padding: .2rem; }
+.material-station .material-character { color: var(--blue-ink); }
+.material-routine .material-character { color: var(--sand-ink); }
+.material-nav { display: flex; flex-wrap: wrap; gap: .2rem 1rem; margin: .65rem 0 1.05rem; }
+.material-nav a { display: inline-flex; min-height: 2.6rem; align-items: center; font-size: .95rem; }
+.material-block { padding: clamp(.95rem, 3vw, 1.45rem); margin-bottom: .9rem; scroll-margin-top: .8rem; }
+.material-block h2 { margin-bottom: .9rem; }
+.material-block h3 { margin: .95rem 0 .35rem; }
+.material-block ul { margin-block: .65rem; padding-left: 1.3rem; }
+.material-block li + li { margin-top: .35rem; }
+.material-words { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: .75rem; }
+.material-words .material-phrase { background: var(--sidebar); border-radius: .5rem; padding: .62rem .72rem; }
+.material-phrase { display: grid; gap: .12rem; overflow-wrap: anywhere; }
+.material-phrase [lang="zh"] { font-size: 1.16rem; }
+.material-pinyin { display: block; color: var(--green); font-size: .92rem; }
+.material-no-pinyin .material-pinyin { display: none; }
+.material-patterns, .material-dialogue { display: grid; gap: .6rem; margin-top: .8rem; }
+.material-patterns .material-phrase { border-left: 3px solid var(--moss); padding: .35rem .65rem; }
+.material-dialogue > div { display: grid; grid-template-columns: minmax(5rem, .22fr) minmax(0, 1fr); align-items: start; gap: .5rem; border-top: 1px solid var(--line); padding-top: .55rem; }
+.material-block fieldset { border: 0; border-bottom: 1px solid var(--line); margin: 0 0 1.1rem; min-width: 0; padding: 0 0 1rem; }
+.material-block legend { font-weight: 650; margin-bottom: .5rem; }
+.material-options { display: grid; gap: .35rem; }
+.material-options label { display: flex; align-items: center; min-height: 2.7rem; gap: .65rem; padding: .35rem .58rem; border: 1px solid var(--line); border-radius: .46rem; cursor: pointer; }
+.material-options label:focus-within { outline: 2px solid var(--focus); }
+.material-options label:has(input:checked) { background: var(--green-soft); border-color: var(--moss); }
+.material-options input[type=radio] { accent-color: var(--green); flex: none; width: 1.15rem; height: 1.15rem; min-height: 0; padding: 0; margin: 0; }
+.material-feedback, .material-result { margin-top: .6rem; }
+.material-feedback[data-result="retry"] { color: var(--clay-ink); }
+.material-feedback[data-result="correct"] { color: var(--green-deep); }
+.material-roles { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .6rem; margin: .7rem 0; }
+.material-roles details { border: 1px solid var(--line); border-radius: .48rem; padding: .45rem .6rem; }
+.material-roles summary { cursor: pointer; min-height: 2.35rem; padding-top: .35rem; font-weight: 650; }
+
+@media (max-width:34rem) {
+  .material-words { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .material-roles { grid-template-columns: minmax(0,1fr); }
+  .material-character { display: none; }
+}</style>
+  <script defer src="../speech.js"></script>
+  <script type="application/json" id="lesson-data">{"name":"Лера","title":"Смена платформы: успеть на поезд","intro":"Разберись, что объявили на вокзале, и объясни попутчику, что ты уже сделала и что ещё предстоит.","pinyin":false,"theme":"station","words":[["站台","","платформа"],["广播","","объявление по громкой связи"],["改到","","перенести, изменить на"],["检票","","проверять билеты"],["屏幕","","экран, табло"],["拿好","","держать наготове, как следует взять"]],"patterns":[["我去售票处买票。","","Я иду в кассу за билетом. 买票 объясняет, зачем я иду."],["我买到票了。","","Мне удалось купить билет. 到 сообщает о результате."],["我听了广播，可是没听懂。","","Я слушала объявление, но не поняла. 没 относится к результату 听懂."],["我还没看完。","","Я ещё не дочитала или не досмотрела. 完 показывает завершение действия."]],"dialogue":[["Линь","你买到票了吗？","","Ты смогла купить билет?"],["Юэ","买到了。我去屏幕前看一下站台号。","","Да. Пойду к табло посмотрю номер платформы."],["Линь","你听懂刚才的广播了吗？","","Ты поняла, что только что объявили?"],["Юэ","我听了，可是没听懂。你听懂了吗？","","Я слушала, но не поняла. А ты поняла?"],["Линь","听懂了。我们的车改到八号站台了。","","Да. Наш поезд перенесли на восьмую платформу."],["Юэ","好！我找到车票了。我们去八号站台等车吧。","","Хорошо! Я нашла билет. Пойдём ждать поезд на восьмой платформе."]],"quiz":[{"question":"Нужен ответ «Я слушала объявление, но не поняла его». Какой вариант подходит?","options":[["我没听广播。"],["我听了广播，可是没听懂。"],["我听懂了广播。"]],"answer":1,"reason":"听了 сообщает о действии, а 没听懂 — о результате, которого не удалось достичь."},{"question":"Попутчик сообщает, что ещё не дочитал сообщение. Как он скажет это по-китайски?","options":[["我还没看完这条消息。"],["我还没找到车票。"],["我已经看完这条消息了。"]],"answer":0,"reason":"看完 означает «дочитать» или «досмотреть». 还没 показывает, что действие пока не завершено."},{"question":"Кассир сообщил, что касса закрыта и здесь сейчас нельзя купить билет. Как сказать это попутчику?","options":[["我买到票了。"],["我去售票处买票。"],["这里现在买不了票。"]],"answer":2,"reason":"买不了 выражает невозможность в этих обстоятельствах. 没买到 сообщает, что покупка пока не удалась."},{"question":"Как сказать «Пойдём на третью платформу ждать поезд»?","options":[["我们找到三号站台了。"],["我们去三号站台等车吧。"],["我们看完车票了。"]],"answer":1,"reason":"В конструкции 去 + место + действие 等车 отвечает на вопрос, зачем мы идём."}],"listening":["Какой номер у поезда?","На какую платформу его перенесли?","Что просят держать наготове?"],"roleplay":{"intro":"Один игрок — пассажир, другой — сотрудник вокзала. Пассажир сначала говорит, что уже получилось, затем уточняет платформу и сообщает свой следующий шаг. Во втором раунде поменяйтесь ролями.","cards":[{"title":"Смена платформы","facts":["Поезд G18","Билет уже найден","Табло ещё не прочитано","Сотрудник знает, что поезд перенесли на платформу №3"]},{"title":"Объявление не разобрали","facts":["Поезд D52","Билет уже куплен","Пассажир слушал объявление и не понял его","Сотрудник сообщает номер новой платформы — №5"]}],"challenge":"В финальном раунде сотрудник говорит, что касса закрыта. Объясни разницу между «пока не удалось купить билет» и «здесь сейчас нельзя его купить»."},"homework":"Напиши четыре реплики мини-диалога о смене платформы. В первой скажи, зачем идёшь к табло, во второй — что уже нашла, в третьей — что ещё не успела дочитать, в четвёртой — куда пойдёшь ждать поезд. Используй 去…看, 找到, 还没看完 и 去…等车. Затем прочитай диалог вслух.","back":"../index.html","listenText":["请注意，去上海的G18次列车改到三号站台。请拿好车票，去三号站台等车。",""]}</script>
+</head>
+<body>
+  <a class="skip" href="#lesson-material">Перейти к уроку</a>
+  <main id="lesson-material"><noscript>Включи JavaScript, чтобы открыть задания урока.</noscript></main>
+  <script type="module">const lesson = JSON.parse(document.querySelector("#lesson-data").textContent);
+const page = document.querySelector("#lesson-material");
+const esc = value => String(value ?? "").replace(/[&<>"']/g, char =>
+  ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
+
+function phrase([chinese, pinyin, russian]) {
+  return `<div class="material-phrase"><span lang="zh">${esc(chinese)}</span>
+    ${pinyin ? `<span class="material-pinyin">${esc(pinyin)}</span>` : ""}
+    ${russian ? `<span class="caption">${esc(russian)}</span>` : ""}</div>`;
+}
+
+function block(id, title, content) {
+  return `<section class="panel material-block" id="${id}" aria-labelledby="${id}-title">
+    <h2 id="${id}-title">${title}</h2>${content}</section>`;
+}
+
+function list(values) {
+  return `<ul>${values.map(value => `<li>${esc(value)}</li>`).join("")}</ul>`;
+}
+
+function warmup() {
+  if (!lesson.warmup) return "";
+  return block("warmup", "Разминка на время", `<p>Скажи время по-китайски, потом открой карточку и проверь себя.</p>
+    <div class="material-roles">${lesson.warmup.map(([title, ...line]) => `<details><summary>${esc(title)}</summary>${phrase(line)}</details>`).join("")}</div>`);
+}
+
+function quiz() {
+  const questions = lesson.quiz.map(({ question, options }, index) =>
+    `<fieldset><legend>${esc(question)}</legend><div class="material-options">
+      ${options.map(([answer, pinyin], n) => `<label><input type="radio" name="q${index}" value="${n}">
+        <span>${esc(answer)}${pinyin ? `<span class="material-pinyin">${esc(pinyin)}</span>` : ""}</span></label>`).join("")}
+      </div><p class="material-feedback" hidden></p></fieldset>`).join("");
+  return `<form id="material-quiz">${questions}<div class="actions">
+    <button class="button primary" type="submit">Проверить ответы</button>
+    <button class="button" type="reset">Начать заново</button>
+    </div><p class="material-result" role="status"></p></form>`;
+}
+
+document.title = `${lesson.title} · Китайский по плану`;
+page.className = `material-page material-${lesson.theme}`;
+page.innerHTML = `<header class="material-top">
+  <a class="button quiet" href="${esc(lesson.back)}">К урокам</a>
+  <div class="actions">
+  ${lesson.pinyin ? '<button type="button" aria-pressed="true" class="button" id="material-pinyin">Пиньинь в карточках</button>' : ""}
+  </div></header>
+  <section class="material-intro">
+    <div><p class="caption">${esc(lesson.name)} · 60 минут</p><h1>${esc(lesson.title)}</h1><p>${esc(lesson.intro)}</p></div>
+    <span lang="zh" class="material-character" aria-hidden="true">${{ field: "球", station: "站", routine: "日" }[lesson.theme]}</span>
+  </section>
+  <nav aria-label="Разделы урока" class="material-nav">${lesson.warmup ? '<a href="#warmup">Разминка</a>' : ""}<a href="#phrases">Слова и фразы</a><a href="#dialogue">Диалог</a>
+    <a href="#practice">Практика</a><a href="#listening">На слух</a><a href="#speaking">По ролям</a><a href="#homework">Домашнее</a></nav>
+  ${warmup()}
+  ${block("phrases", "Слова и фразы", `<div class="material-words">${lesson.words.map(phrase).join("")}</div>
+    <div class="material-patterns">${lesson.patterns.map(phrase).join("")}</div>`)}
+  ${block("dialogue", "Диалог", `<div class="material-dialogue">${lesson.dialogue.map(([speaker, ...line]) =>
+    `<div><strong>${esc(speaker)}</strong>${phrase(line)}</div>`).join("")}</div>`)}
+  ${block("practice", "Выбери подходящую фразу", quiz())}
+  ${block("listening", "Послушай и ответь", `<p>Послушай реплику дважды и ответь на вопросы.</p>
+    <div class="actions material-listen-actions"><button type="button" class="button primary" id="lesson-listen">Прослушать текст</button>
+      <p class="caption" role="status" id="lesson-listen-status"></p></div>
+    ${list(lesson.listening)}
+    <details class="material-transcript"><summary>Текст для чтения</summary>${phrase(lesson.listenText)}</details>`)}
+  ${block("speaking", "Сыграйте по ролям", `<p>${esc(lesson.roleplay.intro)}</p>
+    <div class="material-roles">${lesson.roleplay.cards.map(card => `<details><summary>${esc(card.title)}</summary>${list(card.facts)}</details>`).join("")}</div>
+    <p>${esc(lesson.roleplay.challenge)}</p>`)}
+  ${block("homework", "Домашнее задание", `<p>${esc(lesson.homework)}</p>`)}`;
+
+const quizForm = document.querySelector("#material-quiz");
+const status = quizForm.querySelector(".material-result");
+quizForm.addEventListener("submit", event => {
+  event.preventDefault();
+  const values = new FormData(quizForm);
+  let right = 0;
+  let answered = 0;
+  quizForm.querySelectorAll("fieldset").forEach((question, index) => {
+    const choice = values.get(`q${index}`);
+    const note = question.querySelector(".material-feedback");
+    const { answer, reason } = lesson.quiz[index];
+    note.hidden = false;
+    if (choice === null) {
+      note.textContent = "Выбери один вариант.";
+      note.dataset.result = "empty";
+      return;
+    }
+    const correct = Number(choice) === answer;
+    answered++;
+    if (correct) right++;
+    note.textContent = correct ? `Верно. ${reason}` : "Попробуй ещё раз.";
+    note.dataset.result = correct ? "correct" : "retry";
+  });
+  status.textContent = `Верно ${right} из ${lesson.quiz.length}.${answered < lesson.quiz.length ? " Ответь на пропущенные вопросы." : ""}`;
+});
+quizForm.addEventListener("reset", () => {
+  for (const note of quizForm.querySelectorAll(".material-feedback")) note.hidden = true;
+  status.textContent = "";
+});
+
+const pinyin = document.querySelector("#material-pinyin");
+pinyin?.addEventListener("click", () => {
+  const hidden = page.classList.toggle("material-no-pinyin");
+  pinyin.setAttribute("aria-pressed", String(!hidden));
+});
+const listenButton = document.querySelector("#lesson-listen");
+const listenStatus = document.querySelector("#lesson-listen-status");
+listenButton.addEventListener("click", async () => {
+  const voices = window.LearningSpeech ?? window.AskarSpeech;
+  listenButton.disabled = true;
+  listenStatus.textContent = "Запускаем озвучку…";
+  try {
+    const played = await voices?.speak(lesson.listenText[0]);
+    listenStatus.textContent = played ? "Готово. Можно прослушать ещё раз." : "Китайский голос недоступен. Открой текст для чтения.";
+  } catch {
+    listenStatus.textContent = "Озвучка не запустилась. Открой текст для чтения.";
+  } finally {
+    listenButton.disabled = false;
+  }
+});
+</script>
+</body>
+</html>
