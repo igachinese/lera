@@ -2,8 +2,22 @@ const clips = 'media/rail-time/';
 const audioStatus = document.querySelector('#audio-status');
 let activeAudio;
 
+function speakFallback(text, slow, feedback) {
+  if (!('speechSynthesis' in window) || !text) {
+    feedback.textContent = 'Озвучка недоступна в этом браузере. Прочитай китайский текст рядом с заданием.';
+    return;
+  }
+  activeAudio?.pause();
+  window.speechSynthesis.cancel();
+  const utter = new SpeechSynthesisUtterance(text);
+  utter.lang = 'zh-CN';
+  utter.rate = slow ? 0.72 : 0.92;
+  feedback.textContent = '';
+  window.speechSynthesis.speak(utter);
+}
 function play(id, slow, feedback) {
   activeAudio?.pause();
+  window.speechSynthesis?.cancel();
   const current = new Audio(clips + id + (slow ? '-slow' : '') + '.mp3');
   activeAudio = current;
   feedback.textContent = '';
@@ -14,6 +28,11 @@ function play(id, slow, feedback) {
   });
 }
 document.addEventListener('click', event => {
+  const speakBtn = event.target.closest('[data-speak]');
+  if (speakBtn) {
+    speakFallback(speakBtn.dataset.speak, speakBtn.hasAttribute('data-slow'), audioStatus);
+    return;
+  }
   const button = event.target.closest('[data-audio]');
   if (button) {
     const feedback = button.closest('#lesson-done') ? document.querySelector('#exit-audio-status') : audioStatus;
@@ -118,8 +137,15 @@ document.querySelector('.rail-times').innerHTML = [start,gateCloses,departure].m
 plan.addEventListener('change',drawPlan);
 
 const speechTasks = [
-  {id:'studied',title:'Вчера я занималась двадцать минут',phrase:['我','昨天','学了','二十分钟'],bank:['二十分钟','我','几点','学了','昨天'],hint:'Поставь 二十分钟 после 学了.'},
-  {id:'study-length',title:'Домашнее задание займёт сорок минут',phrase:['做作业','要','四十分钟'],bank:['四十分钟','要','做作业','四点'],hint:'Поставь 四十分钟 после 要. 四点 — это время начала на часах.'},
+  {id:'studied',title:'1. Вчера я занималась двадцать минут',phrase:['我','昨天','学了','二十分钟'],bank:['二十分钟','我','几点','学了','昨天'],hint:'Поставь 二十分钟 после 学了.'},
+  {id:'study-length',title:'2. Домашнее задание займёт сорок минут',phrase:['做作业','要','四十分钟'],bank:['四十分钟','要','做作业','四点'],hint:'Поставь 四十分钟 после 要. 四点 — это время начала на часах.'},
+  {id:'classroom-wait',tts:true,title:'3. Я ждала в классе десять минут',phrase:['我','在','教室','等了','十分钟'],bank:['等了','教室','十分钟','在','我','学校'],hint:'Поставь 在教室 перед глаголом 等了, а длительность 十分钟 — в конец.'},
+  {id:'help-question',tts:true,title:'4. Я не умею решать это задание, можешь помочь?',phrase:['这道题','我','不会做，','你能','帮忙吗？'],bank:['你能','不会做，','这道题','帮忙吗？','我','没事'],hint:'Сначала тема (这道题), потом 我不会做， и вопрос 你能帮忙吗？'},
+  {id:'call-duration',tts:true,title:'5. Мы поговорили по телефону пятнадцать минут',phrase:['我们','打电话','说了','十五分钟'],bank:['说了','十五分钟','我们','打电话','三点'],hint:'Длительность 十五分钟 ставится после глагола 说了.'},
+  {id:'prepare-lesson',tts:true,title:'6. Перед уроком я готовилась пять минут',phrase:['上课前','我','准备了','五分钟'],bank:['五分钟','上课前','准备了','我','下课后'],hint:'Время действия 上课前 ставь в начало, а 五分钟 — после 准备了.'},
+  {id:'school-home',tts:true,title:'7. От школы до дома нужно двадцать минут',phrase:['从学校','到家','要','二十分钟'],bank:['要','二十分钟','从学校','到家','在教室'],hint:'Маршрут 从学校到家, затем 要 и длительность 二十分钟.'},
+  {id:'everyday-hours',tts:true,title:'8. Я каждый день учусь восемь часов',phrase:['我','每天','学习','八个小时'],bank:['八个小时','每天','我','学习','八点'],hint:'После 学习 поставь длительность 八个小时 (八点 — это время на часах).'},
+  {id:'or-time',tts:true,title:'9. Позвонить днём в 14:40 или в 14:50',phrase:['下午','两点四十','或者','两点五十','打电话'],bank:['或者','两点五十','下午','打电话','两点四十','可是'],hint:'Союз 或者 («или») соединяет два варианта времени: 两点四十 и 两点五十.'},
 ];
 const speechCards = document.querySelector('#speech-cards');
 speechCards.innerHTML = speechTasks.map(task => `<article class="rail-card" data-speech="${task.id}">
@@ -128,7 +154,7 @@ speechCards.innerHTML = speechTasks.map(task => `<article class="rail-card" data
   <div class="actions"><button type="button" class="btn" data-check>Проверить</button><button type="button" class="btn secondary" data-undo>Убрать последнее</button></div>
   <p class="status" role="status"></p>
   <details class="hint"><summary>Фраза для сверки</summary><p lang="zh" class="chinese-line">${task.phrase.join('')}。</p>
-  <button type="button" class="btn secondary" data-audio="${task.id}">Слушать фразу</button></details></article>`).join('');
+  <button type="button" class="btn secondary" ${task.tts ? `data-speak="${task.phrase.join('')}"` : `data-audio="${task.id}"`}>Слушать фразу</button></details></article>`).join('');
 
 for (const task of speechTasks) {
   const card = speechCards.querySelector('[data-speech="'+task.id+'"]');
