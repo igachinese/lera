@@ -2,20 +2,23 @@ const clips = 'media/rail-time/';
 const audioStatus = document.querySelector('#audio-status');
 let activeAudio;
 
-function play(id, slow) {
+function play(id, slow, feedback) {
   activeAudio?.pause();
   const current = new Audio(clips + id + (slow ? '-slow' : '') + '.mp3');
   activeAudio = current;
-  audioStatus.textContent = '';
+  feedback.textContent = '';
   current.play().catch(error => {
     if (activeAudio === current && error.name !== 'AbortError') {
-      audioStatus.textContent = 'Запись не открылась. Китайский текст есть рядом с заданием.';
+      feedback.textContent = 'Запись не открылась. Китайский текст есть рядом с заданием.';
     }
   });
 }
 document.addEventListener('click', event => {
   const button = event.target.closest('[data-audio]');
-  if (button) play(button.dataset.audio, button.hasAttribute('data-slow'));
+  if (button) {
+    const feedback = button.closest('#lesson-done') ? document.querySelector('#exit-audio-status') : audioStatus;
+    play(button.dataset.audio,button.hasAttribute('data-slow'),feedback);
+  }
 });
 window.addEventListener('pagehide', () => activeAudio?.pause());
 
@@ -167,30 +170,46 @@ function chineseNumber(number) {
 function chineseClock(total) {
   const m = total % 60;
   const h = Math.floor(total / 60) % 12 || 12;
-  return chineseNumber(h)+'点'+(m===30 ? '半' : m ? (m<10 ? '零' : '')+chineseNumber(m)+'分' : '');
+  return (h===2 ? '两' : chineseNumber(h))+'点'+(m===30 ? '半' : m ? (m<10 ? '零' : '')+chineseNumber(m)+'分' : '');
 }
 const leave = document.querySelector('#leave-time');
 const trip = document.querySelector('#trip-time');
+const readingFinish = document.querySelector('#reading-finish');
+function readingEnd() {
+  return Number(leave.value) + Number(trip.value);
+}
 function drawDay() {
   const startAt = Number(leave.value);
   const minutes = Number(trip.value);
-  const arriveAt = startAt + minutes;
-  document.querySelector('#reading-finish').textContent = 'Закончишь в '+hhmm(arriveAt)+'. Скажи это по-китайски.';
+  readingFinish.textContent = '';
   document.querySelector('#day-phrase').textContent = '我下午'+chineseClock(startAt)+'开始看书，要看'+
-    (minutes===30 ? '半个小时' : chineseNumber(minutes)+'分钟')+'。'+chineseClock(arriveAt)+'看完。';
+    (minutes===30 ? '半个小时' : chineseNumber(minutes)+'分钟')+'。'+chineseClock(readingEnd())+'看完。';
 }
 leave.addEventListener('change',drawDay);
 trip.addEventListener('change',drawDay);
+document.querySelector('#reveal-reading-finish').addEventListener('click',()=>{
+  readingFinish.textContent = 'Закончишь в '+hhmm(readingEnd())+'. Скажи это по-китайски.';
+});
 drawDay();
 
 const phoneSlots = document.querySelector('#phone-slots');
 const slotStatus = document.querySelector('#slot-status');
 const slotExplanation = document.querySelector('#slot-explanation');
+const dayMeter = document.querySelector('#day-meter');
+const prepStart = 55;
+function showCall(minute, length) {
+  dayMeter.hidden = false;
+  document.querySelector('#day-meter-labels').hidden = false;
+  dayMeter.style.setProperty('--call-start', (minute/60*100)+'%');
+  dayMeter.style.setProperty('--call-length', (length/60*100)+'%');
+  dayMeter.toggleAttribute('data-overlap',minute+length>prepStart);
+}
 phoneSlots.addEventListener('click', event => {
   const slot = event.target.closest('[data-slot]');
   if (!slot) return;
+  showCall(Number(slot.dataset.slot.slice(-2)),10);
   if (slot.dataset.slot === '14:50') {
-    slotStatus.textContent = 'Звонок закончится в 15:00. Когда нужно начать готовиться к уроку?';
+    slotStatus.textContent = 'Звонок закончится в 15:00 и займёт пять минут подготовки. Попробуй другое время.';
     return;
   }
   slotStatus.textContent = 'Подходит 14:40. Звонок закончится в 14:50, и до подготовки ещё пять минут.';
@@ -198,44 +217,70 @@ phoneSlots.addEventListener('click', event => {
   slot.dataset.correct = '';
   for (const button of phoneSlots.querySelectorAll('button')) button.disabled = true;
 });
+const changeOptions = document.querySelector('#change-options');
+const changeStatus = document.querySelector('#change-status');
+changeOptions.addEventListener('click', event => {
+  const choice = event.target.closest('[data-minutes]');
+  if (!choice) return;
+  const fits = 50 + Number(choice.dataset.minutes) <= prepStart;
+  document.querySelector('#phone-change').toggleAttribute('data-solved',fits);
+  changeStatus.textContent = fits
+    ? 'С 14:50 до 14:55 ровно пять минут. Подтверди короткий звонок или предложи время после урока.'
+    : 'Десять минут займут всё время до 15:00. Посчитай, сколько минут остаётся до 14:55.';
+  if (fits) {
+    choice.dataset.correct = '';
+    document.querySelector('#change-model').hidden = false;
+    for (const option of changeOptions.querySelectorAll('button')) option.disabled = true;
+  }
+});
 
 const glossary = [
-  {clip:'vocab-free',zh:'有空',py:'yǒu kòng',ru:'быть свободной',example:'你下午有空吗？'},
-  {clip:'vocab-before',zh:'上课前',py:'shàngkè qián',ru:'до начала урока',example:'上课前我要准备一下。'},
-  {clip:'vocab-call',zh:'给你打电话',py:'gěi nǐ dǎ diànhuà',ru:'позвонить тебе',example:'我下午给你打电话。'},
-  {clip:'vocab-chat',zh:'聊十分钟',py:'liáo shí fēnzhōng',ru:'поговорить десять минут',example:'我们聊十分钟吧。'},
+  {clip:'word-classroom',zh:'教室',py:'jiàoshì',ru:'класс, учебная аудитория',example:'她还在教室。',translation:'Она ещё в классе.'},
+  {clip:'word-problem',zh:'题',py:'tí',ru:'вопрос или задача в задании',example:'这道题我不会做。',translation:'Я не знаю, как решить эту задачу.'},
+  {clip:'word-help',zh:'帮忙',py:'bāngmáng',ru:'помочь',example:'你能帮忙吗？',translation:'Можешь помочь?'},
+  {clip:'word-okay',zh:'没事',py:'méishì',ru:'ничего страшного',example:'没事，我可以帮忙。',translation:'Ничего страшного, я могу помочь.'},
 ];
 const glossaryMount = document.querySelector('#lesson-vocabulary');
-glossaryMount.innerHTML = glossary.map(({clip,zh,py,ru,example}) => `<article class="rail-card word-card">
-  <h3 lang="zh">${zh}</h3><p class="pinyin-line">${py}</p><p>${ru}</p>
+glossaryMount.innerHTML = glossary.map(({clip,zh,py,ru,example,translation}) => `<article class="rail-card word-card">
+  <h3 lang="zh">${zh}</h3>
+  <button class="btn secondary" type="button" data-audio="${clip}">Слушать</button>
+  <details class="hint"><summary>Пиньинь и значение</summary>
+  <p class="pinyin-line" lang="zh-Latn">${py}</p><p>${ru}</p>
   <p lang="zh" class="word-example">${example}</p>
-  <button class="btn secondary" type="button" data-audio="${clip}">Слушать фразу</button>
+  <p>${translation}</p></details>
 </article>`).join('');
 
 const audioFacts = [
-  {label:'Во сколько Лера приходит домой?',answer:'14:00',options:['13:00','14:00','15:00']},
-  {label:'Сколько занимает домашнее задание?',answer:'40 мин',options:['30 мин','40 мин','50 мин']},
-  {label:'Сколько длится звонок?',answer:'10 мин',options:['5 мин','10 мин','15 мин']},
+  {label:'Где сейчас подруга?',answer:'В классе',options:['Дома','В классе','У школы'],cue:'Место — в первой фразе подруги.'},
+  {label:'О чём она просит?',answer:'Помочь с задачей',options:['Показать дорогу','Позвать учителя','Помочь с задачей'],cue:'Причина звонка — сразу после места.'},
+  {label:'Во сколько Лера приходит домой?',answer:'14:00',options:['13:00','14:00','15:00'],cue:'Время прихода — в начале первого сообщения.'},
+  {label:'Сколько занимает домашнее задание?',answer:'40 мин',options:['30 мин','40 мин','50 мин'],cue:'Длительность домашнего задания звучит после 做作业要.'},
+  {label:'Сколько минут подруга предлагает говорить?',answer:'10 мин',options:['5 мин','10 мин','15 мин'],cue:'Длительность разговора — в конце сообщения подруги.'},
 ];
 const listeningForm = document.querySelector('#listen-check');
-document.querySelector('#listen-facts').innerHTML = audioFacts.map(({label,options},index) => `<label>${label}
+const audioFields = audioFacts.map(({label,options},index) => `<label>${label}
   <select data-listen-fact="${index}">
     <option value="">Выбрать</option>${options.map(value=>`<option>${value}</option>`).join('')}
   </select>
-</label>`).join('');
+</label>`);
+document.querySelector('#listen-meaning').innerHTML = audioFields.slice(0,2).join('');
+document.querySelector('#listen-facts').innerHTML = audioFields.slice(2).join('');
 const listeningStatus = document.querySelector('#listen-status');
 listeningForm.addEventListener('submit', event => {
   event.preventDefault();
   let correct = 0;
+  const missed = [];
   for (const select of listeningForm.querySelectorAll('select')) {
-    const matches = select.value === audioFacts[Number(select.dataset.listenFact)].answer;
+    const fact = audioFacts[Number(select.dataset.listenFact)];
+    const matches = select.value === fact.answer;
     if (matches) correct++;
+    else missed.push(fact.cue);
     select.toggleAttribute('data-correct', matches);
     select.setAttribute('aria-invalid', String(!matches));
   }
   listeningStatus.textContent = correct === audioFacts.length
-    ? 'Ты услышала все три детали. Теперь выбери время звонка.'
-    : 'Совпало '+correct+' из '+audioFacts.length+'. Переслушай место, где звучит нужное число.';
+    ? 'Все пять деталей совпали. Теперь выбери время звонка.'
+    : 'Совпало '+correct+' из '+audioFacts.length+'. '+missed[0];
 });
 listeningForm.addEventListener('change', event => {
   event.target.removeAttribute('aria-invalid');
@@ -336,6 +381,10 @@ document.querySelector('#back-to-start').addEventListener('click',()=>{
   finishDialog.close();
   goTo(0);
 });
+finishDialog.addEventListener('close',()=>{
+  stopPlayback();
+  document.querySelector('#exit-audio-status').textContent = '';
+});
 document.querySelector('#open-teacher').addEventListener('click',()=>{
   stopPlayback();
   teacherDialog.showModal();
@@ -357,11 +406,46 @@ const vocabularyCheck = document.querySelector('#vocabulary-check');
 vocabularyCheck.addEventListener('click', event => {
   const answer = event.target.closest('[data-vocab-answer]');
   if (!answer) return;
-  const correct = answer.dataset.vocabAnswer === 'chat';
-  vocabularyCheck.querySelector('.status').textContent = correct ? 'Верно. 聊十分钟 — поговорить десять минут.' :
-    '上课前 говорит о том, когда что-то будет. Как назвать длительность разговора?';
+  const correct = answer.dataset.vocabAnswer === 'help';
+  vocabularyCheck.querySelector('.status').textContent = correct ? 'Верно. 你能帮忙吗？ — «Можешь помочь?»' :
+    'Послушай ещё раз и найди слово действия после 你能.';
   if (correct) {
     answer.dataset.correct = '';
     for (const button of vocabularyCheck.querySelectorAll('button')) button.disabled = true;
   }
+});
+
+const exitCheck = document.querySelector('#exit-check');
+const exitWord = document.querySelector('#exit-word');
+const exitPaper = document.querySelector('#exit-paper');
+const exitStatus = document.querySelector('#exit-status');
+const exitItems = [
+  {field:document.querySelector('#exit-place'), answer:'class', hint:'Переслушай слова после 我在.'},
+  {field:document.querySelector('#exit-reply'), answer:'okay', hint:'Как по-доброму ответить на 不好意思?'},
+  {field:exitWord, answer:'题', hint:'Вспомни иероглиф tí из этой задачи.'},
+];
+exitCheck.addEventListener('submit', event => {
+  event.preventDefault();
+  const tested = exitPaper.checked ? exitItems.slice(0,2) : exitItems;
+  const missed = [];
+  for (const item of tested) {
+    const isCorrect = item.field.value.trim().normalize('NFKC') === item.answer;
+    item.field.toggleAttribute('data-correct',isCorrect);
+    item.field.setAttribute('aria-invalid',String(!isCorrect));
+    if (!isCorrect) missed.push(item.hint);
+  }
+  let feedback = 'Верно '+(tested.length-missed.length)+' из '+tested.length+'. ';
+  feedback += missed[0] || (exitPaper.checked ? 'Покажи иероглиф преподавателю.' : 'Все ответы совпали.');
+  exitStatus.textContent = feedback;
+  if (!missed.length && !exitPaper.checked) document.querySelector('#exit-solution').open = true;
+});
+exitCheck.addEventListener('input', event => {
+  if (event.target === exitPaper) {
+    exitWord.disabled = exitPaper.checked;
+    exitWord.removeAttribute('aria-invalid');
+    exitWord.removeAttribute('data-correct');
+  }
+  event.target.removeAttribute('aria-invalid');
+  event.target.removeAttribute('data-correct');
+  exitStatus.textContent = '';
 });
