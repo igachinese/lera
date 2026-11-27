@@ -22,6 +22,9 @@ document.addEventListener('click', event => {
 });
 window.addEventListener('pagehide', () => activeAudio?.pause());
 
+const planMessages = document.querySelector('#plan-messages');
+document.querySelector('#plan-replays').append(...[...planMessages.children].map(card => card.cloneNode(true)));
+
 const earQuestions = [
   {id:'daily-clock', title:'Вопрос 1', zh:'你下午几点有空？', answer:'clock', note:'几点 спрашивает, во сколько это произойдёт.'},
   {id:'daily-duration', title:'Вопрос 2', zh:'你做作业要多长时间？', answer:'duration', note:'多长时间 спрашивает, сколько времени займут задания.'},

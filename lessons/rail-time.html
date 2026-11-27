@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#285d52">
   <title>Мой день: во сколько и как долго? · Лера</title>
   <link rel="stylesheet" href="lesson-studio-v2.css">
-  <link rel="stylesheet" href="rail-time.css?v=school">
-  <script type="module" src="rail-time.js?v=school"></script>
+  <link rel="stylesheet" href="rail-time.css?v=voices">
+  <script type="module" src="rail-time.js?v=voices"></script>
 </head>
 <body style="--accent:#285d52">
   <main>
@@ -75,19 +75,19 @@
       <section class="sheet rail-section lesson-screen" id="listening" aria-labelledby="listening-title">
         <h2 id="listening-title">Послушай два сообщения</h2>
         <p>Сначала выясни, зачем подруга звонит. Потом послушай оба сообщения и найди числа.</p>
-        <div class="rail-pair">
+        <div class="rail-pair" id="plan-messages">
           <article class="rail-card">
-            <h3>Твой план после школы</h3>
-            <div class="actions"><button class="btn" type="button" data-audio="home-plan">Слушать</button>
-              <button class="btn secondary" type="button" data-audio="home-plan" data-slow>Медленнее</button></div>
+            <h3>Лера · план после школы</h3>
+            <div class="actions"><button class="btn" type="button" data-audio="day-lera-plan">Слушать свой план</button>
+              <button class="btn secondary" type="button" data-audio="day-lera-plan" data-slow aria-label="Слушать план Леры медленнее">Медленнее</button></div>
             <details class="hint"><summary>Текст записи</summary>
               <p lang="zh">我下午两点到家。做作业要四十分钟。下午三点我有课，上课前还要准备五分钟。</p>
             </details>
           </article>
           <article class="rail-card">
-            <h3>Сообщение подруги</h3>
-            <div class="actions"><button class="btn" type="button" data-audio="help-message">Слушать</button>
-              <button class="btn secondary" type="button" data-audio="help-message" data-slow>Медленнее</button></div>
+            <h3>Подруга · план звонка</h3>
+            <div class="actions"><button class="btn" type="button" data-audio="day-friend-plan">Слушать подругу</button>
+              <button class="btn secondary" type="button" data-audio="day-friend-plan" data-slow aria-label="Слушать подругу медленнее">Медленнее</button></div>
             <details class="hint"><summary>Текст сообщения</summary>
               <p lang="zh">我还在教室。有道题我不会做，你能帮忙吗？我下午两点四十或者两点五十可以给你打电话。我们说十分钟，可以吗？</p>
             </details>
@@ -108,11 +108,8 @@
       </section>
       <section class="sheet rail-section lesson-screen" id="day-plan" aria-labelledby="day-plan-title">
         <h2 id="day-plan-title">Когда созвониться?</h2>
-        <p>У подруги есть десять минут на задачу. Умести звонок между домашней работой и подготовкой к уроку.</p>
-        <div class="actions">
-          <button class="btn secondary" type="button" data-audio="home-plan">Послушать свой план</button>
-          <button class="btn secondary" type="button" data-audio="help-message">Послушать подругу</button>
-        </div>
+        <p>Послушай оба плана. Найди десять минут для звонка между домашним заданием и подготовкой к уроку.</p>
+        <div class="rail-pair" id="plan-replays"></div>
         <div class="rail-card phone-choice">
           <h3>Какое время подходит?</h3>
           <div class="actions" id="phone-slots">
@@ -134,7 +131,7 @@
             </details>
             <div class="rail-card" id="phone-change">
               <h3>У подруги изменились планы</h3>
-              <button class="btn secondary" type="button" data-audio="change-message">Слушать новое сообщение</button>
+              <button class="btn secondary" type="button" data-audio="day-friend-update">Слушать новое сообщение подруги</button>
               <details class="hint"><summary>Текст сообщения</summary>
                 <p lang="zh">不好意思，我两点四十不能打电话了。两点五十可以吗？</p>
               </details>
