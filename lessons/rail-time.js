@@ -199,10 +199,169 @@ phoneSlots.addEventListener('click', event => {
   for (const button of phoneSlots.querySelectorAll('button')) button.disabled = true;
 });
 
-function openStationFromLink() {
-  if (location.hash !== '#mission') return;
-  const station = document.querySelector('#mission');
-  station.open = true;
+const glossary = [
+  {clip:'vocab-free',zh:'有空',py:'yǒu kòng',ru:'быть свободной',example:'你下午有空吗？'},
+  {clip:'vocab-before',zh:'上课前',py:'shàngkè qián',ru:'до начала урока',example:'上课前我要准备一下。'},
+  {clip:'vocab-call',zh:'给你打电话',py:'gěi nǐ dǎ diànhuà',ru:'позвонить тебе',example:'我下午给你打电话。'},
+  {clip:'vocab-chat',zh:'聊十分钟',py:'liáo shí fēnzhōng',ru:'поговорить десять минут',example:'我们聊十分钟吧。'},
+];
+const glossaryMount = document.querySelector('#lesson-vocabulary');
+glossaryMount.innerHTML = glossary.map(({clip,zh,py,ru,example}) => `<article class="rail-card word-card">
+  <h3 lang="zh">${zh}</h3><p class="pinyin-line">${py}</p><p>${ru}</p>
+  <p lang="zh" class="word-example">${example}</p>
+  <button class="btn secondary" type="button" data-audio="${clip}">Слушать фразу</button>
+</article>`).join('');
+
+const audioFacts = [
+  {label:'Во сколько Лера приходит домой?',answer:'14:00',options:['13:00','14:00','15:00']},
+  {label:'Сколько занимает домашнее задание?',answer:'40 мин',options:['30 мин','40 мин','50 мин']},
+  {label:'Сколько длится звонок?',answer:'10 мин',options:['5 мин','10 мин','15 мин']},
+];
+const listeningForm = document.querySelector('#listen-check');
+document.querySelector('#listen-facts').innerHTML = audioFacts.map(({label,options},index) => `<label>${label}
+  <select data-listen-fact="${index}">
+    <option value="">Выбрать</option>${options.map(value=>`<option>${value}</option>`).join('')}
+  </select>
+</label>`).join('');
+const listeningStatus = document.querySelector('#listen-status');
+listeningForm.addEventListener('submit', event => {
+  event.preventDefault();
+  let correct = 0;
+  for (const select of listeningForm.querySelectorAll('select')) {
+    const matches = select.value === audioFacts[Number(select.dataset.listenFact)].answer;
+    if (matches) correct++;
+    select.toggleAttribute('data-correct', matches);
+    select.setAttribute('aria-invalid', String(!matches));
+  }
+  listeningStatus.textContent = correct === audioFacts.length
+    ? 'Ты услышала все три детали. Теперь выбери время звонка.'
+    : 'Совпало '+correct+' из '+audioFacts.length+'. Переслушай место, где звучит нужное число.';
+});
+listeningForm.addEventListener('change', event => {
+  event.target.removeAttribute('aria-invalid');
+  event.target.removeAttribute('data-correct');
+  listeningStatus.textContent = '';
+});
+
+const stageNav = document.querySelector('.lesson-steps');
+const links = [...stageNav.querySelectorAll('[data-stage]')];
+const stages = links.map(link => document.querySelector(link.hash));
+const stagePosition = document.querySelector('#lesson-position');
+const stageCount = document.querySelector('#stage-count');
+const nextStage = document.querySelector('#next-stage');
+const previousStage = document.querySelector('#previous-stage');
+const finishDialog = document.querySelector('#lesson-done');
+const teacherDialog = document.querySelector('#teacher');
+const stationDialog = document.querySelector('#mission');
+let stageIndex = 0;
+
+function stopPlayback() {
+  activeAudio?.pause();
+  activeAudio = undefined;
+  audioStatus.textContent = '';
 }
-window.addEventListener('hashchange', openStationFromLink);
-openStationFromLink();
+function revealStage(index, focusHeading = false) {
+  const direction = index < stageIndex ? 'back' : 'forward';
+  stageIndex = index;
+  for (const [i,stage] of stages.entries()) {
+    stage.hidden = i !== index;
+    if (i === index) links[i].setAttribute('aria-current','step');
+    else links[i].removeAttribute('aria-current');
+  }
+  const current = stages[index];
+  current.dataset.direction = direction;
+  stagePosition.value = index + 1;
+  stageCount.textContent = 'Этап '+(index+1)+' из '+stages.length;
+  previousStage.disabled = index === 0;
+  nextStage.textContent = index === stages.length-1 ? 'К итогу →' : 'Дальше →';
+
+  const link = links[index];
+  const shift = link.offsetLeft - (stageNav.clientWidth-link.offsetWidth)/2;
+  stageNav.scrollLeft = shift;
+  if (focusHeading) {
+    const heading = current.querySelector('h2');
+    heading.tabIndex = -1;
+    heading.focus({preventScroll:true});
+    window.scrollTo({top:0});
+  }
+}
+function goTo(index, focusHeading = true) {
+  if (index !== stageIndex || location.hash !== links[index].hash) {
+    history.pushState(null,'',links[index].hash);
+    stopPlayback();
+    revealStage(index,focusHeading);
+  }
+}
+function useLocation(focusHeading = false) {
+  if (location.hash === '#mission') {
+    stopPlayback();
+    if (!stationDialog.open) stationDialog.showModal();
+    return;
+  }
+  if (stationDialog.open) stationDialog.close();
+  const hash = location.hash === '#questions' ? '#words' : location.hash;
+  const index = links.findIndex(link => link.hash === hash);
+  stopPlayback();
+  revealStage(index < 0 ? 0 : index,focusHeading);
+  if (location.hash === '#questions') document.querySelector('#questions').open = true;
+}
+stageNav.addEventListener('click', event => {
+  const link = event.target.closest('[data-stage]');
+  if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  goTo(links.indexOf(link));
+});
+stageNav.addEventListener('keydown', event => {
+  if (!['ArrowLeft','ArrowRight','Home','End'].includes(event.key)) return;
+  const index = links.indexOf(event.target.closest('[data-stage]'));
+  if (index < 0) return;
+  event.preventDefault();
+  let target = index;
+  if (event.key === 'ArrowLeft') target = Math.max(0,index-1);
+  if (event.key === 'ArrowRight') target = Math.min(links.length-1,index+1);
+  if (event.key === 'Home') target = 0;
+  if (event.key === 'End') target = links.length-1;
+  goTo(target,false);
+  links[target].focus();
+});
+previousStage.addEventListener('click',()=>goTo(stageIndex-1));
+nextStage.addEventListener('click',()=>{
+  if (stageIndex < stages.length-1) goTo(stageIndex+1);
+  else {
+    stopPlayback();
+    finishDialog.showModal();
+  }
+});
+document.querySelector('#back-to-start').addEventListener('click',()=>{
+  finishDialog.close();
+  goTo(0);
+});
+document.querySelector('#open-teacher').addEventListener('click',()=>{
+  stopPlayback();
+  teacherDialog.showModal();
+});
+document.querySelector('#teacher-station').addEventListener('click',()=>{
+  teacherDialog.close();
+  stopPlayback();
+  stationDialog.showModal();
+});
+stationDialog.addEventListener('close',()=>{
+  stopPlayback();
+  if (location.hash === '#mission') history.replaceState(null,'',links[stageIndex].hash);
+});
+window.addEventListener('hashchange',()=>useLocation(true));
+if (location.hash === '#mission') revealStage(0);
+useLocation();
+
+const vocabularyCheck = document.querySelector('#vocabulary-check');
+vocabularyCheck.addEventListener('click', event => {
+  const answer = event.target.closest('[data-vocab-answer]');
+  if (!answer) return;
+  const correct = answer.dataset.vocabAnswer === 'chat';
+  vocabularyCheck.querySelector('.status').textContent = correct ? 'Верно. 聊十分钟 — поговорить десять минут.' :
+    '上课前 говорит о том, когда что-то будет. Как назвать длительность разговора?';
+  if (correct) {
+    answer.dataset.correct = '';
+    for (const button of vocabularyCheck.querySelectorAll('button')) button.disabled = true;
+  }
+});
