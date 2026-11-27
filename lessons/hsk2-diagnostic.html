@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#285d52">
+  <title>Пробный HSK 2 · Лера</title>
+  <link rel="stylesheet" href="lesson-studio-v2.css">
+  <link rel="stylesheet" href="hsk2-diagnostic.css">
+  <script type="module" src="hsk2-diagnostic.js"></script>
+</head>
+<body>
+  <main>
+    <nav class="top" aria-label="Навигация">
+      <a href="../index.html">← В кабинет</a>
+      <a href="rail-time.html">К уроку «Мой день»</a>
+    </nav>
+    <header class="exam-title">
+      <p lang="zh" class="exam-kicker">中文水平考试 · 二级</p>
+      <h1>Пробный HSK 2</h1>
+      <p>Официальный образец HSK 3.0 с онлайн-бланком и разбором по навыкам.</p>
+    </header>
+    <nav aria-label="Этапы пробника" id="exam-route" hidden>
+      <ol class="exam-route">
+        <li><a href="#intro" data-step="intro">Подготовка</a></li>
+        <li><a href="#listen" data-step="listen">1. Аудирование</a></li>
+        <li><a href="#read" data-step="read">2. Чтение</a></li>
+        <li><a href="#write" data-step="write">3. Письмо</a></li>
+        <li><a href="#result" data-step="result">Разбор</a></li>
+      </ol>
+    </nav>
+    <noscript><p>Включи JavaScript, чтобы заполнить бланк и получить результат. Официальный PDF и аудио доступны по ссылкам ниже.</p></noscript>
+
+    <section class="sheet exam-screen" id="intro" aria-labelledby="intro-title">
+      <h2 id="intro-title">Подготовь задания и бланк</h2>
+      <p>Задания находятся в официальном PDF. Открой его рядом с этой страницей или распечатай. Ответы отмечай здесь, по номерам из PDF. Баллы и ключ появятся только после сдачи.</p>
+      <div class="exam-actions">
+        <a class="btn" data-paper target="_blank" rel="noopener" href="https://www.confuciusinstitute-velikoturnovo.bg/uploads/docs/323_en_HSKer%20ji%20yang%20juan.pdf">Скачать задания (PDF)</a>
+        <a href="https://www.confuciusinstitute-velikoturnovo.bg/uploads/docs/318_en_HSK%20er%20ji%20yang%20juan.mp3" target="_blank" rel="noopener">Открыть аудио отдельно</a>
+      </div>
+      <div class="exam-modes" id="exam-modes" hidden>
+        <article class="exam-card">
+          <h3>Срез на занятии</h3>
+          <p>Около 35 минут. Всё аудирование и выборка каждого типа в чтении и письме. 43 задания.</p>
+          <button class="btn" type="button" data-start="short">Начать срез</button>
+        </article>
+        <article class="exam-card">
+          <h3>Полный пробник</h3>
+          <p>Около 55 минут. 25 заданий на слух, 25 на чтение и 10 на письмо.</p>
+          <button class="btn secondary" type="button" data-start="full">Начать пробник</button>
+        </article>
+      </div>
+      <div id="exam-resume" class="exam-card" hidden>
+        <p id="resume-note"></p>
+        <div class="exam-actions">
+          <button class="btn" id="resume-test" type="button">Продолжить</button>
+          <button class="btn secondary" id="reset-test" type="button">Выбрать новый вариант</button>
+        </div>
+      </div>
+      <details class="exam-guidance">
+        <summary>Как провести срез на занятии</summary>
+        <p>Перед стартом откройте PDF и проверьте звук. В разделе «Аудирование» включите запись с начала одним проходом. Повторы уже встроены. После записи переходите к чтению и запускайте таймер раздела.</p>
+        <p>Иероглифы № 56–60 Лера пишет от руки по пиньиню. После сдачи преподаватель сверяет их с ключом и отмечает верные прямо на странице. Ответы хранятся в этом браузере, поэтому бланк лучше заполнять на одном устройстве.</p>
+        <p>На официальном экзамене шкала до 300 и проходной балл 180. Здесь подсчитываются правильные ответы и показываются слабые типы заданий.</p>
+      </details>
+    </section>
+
+    <section class="sheet exam-screen" id="test-screen" aria-labelledby="section-name" hidden>
+      <header class="exam-section-head">
+        <div>
+          <p class="exam-kicker" id="section-label"></p>
+          <h2 id="section-name" tabindex="-1"></h2>
+          <p id="section-note"></p>
+        </div>
+        <a data-paper target="_blank" rel="noopener" href="https://www.confuciusinstitute-velikoturnovo.bg/uploads/docs/323_en_HSKer%20ji%20yang%20juan.pdf">Задания (PDF) ↗</a>
+      </header>
+      <div id="audio-box" class="exam-card" hidden>
+        <h3>Официальная запись</h3>
+        <audio id="exam-audio" preload="none" controls aria-label="Запись аудирования HSK 2"></audio>
+        <p>Запусти с начала. В записи есть примеры и повтор каждой реплики.</p>
+        <a href="https://www.confuciusinstitute-velikoturnovo.bg/uploads/docs/318_en_HSK%20er%20ji%20yang%20juan.mp3" target="_blank" rel="noopener">Открыть MP3 в отдельной вкладке</a>
+      </div>
+      <div id="exam-timer" class="exam-timer" hidden>
+        <output id="timer-display" aria-label="Оставшееся время"></output>
+        <button id="timer-button" class="btn secondary" type="button">Запустить таймер</button>
+        <span id="timer-caption"></span>
+        <span id="timer-status" role="status"></span>
+      </div>
+      <form id="exam-answers" autocomplete="off" aria-label="Бланк ответов"></form>
+      <footer class="exam-footer">
+        <button id="prev-section" class="btn secondary" type="button">← Назад</button>
+        <span id="answered-progress" role="status"></span>
+        <button id="next-section" class="btn" type="button">Дальше →</button>
+      </footer>
+    </section>
+
+    <section class="sheet exam-screen" id="result" aria-labelledby="result-title" hidden>
+      <h2 id="result-title" tabindex="-1">Результат и разбор</h2>
+      <p id="result-intro"></p>
+      <div class="exam-scores" id="exam-scores"></div>
+      <section class="exam-card" id="paper-review" aria-labelledby="paper-review-title">
+        <h3 id="paper-review-title">Сверка письма от руки</h3>
+        <p>Сверьте иероглифы в тетради. Пустой ответ отметьте как ошибку.</p>
+        <div id="paper-marks"></div>
+      </section>
+      <section class="exam-card" aria-labelledby="focus-title">
+        <h3 id="focus-title">Что разобрать в первую очередь</h3>
+        <ul id="review-focus"></ul>
+      </section>
+      <details class="exam-guidance" id="answer-review">
+        <summary>Ключ и ответы по номерам</summary>
+        <div id="answer-breakdown"></div>
+      </details>
+      <p><a href="https://www.chinesetest.cn/HSK/2" target="_blank" rel="noopener">Структура и шкала официального HSK 2</a></p>
+    </section>
+
+    <footer class="exam-source">Источник заданий и записи — <a href="https://www.confuciusinstitute-velikoturnovo.bg/en/obshta-informatsiya/materiali-za-podgotovka-za-novite-hsk-i-hskk-izpiti-po-standart-3-0" target="_blank" rel="noopener">материалы Института Конфуция</a>.</footer>
+  </main>
+</body>
+</html>
