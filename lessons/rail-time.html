@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#285d52">
+  <title>Успеть на поезд · Время и длительность · Лера</title>
+  <link rel="stylesheet" href="lesson-studio-v2.css">
+  <link rel="stylesheet" href="rail-time.css">
+  <script type="module" src="rail-time.js"></script>
+</head>
+<body style="--accent:#285d52">
+  <main>
+    <nav class="top" aria-label="Навигация урока">
+      <a href="../index.html">← В кабинет</a>
+      <a href="#mission">К вокзалу</a>
+      <a href="#speech">К разговору</a>
+    </nav>
+
+    <header class="rail-cover">
+      <img src="media/rail-time/hero.webp" width="1280" height="720" alt="Две подруги с билетом сверяются с вокзальными часами">
+      <div class="cover-copy">
+        <p class="eyebrow">时间和时长 · Время и длительность</p>
+        <h1>Успеть на поезд</h1>
+        <p>Лера, поезд скоро отправляется. Послушай объявление и выясни, сколько у вас времени. Успеете взять кофе?</p>
+      </div>
+    </header>
+
+    <section class="sheet rail-section" id="questions" aria-labelledby="questions-title">
+      <h2 id="questions-title">Во сколько или сколько времени?</h2>
+      <p>Послушай вопросы и определи, какой ответ ожидает собеседник.</p>
+      <div class="rail-pair" id="question-cards"></div>
+    </section>
+
+    <section class="sheet rail-section" id="mission" aria-labelledby="mission-title">
+      <h2 id="mission-title">Часы до отправления</h2>
+      <p>Послушай диктора и подругу. Собери данные для маршрута.</p>
+      <div class="rail-pair">
+        <article class="rail-card">
+          <h3>Объявление</h3>
+          <div class="actions">
+            <button type="button" class="btn" data-audio="board">Слушать</button>
+            <button type="button" class="btn secondary" data-audio="board" data-slow>Медленнее</button>
+          </div>
+          <details class="hint"><summary>Текст объявления</summary>
+            <p lang="zh">请注意，去上海的列车十四点二十五分发车。十四点二十分停止检票。请提前到检票口。</p>
+          </details>
+        </article>
+        <article class="rail-card">
+          <h3>Сообщение подруги</h3>
+          <div class="actions">
+            <button type="button" class="btn" data-audio="friend">Слушать</button>
+            <button type="button" class="btn secondary" data-audio="friend" data-slow>Медленнее</button>
+          </div>
+          <details class="hint"><summary>Текст сообщения</summary>
+            <p lang="zh">现在是下午两点。从这里走到检票口要八分钟，排队检票要七分钟。买咖啡还要八分钟。</p>
+          </details>
+        </article>
+      </div>
+      <form id="station-facts">
+        <div id="fact-inputs" class="rail-facts"></div>
+        <button type="submit" class="btn">Сверить данные</button>
+        <p class="status" id="fact-status" role="status"></p>
+      </form>
+
+      <div class="rail-plan" id="route-plan" hidden>
+        <h3>Выбери маршрут</h3>
+        <p>Сравни, во сколько закончится проверка билетов, если пройти к выходу сразу или сначала купить кофе.</p>
+        <fieldset>
+          <legend>Маршрут из зала ожидания</legend>
+          <label><input type="radio" name="route" value="direct" checked> Сразу к выходу</label>
+          <label><input type="radio" name="route" value="coffee"> С остановкой за кофе</label>
+        </fieldset>
+        <label class="queue-option"><input type="checkbox" id="longer-queue"> Добавить шесть минут в очереди</label>
+        <div class="rail-meter">
+          <div id="rail-steps" class="rail-steps" aria-label="Длительность маршрута"></div>
+          <span class="gate-line" aria-hidden="true"></span>
+        </div>
+        <p class="rail-times"><span>14:00 · старт</span><span>14:20 · конец проверки</span><span>14:25 · поезд</span></p>
+        <p class="status" id="route-outcome" role="status"></p>
+        <details class="hint"><summary>Что сказать подруге?</summary>
+          <p lang="zh">现在得去检票口。我们来不及买咖啡了。</p>
+          <button type="button" class="btn secondary" data-audio="urgent">Слушать образец</button>
+        </details>
+      </div>
+    </section>
+
+    <section class="sheet rail-section" id="speech" aria-labelledby="speech-title">
+      <h2 id="speech-title">Сколько это заняло?</h2>
+      <p>Собери реплики по ситуациям. Прочитай получившуюся фразу вслух и сравни с записью.</p>
+      <div id="speech-cards" class="rail-pair"></div>
+      <div class="rail-card day-card">
+        <h3>От двери до школы</h3>
+        <p>Укажи время выхода и длительность дороги. Скажи, во сколько будешь в школе.</p>
+        <div class="rail-facts">
+          <label>Выход из дома
+            <select id="leave-time">
+              <option value="420">07:00</option><option value="430">07:10</option><option value="445">07:25</option>
+            </select>
+          </label>
+          <label>Дорога на метро
+            <select id="trip-time">
+              <option value="15">15 минут</option><option value="30" selected>30 минут</option><option value="45">45 минут</option>
+            </select>
+          </label>
+        </div>
+        <p class="status" id="school-arrival" role="status"></p>
+        <details class="hint"><summary>Сверить рассказ</summary>
+          <p class="chinese-line" id="day-phrase" lang="zh"></p>
+          <button type="button" class="btn secondary" data-audio="day">Послушать пример с 07:00</button>
+        </details>
+      </div>
+    </section>
+
+    <details class="hint rail-teacher"><summary>Сценарий для преподавателя</summary>
+      <p><strong>10 минут.</strong> Вспомните 检票, 列车 и 排队. На слух противопоставьте 几点 и 多长时间, затем попросите Леру задать по одному вопросу каждого типа.</p>
+      <p><strong>25 минут.</strong> Первый проход аудио на общий смысл. На втором Лера записывает конкретные числа и проверяет два маршрута. Попросите доказать решение словами из записей, затем добавьте шесть минут в очереди.</p>
+      <p><strong>15 минут.</strong> Соберите прошедшее и будущее действия. Подставьте новую длительность после 等了 и после 要. Можно нарисовать два отрезка для 十分钟 и 半个小时.</p>
+      <p><strong>10 минут.</strong> Перенесите схему в обычный день. Лера делает рассказ из трёх предложений и задаёт два уточняющих вопроса партнёру.</p>
+    </details>
+    <p class="status" id="audio-status" role="status"></p>
+    <noscript><p>Включи JavaScript, чтобы заполнить табло и проверить маршруты.</p></noscript>
+  </main>
+</body>
+</html>
