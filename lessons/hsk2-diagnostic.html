@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#285d52">
   <title>Пробный HSK 2 · Лера</title>
   <link rel="stylesheet" href="lesson-studio-v2.css">
-  <link rel="stylesheet" href="hsk2-diagnostic.css">
-  <script type="module" src="hsk2-diagnostic.js"></script>
+  <link rel="stylesheet" href="hsk2-diagnostic.css?v=inline">
+  <script type="module" src="hsk2-diagnostic.js?v=inline"></script>
 </head>
 <body>
   <main>
@@ -29,15 +29,11 @@
         <li><a href="#result" data-step="result">Разбор</a></li>
       </ol>
     </nav>
-    <noscript><p>Включи JavaScript, чтобы заполнить бланк и получить результат. Официальный PDF и аудио доступны по ссылкам ниже.</p></noscript>
+    <noscript><p>Включи JavaScript, чтобы увидеть задания, заполнить бланк и получить результат.</p></noscript>
 
     <section class="sheet exam-screen" id="intro" aria-labelledby="intro-title">
-      <h2 id="intro-title">Подготовь задания и бланк</h2>
-      <p>Задания находятся в официальном PDF. Открой его рядом с этой страницей или распечатай. Ответы отмечай здесь, по номерам из PDF. Баллы и ключ появятся только после сдачи.</p>
-      <div class="exam-actions">
-        <a class="btn" data-paper target="_blank" rel="noopener" href="https://www.confuciusinstitute-velikoturnovo.bg/uploads/docs/323_en_HSKer%20ji%20yang%20juan.pdf">Скачать задания (PDF)</a>
-        <a href="https://www.confuciusinstitute-velikoturnovo.bg/uploads/docs/318_en_HSK%20er%20ji%20yang%20juan.mp3" target="_blank" rel="noopener">Открыть аудио отдельно</a>
-      </div>
+      <h2 id="intro-title">Выбери режим</h2>
+      <p>Картинки, тексты, аудио и ответы на одной странице. Вопросы идут по порядку из официального пробника. Ключ появится после сдачи.</p>
       <div class="exam-modes" id="exam-modes" hidden>
         <article class="exam-card">
           <h3>Срез на занятии</h3>
@@ -59,8 +55,8 @@
       </div>
       <details class="exam-guidance">
         <summary>Как провести срез на занятии</summary>
-        <p>Перед стартом откройте PDF и проверьте звук. В разделе «Аудирование» включите запись с начала одним проходом. Повторы уже встроены. После записи переходите к чтению и запускайте таймер раздела.</p>
-        <p>Иероглифы № 56–60 Лера пишет от руки по пиньиню. После сдачи преподаватель сверяет их с ключом и отмечает верные прямо на странице. Ответы хранятся в этом браузере, поэтому бланк лучше заполнять на одном устройстве.</p>
+        <p>В разделе «Аудирование» включите запись с начала одним проходом. Повторы уже встроены, при переходе на следующую страницу аудио продолжает играть. После записи переходите к чтению и запускайте таймер раздела.</p>
+        <p>Иероглифы можно ввести китайской клавиатурой или написать в тетради и сверить после сдачи. Ответы сохраняются в этом браузере.</p>
         <p>На официальном экзамене шкала до 300 и проходной балл 180. Здесь подсчитываются правильные ответы и показываются слабые типы заданий.</p>
       </details>
     </section>
@@ -72,13 +68,12 @@
           <h2 id="section-name" tabindex="-1"></h2>
           <p id="section-note"></p>
         </div>
-        <a data-paper target="_blank" rel="noopener" href="https://www.confuciusinstitute-velikoturnovo.bg/uploads/docs/323_en_HSKer%20ji%20yang%20juan.pdf">Задания (PDF) ↗</a>
       </header>
       <div id="audio-box" class="exam-card" hidden>
         <h3>Официальная запись</h3>
         <audio id="exam-audio" preload="none" controls aria-label="Запись аудирования HSK 2"></audio>
         <p>Запусти с начала. В записи есть примеры и повтор каждой реплики.</p>
-        <a href="https://www.confuciusinstitute-velikoturnovo.bg/uploads/docs/318_en_HSK%20er%20ji%20yang%20juan.mp3" target="_blank" rel="noopener">Открыть MP3 в отдельной вкладке</a>
+        <a id="audio-source" href="https://www.confuciusinstitute-velikoturnovo.bg/uploads/docs/318_en_HSK%20er%20ji%20yang%20juan.mp3" target="_blank" rel="noopener" hidden>Открыть запись отдельно</a>
       </div>
       <div id="exam-timer" class="exam-timer" hidden>
         <output id="timer-display" aria-label="Оставшееся время"></output>
@@ -86,6 +81,7 @@
         <span id="timer-caption"></span>
         <span id="timer-status" role="status"></span>
       </div>
+      <nav id="exam-pages" aria-label="Страницы текущего раздела"></nav>
       <form id="exam-answers" autocomplete="off" aria-label="Бланк ответов"></form>
       <footer class="exam-footer">
         <button id="prev-section" class="btn secondary" type="button">← Назад</button>
@@ -114,7 +110,14 @@
       <p><a href="https://www.chinesetest.cn/HSK/2" target="_blank" rel="noopener">Структура и шкала официального HSK 2</a></p>
     </section>
 
-    <footer class="exam-source">Источник заданий и записи — <a href="https://www.confuciusinstitute-velikoturnovo.bg/en/obshta-informatsiya/materiali-za-podgotovka-za-novite-hsk-i-hskk-izpiti-po-standart-3-0" target="_blank" rel="noopener">материалы Института Конфуция</a>.</footer>
+    <dialog class="exam-zoom" id="exam-zoom" aria-labelledby="zoom-title">
+      <div class="exam-zoom-bar">
+        <h2 id="zoom-title">Лист задания</h2>
+        <form method="dialog"><button class="btn secondary" autofocus>Закрыть</button></form>
+      </div>
+      <div class="exam-zoom-scroll"><img id="zoom-image" alt=""></div>
+    </dialog>
+    <footer class="exam-source">Источник заданий и записи — <a href="https://www.confuciusinstitute-velikoturnovo.bg/en/obshta-informatsiya/materiali-za-podgotovka-za-novite-hsk-i-hskk-izpiti-po-standart-3-0" target="_blank" rel="noopener">материалы Института Конфуция</a>. <a target="_blank" rel="noopener" href="https://www.confuciusinstitute-velikoturnovo.bg/uploads/docs/323_en_HSKer%20ji%20yang%20juan.pdf">Скачать оригинал (PDF)</a></footer>
   </main>
 </body>
 </html>
