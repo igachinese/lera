@@ -110,19 +110,20 @@
 
   function setupWeeks() {
     const today = dayKey();
-    const active = data.weeks.findLastIndex(week => week.from <= today);
-    byId('hsk2-weeks').append(...data.weeks.map((week, i) => {
-      const box = el('article', '', 'week' + (i === active && today <= '2026-12-31' ? ' current' : ''));
+    byId('hsk2-weeks').append(...data.schedule.map(week => {
+      const box = el('article', '', 'week' + (week.from <= today && today <= week.to ? ' current' : ''));
       const header = el('div', '', 'week-head');
-      header.append(el('span', week.date), el('span', week.step));
+      header.append(el('span', week.date));
       box.append(header, el('h3', week.title));
       for (const [label, text] of [['В работе',week.fresh],['Повтор',week.repeat],['Проверка',week.check]]) {
         const p = el('p');
         p.append(el('strong', label + ' · '), document.createTextNode(text));
         box.append(p);
       }
-      const link = el('a', week.link[1] + ' →');
-      link.href = week.link[0];
+      const count = week.batch && window.Hsk2VocabCheck.rows.filter(row => row[5] === week.batch).length;
+      const link = el('a', week.batch ? 'Слова на этот период · ' + count : week.link[1]);
+      link.href = week.batch ? '#vocab' : week.link[0];
+      if (week.batch) link.dataset.vocabBatch = week.batch;
       box.append(link);
       return box;
     }));
@@ -237,23 +238,146 @@
   }
 
   function setupVocabulary() {
-    const rows = window.Hsk2VocabCheck;
+    const { rows, sources } = window.Hsk2VocabCheck;
+    const labels = {dictionary:'В личном словаре', lesson:'В глоссарии или на уроке', context:'Только в контексте', gap:'Не найдено'};
+    const criteria = [
+      ['covered', 'В словаре или глоссарии', ['dictionary','lesson']],
+      ['context', 'Только в контексте', ['context']],
+      ['gap', 'Не найдено', ['gap']],
+    ];
+    const stateKey = 'lera.hsk2-vocab.audit.v1';
+    let marks = {};
+    try { marks = JSON.parse(localStorage.getItem(stateKey)) || {}; } catch {}
+
+    const status = byId('vocab-status');
     const level = byId('vocab-level');
+    const batch = byId('vocab-batch');
+    const markFilter = byId('vocab-mark-filter');
     const search = byId('vocab-search');
-    byId('vocab-count').textContent = String(rows.length);
-    function draw() {
-      const needle = search.value.trim().toLowerCase();
-      const filtered = rows.filter(([grade, word, py]) => (!level.value || String(grade) === level.value) &&
-        (word.includes(needle) || py.toLowerCase().includes(needle)));
-      const items = filtered.map(([grade, word, py]) => {
-        const row = el('li');
-        row.append(zh('span',word),document.createTextNode(' · ' + py + ' · HSK ' + grade));
-        return row;
+    const counter = byId('vocab-count');
+    const audio = byId('vocab-audio-status');
+    const pagination = byId('vocab-pages');
+    const resultList = byId('vocab-list');
+    const pageSize = 15;
+    const gapTotal = rows.filter(row => row[4] === 'gap').length;
+    let page = 0;
+
+    byId('vocab-metrics').append(...criteria.map(([id, label, types]) => {
+      const records = rows.filter(row => types.includes(row[4]));
+      const first = records.filter(row => row[1] === 1).length;
+      const tile = button('', () => {
+        status.value = id;
+        batch.value = '';
+        level.value = '';
+        markFilter.value = '';
+        search.value = '';
+        refresh();
       });
-      byId('vocab-list').replaceChildren(...(items.length ? items : [el('li','Совпадений нет.')]));
+      tile.append(el('strong', String(records.length)), el('span', label),
+        el('small', 'HSK 1: ' + first + ' · HSK 2: ' + (records.length - first)));
+      return tile;
+    }));
+
+    const searchable = s => s.toLowerCase().replace(/u:/g, 'ü').normalize('NFD').replace(/\p{M}/gu, '');
+
+    function updateCaption(total) {
+      const allConfirmed = rows.filter(([id]) => marks[id] === 'earned').length;
+      const confirmed = rows.filter(([id,,,, evidence]) => evidence === 'gap' && marks[id] === 'earned').length;
+      counter.textContent = 'Позиции по фильтру: ' + total + '. Узнаёшь ' + allConfirmed + ' из ' + rows.length +
+        ', включая ' + confirmed + ' из ' + gapTotal + ' слов без совпадения.';
     }
-    level.addEventListener('change',draw);
-    search.addEventListener('input',draw);
+
+    function draw() {
+      const needle = searchable(search.value.trim());
+      const types = criteria.find(([id]) => id === status.value)?.[2];
+      const filtered = rows.filter(([id, grade, word, py, evidence, phase, meaning]) =>
+        (!level.value || String(grade) === level.value) &&
+        (!types || types.includes(evidence)) &&
+        (!batch.value || phase === Number(batch.value)) &&
+        (!markFilter.value || (marks[id] || 'unchecked') === markFilter.value) &&
+        [word, py, meaning].some(value => searchable(value).includes(needle)));
+      byId('vocab-batch-field').hidden = status.value !== 'gap';
+      updateCaption(filtered.length);
+      const pages = Math.ceil(filtered.length / pageSize);
+      const slice = filtered.slice(page * pageSize, (page + 1) * pageSize);
+      resultList.replaceChildren(...(slice.length ? slice.map(row => vocabItem(row, filtered.length)) : [el('li', 'Совпадений нет.')]));
+      pagination.hidden = pages < 2;
+      if (pages < 2) return;
+      const previous = button('← Назад', () => changePage(-1));
+      previous.disabled = page === 0;
+      const next = button('Дальше →', () => changePage(1));
+      next.disabled = page >= pages - 1;
+      pagination.replaceChildren(previous, el('span', (page + 1) + ' / ' + pages), next);
+    }
+
+    function vocabItem([id, grade, word, py, evidence, phase, meaning, ref, example], total) {
+      const row = el('li', '', 'hsk-vocab-item');
+      const text = el('div');
+      const title = el('p', '', 'hsk-vocab-word');
+      title.append(zh('strong', word), document.createTextNode('  ' + py));
+      text.append(title, el('p', meaning));
+      const details = el('p', 'HSK ' + grade + ' · ' + labels[evidence], 'note');
+      if (sources[ref]) {
+        const [label, href] = sources[ref];
+        details.append(document.createTextNode(' · '));
+        if (href) {
+          const link = el('a', label);
+          link.href = href;
+          details.append(link);
+        } else details.append(document.createTextNode(label));
+      }
+      text.append(details);
+      if (example && evidence === 'context') text.append(zh('p', example));
+      const actions = el('div', '', 'hsk-vocab-actions');
+      // Particles and bound forms sound natural in a short phrase instead of isolation.
+      const phrases = {32:'第一次',336:'喝点水',347:'过马路',351:'我去过',431:'上课时',490:'门开着',492:'这周',499:'向左走'};
+      const play = button('Послушать', () => say(phrases[id] || (word.length === 1 && example ? example : word), audio));
+      play.setAttribute('aria-label','Послушать ' + word);
+      const mark = el('select');
+      mark.setAttribute('aria-label','Отметка для ' + word + ' ' + py);
+      mark.append(new Option('Не проверено',''),new Option('Узнаю','earned'),new Option('На повтор','review'));
+      mark.value = marks[id] || '';
+      mark.addEventListener('change', () => {
+        marks[id] = mark.value;
+        try { localStorage.setItem(stateKey, JSON.stringify(marks)); } catch {}
+        if (markFilter.value) refresh();
+        else updateCaption(total);
+      });
+      actions.append(play, mark);
+      row.append(text, actions);
+      return row;
+    }
+
+    function changePage(delta) {
+      page += delta;
+      draw();
+      resultList.tabIndex = -1;
+      resultList.focus();
+    }
+
+    function refresh() {
+      page = 0;
+      draw();
+    }
+
+    status.addEventListener('change', () => { batch.value = ''; refresh(); });
+    level.addEventListener('change', refresh);
+    batch.addEventListener('change', refresh);
+    markFilter.addEventListener('change', refresh);
+    search.addEventListener('input', () => {
+      if (search.value.trim()) { status.value = ''; batch.value = ''; }
+      refresh();
+    });
+    for (const link of document.querySelectorAll('[data-vocab-batch]')) {
+      link.addEventListener('click', () => {
+        status.value = 'gap';
+        batch.value = link.dataset.vocabBatch;
+        level.value = '';
+        markFilter.value = '';
+        search.value = '';
+        refresh();
+      });
+    }
     draw();
   }
 
