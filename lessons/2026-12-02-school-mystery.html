@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#265b51">
+  <meta name="description" content="Урок китайского для Леры со школьной загадкой, сценой в аптеке и проверкой для HSK 2.">
+  <title>Кого ждут у школы? · Лера</title>
+  <link rel="stylesheet" href="lesson-studio-v2.css">
+  <link rel="stylesheet" href="school-mystery.css">
+  <script type="module" src="school-mystery.js"></script>
+</head>
+<body>
+<main>
+  <nav class="top" aria-label="Навигация урока">
+    <a href="../index.html">В кабинет</a>
+    <a href="../hsk2-december.html#weeks">План HSK 2</a>
+    <button class="btn secondary" type="button" id="teacher-open">Сценарий учителя</button>
+  </nav>
+
+  <header class="school-heading">
+    <h1>Кого ждут у школы?</h1>
+    <button class="btn secondary" type="button" id="scene-sound" aria-pressed="false">Включить звуки сцены</button>
+  </header>
+  <nav class="school-route" aria-label="Этапы урока">
+    <ol>
+      <li><a href="#warmup" data-stage>Разогрев</a></li>
+      <li><a href="#words" data-stage>Слова</a></li>
+      <li><a href="#mystery" data-stage>Загадка</a></li>
+      <li><a href="#retell" data-stage>Пересказ</a></li>
+      <li><a href="#pharmacy" data-stage>Аптека</a></li>
+      <li><a href="#check" data-stage>Проверка</a></li>
+      <li><a href="#reflection" data-stage>Итоги</a></li>
+    </ol>
+  </nav>
+  <p id="school-audio-status" class="school-audio-status" role="status"></p>
+
+  <section class="sheet school-stage" id="warmup" aria-labelledby="warmup-title">
+    <div class="school-opening">
+      <div>
+        <h2 id="warmup-title">После звонка</h2>
+        <p>Учителю нужна твоя помощь. У входа в школу ждут одну из учениц, а её имя пока неизвестно.</p>
+        <a class="btn" href="#recall">Начать разогрев</a>
+      </div>
+      <img src="media/school-mystery/yard.webp" alt="Школьный двор за открытыми воротами, в тени золотых деревьев" width="1260" height="840" fetchpriority="high">
+    </div>
+    <div id="recall" class="school-recall">
+      <h3>Вспомни без подсказки</h3>
+      <div class="school-grid">
+        <article class="school-card">
+          <h4>1. Во сколько и как долго?</h4>
+          <button class="btn secondary" type="button" data-audio="warm-time">Послушать</button>
+          <p>Во сколько девочка приходит домой? Сколько времени занимает домашнее задание? Задай один из вопросов по-китайски.</p>
+          <details><summary>Свериться</summary><p lang="zh">她下午三点到家，做作业要二十五分钟。</p><p>15:00 и 25 минут. <span lang="zh">她几点到家？ · 做作业要多长时间？</span></p></details>
+          <label>Отметка <select data-recall="time"><option value="">Выбрать</option><option>Сама</option><option>С подсказкой</option><option>На повтор</option></select></label>
+        </article>
+        <article class="school-card">
+          <h4>2. Где учебник?</h4>
+          <p>Рюкзак у стула. Учебник математики внутри рюкзака. Дай две подсказки на китайском.</p>
+          <details><summary>Свериться</summary><p lang="zh">书包在椅子旁边。数学书在书包里面。</p></details>
+          <label>Отметка <select data-recall="bag"><option value="">Выбрать</option><option>Сама</option><option>С подсказкой</option><option>На повтор</option></select></label>
+        </article>
+        <article class="school-card">
+          <h4>3. Билет и напиток</h4>
+          <p>Закажи один билет в Шанхай и одну чашку молочного чая. Потом ответь на вопрос <span lang="zh">你要奶茶还是咖啡？</span></p>
+          <details><summary>Свериться</summary><p lang="zh">我想买一张去上海的票，再要一杯奶茶。 · 我要奶茶。</p></details>
+          <label>Отметка <select data-recall="ticket"><option value="">Выбрать</option><option>Сама</option><option>С подсказкой</option><option>На повтор</option></select></label>
+        </article>
+        <article class="school-card">
+          <h4>4. Помоги однокласснице</h4>
+          <button class="btn secondary" type="button" data-audio="warm-help">Послушать девочку</button>
+          <p>Ответь ей и предложи помощь.</p>
+          <details><summary>Свериться</summary><p lang="zh">这道题我不会做。 · 没事，我可以帮忙。</p></details>
+          <label>Отметка <select data-recall="help"><option value="">Выбрать</option><option>Сама</option><option>С подсказкой</option><option>На повтор</option></select></label>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="sheet school-stage" id="words" aria-labelledby="words-title">
+    <h2 id="words-title">Шесть слов для расследования</h2>
+    <p>Послушай реплику и попробуй догадаться о значении. Потом открой подсказку.</p>
+    <div id="school-words" class="school-word-grid"></div>
+    <form class="school-practice" id="name-check">
+      <h3>Что на карточке?</h3>
+      <p class="name-tag" lang="zh">姓名　林小雨</p>
+      <label>Какая у девочки фамилия?
+        <select id="surname"><option value="">Выбрать</option><option lang="zh">小雨</option><option lang="zh">林</option><option lang="zh">林小雨</option></select>
+      </label>
+      <button class="btn" type="submit">Проверить</button>
+      <p class="school-status" role="status"></p>
+    </form>
+  </section>
+
+  <section class="sheet school-stage" id="mystery" aria-labelledby="mystery-title">
+    <h2 id="mystery-title">Две фамилии Линь</h2>
+    <p>Послушай учителя. Проверь, хватает ли данных, чтобы выбрать одну карточку.</p>
+    <div class="school-message">
+      <button class="btn" type="button" data-audio="clue-one">Первое сообщение учителя</button>
+      <details><summary>Текст записи</summary><p lang="zh">请你帮个忙。有一个女孩儿姓林。她奶奶在学校门口等她。</p><p>Помоги, пожалуйста. У одной девочки фамилия Линь. Бабушка ждёт её у входа в школу.</p></details>
+    </div>
+    <div class="suspects" aria-label="Карточки учениц">
+      <button class="suspect" type="button" data-student="xiaoyu" aria-pressed="false">
+        <img src="media/school-mystery/lin-xiaoyu.webp" width="380" height="520" alt="" loading="lazy">
+        <span lang="zh">林小雨</span><small lang="zh">教室</small>
+      </button>
+      <button class="suspect" type="button" data-student="xiaoyue" aria-pressed="false">
+        <img src="media/school-mystery/lin-xiaoyue.webp" width="380" height="520" alt="" loading="lazy">
+        <span lang="zh">林小月</span><small lang="zh">图书馆</small>
+      </button>
+      <button class="suspect" type="button" data-student="wang" aria-pressed="false">
+        <img src="media/school-mystery/wang-xiaoyu.webp" width="380" height="520" alt="" loading="lazy">
+        <span lang="zh">王小雨</span><small lang="zh">教室</small>
+      </button>
+    </div>
+    <p id="mystery-status" class="school-status" role="status"></p>
+    <div class="school-practice">
+      <h3>Как уточнить имя?</h3>
+      <p>Задай вопрос учителю по-китайски, затем открой его ответ.</p>
+      <details><summary>Подсказка для вопроса</summary><p lang="zh">请问，她叫什么名字？</p></details>
+      <button class="btn secondary" id="ask-name" type="button" aria-controls="second-clue" aria-expanded="false">Открыть ответ</button>
+      <div id="second-clue" class="school-message" hidden>
+        <button class="btn" type="button" data-audio="clue-two">Послушать ответ учителя</button>
+        <details><summary>Текст записи</summary><p lang="zh">她叫林小雨。她还在教室。她奶奶想和她一起去药店。</p><p>Её зовут Линь Сяоюй. Она ещё в классе. Бабушка хочет пойти с ней в аптеку.</p></details>
+        <p>Вернись к карточкам и выбери нужную девочку.</p>
+        <button class="btn secondary" id="return-cards" type="button">К карточкам</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="sheet school-stage" id="retell" aria-labelledby="retell-title">
+    <h2 id="retell-title">Передай сообщение учителю</h2>
+    <div class="school-story">
+      <img src="media/school-mystery/lin-xiaoyu.webp" alt="Линь Сяоюй в классе" width="380" height="520" loading="lazy">
+      <div>
+        <p>Расскажи о девочке тремя фразами. Говори от третьего лица.</p>
+        <ol class="school-cues"><li>Как её зовут?</li><li>Где она сейчас?</li><li>Где её ждёт бабушка?</li></ol>
+        <details><summary>Сверить свой рассказ</summary><p lang="zh">她叫林小雨。她还在教室。她奶奶在学校门口等她。</p></details>
+      </div>
+    </div>
+    <div class="school-practice">
+      <h3>Последняя новость</h3>
+      <button class="btn" type="button" data-audio="clue-change">Послушать новость</button>
+      <p>Передай сообщение ещё раз, поменяв одну деталь.</p>
+      <details><summary>Текст записи и сверка</summary><p lang="zh">她现在不在教室，在图书馆。</p><p>Девочка уже в библиотеке. Имя и место встречи с бабушкой остаются прежними.</p></details>
+    </div>
+  </section>
+
+  <section class="sheet school-stage" id="pharmacy" aria-labelledby="pharmacy-title">
+    <h2 id="pharmacy-title">У аптечной стойки</h2>
+    <div class="school-story pharmacy-story">
+      <img src="media/school-mystery/pharmacy.webp" alt="Линь Сяоюй и бабушка разговаривают с фармацевтом в тихой аптеке" width="1260" height="840" loading="lazy">
+      <div>
+        <p>Представь, что показываешь упаковку фармацевту. Спроси, есть ли такое лекарство.</p>
+        <button class="btn secondary" type="button" data-audio="shop-question">Как спросила Сяоюй</button>
+        <details><summary>Текст вопроса</summary><p lang="zh">请问，您这儿有这种药吗？</p><p>Скажите, пожалуйста, у вас есть такое лекарство?</p></details>
+      </div>
+    </div>
+    <form id="pharmacy-check" class="school-practice">
+      <h3>Что ответил фармацевт?</h3>
+      <button class="btn" type="button" data-audio="shop-no">Послушать фармацевта</button>
+      <div class="school-fields">
+        <label>Есть лекарство в этой аптеке?
+          <select id="stock"><option value="">Выбрать</option><option value="yes">Да</option><option value="no">Нет</option></select>
+        </label>
+        <label>Где другая аптека?
+          <select id="other-shop"><option value="">Выбрать</option><option value="far">Далеко от школы</option><option value="near">Рядом со школой</option><option value="inside">В школе</option></select>
+        </label>
+      </div>
+      <button class="btn secondary" type="submit">Проверить</button>
+      <p class="school-status" role="status"></p>
+      <details><summary>Текст ответа</summary><p lang="zh">不好意思，这儿没有。学校旁边还有一家药店。</p><p>Извините, здесь нет. Рядом со школой есть другая аптека.</p></details>
+    </form>
+    <div class="school-practice">
+      <h3>В другой аптеке</h3>
+      <button class="btn secondary" type="button" data-audio="shop-yes">Послушать другой ответ</button>
+      <p>Скажи бабушке, что изменилось.</p>
+      <details><summary>Текст ответа и сверка</summary><p lang="zh">有。您看，是这个吗？ · 奶奶，这家药店有这种药。</p></details>
+    </div>
+  </section>
+
+  <section class="sheet school-stage" id="check" aria-labelledby="check-title">
+    <h2 id="check-title">Новая девочка, новая проверка</h2>
+    <p>Ответь сама. Подсказки откроются после первой попытки.</p>
+    <form id="final-check" class="school-checklist">
+      <article class="school-card">
+        <h3>Услышь место</h3>
+        <button class="btn secondary" type="button" data-audio="exit-listen">Послушать сообщение</button>
+        <label>Где ждёт бабушка?
+          <select id="exit-place"><option value="">Выбрать</option><option value="gate">У входа в школу</option><option value="store">В аптеке рядом со школой</option><option value="class">В классе</option></select>
+        </label>
+      </article>
+      <article class="school-card">
+        <h3>Прочитай карточку</h3>
+        <p class="name-tag" lang="zh">姓名　王小月</p>
+        <label>Как её зовут полностью?
+          <select id="exit-name"><option value="">Выбрать</option><option lang="zh">林小月</option><option lang="zh">王小月</option><option lang="zh">小月</option></select>
+        </label>
+        <label>Какая у неё фамилия?
+          <select id="exit-surname"><option value="">Выбрать</option><option lang="zh">王</option><option lang="zh">小月</option><option lang="zh">月</option></select>
+        </label>
+      </article>
+      <article class="school-card">
+        <h3>Запиши иероглиф</h3>
+        <label><span>Впиши <span lang="zh-Latn">yào</span> в предложение <span lang="zh">奶奶去药店买＿。</span></span>
+          <input id="exit-hanzi" type="text" lang="zh" autocomplete="off" spellcheck="false">
+        </label>
+        <label class="school-inline"><input type="checkbox" id="exit-paper"> Покажу иероглиф учителю от руки</label>
+      </article>
+      <div class="school-actions">
+        <button class="btn" type="submit">Проверить ответы</button>
+        <p class="school-status" role="status"></p>
+      </div>
+      <details hidden id="exit-key"><summary>Текст и ключ</summary>
+        <p lang="zh">有个女孩儿姓王。她奶奶在学校旁边的药店等她。</p>
+        <p>Полное имя <span lang="zh">王小月</span>. Фамилия <span lang="zh">王</span>. Иероглиф <span lang="zh">药</span>.</p>
+      </details>
+    </form>
+  </section>
+
+  <section class="sheet school-stage" id="reflection" aria-labelledby="reflection-title">
+    <h2 id="reflection-title">Что у меня получилось?</h2>
+    <p>Сяоюй нашлась, а её сообщение дошло до бабушки. Вспомни свой удачный момент.</p>
+    <img class="reflection-scene" src="media/school-mystery/closing.webp" alt="Линь Сяоюй с тетрадью у ворот школы" width="1260" height="840" loading="lazy">
+    <div class="school-recap"><h3>Сегодня мы</h3><p>Вспомнили время и длительность, выяснили полное имя, рассказали о девочке и поняли ответ в аптеке.</p></div>
+    <form id="reflection-note" class="school-practice">
+      <fieldset><legend>Я смогла</legend>
+        <label class="school-inline"><input type="checkbox" name="win" value="name"> Уточнить имя</label>
+        <label class="school-inline"><input type="checkbox" name="win" value="retell"> Рассказать о Сяоюй тремя фразами</label>
+        <label class="school-inline"><input type="checkbox" name="win" value="pharmacy"> Понять ответ фармацевта</label>
+        <label class="school-inline"><input type="checkbox" name="win" value="writing"> Написать 药</label>
+      </fieldset>
+      <label>Что возьму на повтор?
+        <select name="repeat"><option value="">Выбрать</option><option>女孩儿 / 奶奶</option><option>姓 / 姓名</option><option>药店 / 药</option><option>Рассказ в третьем лице</option></select>
+      </label>
+      <label>Фраза или момент, которым я довольна
+        <textarea name="moment" rows="2" maxlength="400" placeholder="Например, я сама задала вопрос"></textarea>
+      </label>
+      <button class="btn" type="submit">Сохранить итог</button>
+      <p class="school-status" role="status"></p>
+    </form>
+  </section>
+
+  <nav class="school-footer" aria-label="Предыдущий и следующий этап">
+    <button class="btn secondary" id="prev-stage" type="button">Назад</button>
+    <p id="stage-position" aria-live="polite"></p>
+    <button class="btn" id="next-stage" type="button">Дальше</button>
+    <a class="btn" href="../index.html" id="to-cabinet" hidden>В кабинет</a>
+  </nav>
+  <noscript><p>Для аудио и проверки ответов включи JavaScript. Китайские тексты можно открыть на странице.</p></noscript>
+
+  <dialog id="teacher" aria-labelledby="teacher-title">
+    <form method="dialog"><button type="submit" class="btn secondary">Закрыть</button></form>
+    <h2 id="teacher-title">Сценарий учителя</h2>
+    <ol>
+      <li><strong>15 мин · разогрев.</strong> Дайте четыре задания без подсказки. Если есть итоги пробника, разберите одно затруднение вместо дополнительного примера.</li>
+      <li><strong>7 мин · слова.</strong> Быстро проверьте знакомые. 姓 используем устно, 姓名 читаем на карточке.</li>
+      <li><strong>12 мин · загадка.</strong> Первую реплику слушаем без текста. Лера уточняет имя до выбора карточки.</li>
+      <li><strong>9 мин · пересказ.</strong> Три факта о девочке. После смены места Лера передаёт сообщение ещё раз.</li>
+      <li><strong>9 мин · аптека.</strong> Отдельно спросить о наличии и пересказать, что ответил фармацевт.</li>
+      <li><strong>5 мин · проверка.</strong> Слух, чтение и запись 药. Устный пересказ отметьте отдельно.</li>
+      <li><strong>3 мин · рефлексия.</strong> Назовите одно удачное действие Леры. Попросите её выбрать фразу, которую она хочет сохранить, и одну вещь для повторения.</li>
+    </ol>
+  </dialog>
+</main>
+</body>
+</html>

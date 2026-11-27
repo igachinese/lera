@@ -125,6 +125,11 @@
       link.href = week.batch ? '#vocab' : week.link[0];
       if (week.batch) link.dataset.vocabBatch = week.batch;
       box.append(link);
+      if (week.lesson) {
+        const lesson = el('a',week.lesson[1]);
+        lesson.href = week.lesson[0];
+        box.append(document.createElement('br'),lesson);
+      }
       return box;
     }));
   }
