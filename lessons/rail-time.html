@@ -4,25 +4,25 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#285d52">
-  <title>Успеть на поезд · Время и длительность · Лера</title>
+  <title>Мой день: во сколько и как долго? · Лера</title>
   <link rel="stylesheet" href="lesson-studio-v2.css">
-  <link rel="stylesheet" href="rail-time.css">
-  <script type="module" src="rail-time.js"></script>
+  <link rel="stylesheet" href="rail-time.css?v=everyday">
+  <script type="module" src="rail-time.js?v=everyday"></script>
 </head>
 <body style="--accent:#285d52">
   <main>
     <nav class="top" aria-label="Навигация урока">
       <a href="../index.html">← В кабинет</a>
-      <a href="#mission">К вокзалу</a>
+      <a href="#day-plan">К расписанию</a>
       <a href="#speech">К разговору</a>
     </nav>
 
     <header class="rail-cover">
-      <img src="media/rail-time/hero.webp" width="1280" height="720" alt="Две подруги с билетом сверяются с вокзальными часами">
+      <img src="media/rail-time/everyday.webp" width="1280" height="720" alt="Девочка с тетрадью и телефоном планирует день дома">
       <div class="cover-copy">
         <p class="eyebrow">时间和时长 · Время и длительность</p>
-        <h1>Успеть на поезд</h1>
-        <p>Лера, поезд скоро отправляется. Послушай объявление и выясни, сколько у вас времени. Успеете взять кофе?</p>
+        <h1>Мой день: во сколько и как долго?</h1>
+        <p>Лера планирует день после школы. Помоги ей найти время для звонка подруге и расскажи о своём распорядке.</p>
       </div>
     </header>
 
@@ -32,9 +32,82 @@
       <div class="rail-pair" id="question-cards"></div>
     </section>
 
-    <section class="sheet rail-section" id="mission" aria-labelledby="mission-title">
-      <h2 id="mission-title">Часы до отправления</h2>
+    <section class="sheet rail-section" id="day-plan" aria-labelledby="day-plan-title">
+      <h2 id="day-plan-title">Когда созвониться?</h2>
+      <p>Лера, сегодня у тебя домашнее задание и урок после обеда. Подруга предлагает два времени для звонка. Послушай обе записи, затем выбери подходящее окно.</p>
+      <div class="rail-pair">
+        <article class="rail-card">
+          <h3>Твой план после школы</h3>
+          <div class="actions"><button class="btn" type="button" data-audio="home-plan">Слушать</button>
+            <button class="btn secondary" type="button" data-audio="home-plan" data-slow>Медленнее</button></div>
+          <details class="hint"><summary>Текст записи</summary>
+            <p lang="zh">我下午两点到家。做作业要四十分钟。下午三点我有课，上课前还要准备五分钟。</p>
+          </details>
+        </article>
+        <article class="rail-card">
+          <h3>Сообщение подруги</h3>
+          <div class="actions"><button class="btn" type="button" data-audio="phone-plan">Слушать</button>
+            <button class="btn secondary" type="button" data-audio="phone-plan" data-slow>Медленнее</button></div>
+          <details class="hint"><summary>Текст сообщения</summary>
+            <p lang="zh">我下午两点四十分或者两点五十分都可以给你打电话。我们聊十分钟，可以吗？</p>
+          </details>
+        </article>
+      </div>
+      <div class="rail-card phone-choice">
+        <h3>Какое время подходит?</h3>
+        <div class="actions" id="phone-slots">
+          <button type="button" class="btn secondary" data-slot="14:40">14:40</button>
+          <button type="button" class="btn secondary" data-slot="14:50">14:50</button>
+        </div>
+        <p class="status" id="slot-status" role="status"></p>
+        <div class="home-day" id="slot-explanation" hidden>
+          <div class="home-timeline" aria-label="План с 14:00 до 15:00">
+            <p><strong>14:00–14:40</strong>Домашнее задание</p>
+            <p><strong>14:40–14:50</strong>Звонок</p>
+            <p><strong>14:55–15:00</strong>Подготовка к уроку</p>
+          </div>
+          <p>Ответь подруге двумя фразами. Скажи, во сколько свободна и сколько времени можешь говорить.</p>
+          <details class="hint"><summary>Свериться с примером</summary>
+            <p class="chinese-line" lang="zh">我下午两点四十分有空。我们可以聊十分钟。</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="sheet rail-section" id="speech" aria-labelledby="speech-title">
+      <h2 id="speech-title">Сколько это заняло?</h2>
+      <p>Собери реплики по ситуациям. Прочитай получившуюся фразу вслух и сравни с записью.</p>
+      <div id="speech-cards" class="rail-pair"></div>
+      <div class="rail-card day-card">
+        <h3>Расскажи о своём дне</h3>
+        <p>Выбери, во сколько начнёшь читать и сколько времени будешь читать. Скажи по-китайски, когда закончишь.</p>
+        <div class="rail-facts">
+          <label>Начало чтения
+            <select id="leave-time">
+              <option value="960">16:00</option><option value="970">16:10</option><option value="985">16:25</option>
+            </select>
+          </label>
+          <label>Длительность чтения
+            <select id="trip-time">
+              <option value="15">15 минут</option><option value="30" selected>30 минут</option><option value="45">45 минут</option>
+            </select>
+          </label>
+        </div>
+        <p class="status" id="reading-finish" role="status"></p>
+        <details class="hint"><summary>Сверить рассказ</summary>
+          <p class="chinese-line" id="day-phrase" lang="zh"></p>
+          <button type="button" class="btn secondary" data-audio="reading-day">Послушать пример с 16:00</button>
+        </details>
+      </div>
+    </section>
+
+    <details class="sheet rail-section rail-archive" id="mission">
+      <summary>Повторение · вокзал</summary>
       <p>Послушай диктора и подругу. Собери данные для маршрута.</p>
+      <details class="hint"><summary>Как сказать это время подруге?</summary>
+        <p>В обычной речи говорят <span lang="zh">下午两点</span> (xiàwǔ liǎng diǎn) — «два часа дня». На табло то же время выглядит как 14:00. При чтении 24-часового формата можно сказать <span lang="zh">十四点</span> (shísì diǎn).</p>
+        <p><strong>14:20</strong> · <span lang="zh">十四点二十分</span> · в разговоре <span lang="zh">下午两点二十分</span>.</p>
+      </details>
       <div class="rail-pair">
         <article class="rail-card">
           <h3>Объявление</h3>
@@ -83,43 +156,17 @@
           <button type="button" class="btn secondary" data-audio="urgent">Слушать образец</button>
         </details>
       </div>
-    </section>
-
-    <section class="sheet rail-section" id="speech" aria-labelledby="speech-title">
-      <h2 id="speech-title">Сколько это заняло?</h2>
-      <p>Собери реплики по ситуациям. Прочитай получившуюся фразу вслух и сравни с записью.</p>
-      <div id="speech-cards" class="rail-pair"></div>
-      <div class="rail-card day-card">
-        <h3>От двери до школы</h3>
-        <p>Укажи время выхода и длительность дороги. Скажи, во сколько будешь в школе.</p>
-        <div class="rail-facts">
-          <label>Выход из дома
-            <select id="leave-time">
-              <option value="420">07:00</option><option value="430">07:10</option><option value="445">07:25</option>
-            </select>
-          </label>
-          <label>Дорога на метро
-            <select id="trip-time">
-              <option value="15">15 минут</option><option value="30" selected>30 минут</option><option value="45">45 минут</option>
-            </select>
-          </label>
-        </div>
-        <p class="status" id="school-arrival" role="status"></p>
-        <details class="hint"><summary>Сверить рассказ</summary>
-          <p class="chinese-line" id="day-phrase" lang="zh"></p>
-          <button type="button" class="btn secondary" data-audio="day">Послушать пример с 07:00</button>
-        </details>
-      </div>
-    </section>
+    </details>
 
     <details class="hint rail-teacher"><summary>Сценарий для преподавателя</summary>
-      <p><strong>10 минут.</strong> Вспомните 检票, 列车 и 排队. На слух противопоставьте 几点 и 多长时间, затем попросите Леру задать по одному вопросу каждого типа.</p>
-      <p><strong>25 минут.</strong> Первый проход аудио на общий смысл. На втором Лера записывает конкретные числа и проверяет два маршрута. Попросите доказать решение словами из записей, затем добавьте шесть минут в очереди.</p>
-      <p><strong>15 минут.</strong> Соберите прошедшее и будущее действия. Подставьте новую длительность после 等了 и после 要. Можно нарисовать два отрезка для 十分钟 и 半个小时.</p>
-      <p><strong>10 минут.</strong> Перенесите схему в обычный день. Лера делает рассказ из трёх предложений и задаёт два уточняющих вопроса партнёру.</p>
+      <p><strong>10 минут.</strong> Определить по звучанию, где спрашивают про время и где про длительность. Лера задаёт по одному вопросу с 几点 и 多长时间.</p>
+      <p><strong>20 минут.</strong> Послушать два сообщения и выбрать время звонка. Лера объясняет, когда заканчивается домашнее задание, сколько длится звонок и когда нужно начать готовиться к уроку.</p>
+      <p><strong>15 минут.</strong> Собрать две реплики и подставить новую длительность. Уточнить, где уместны 学了 и 要, затем сравнить 三十分钟 и 半个小时.</p>
+      <p><strong>10 минут.</strong> Рассказать о своём дне из трёх предложений и договориться с собеседником о звонке. Попросите назвать время разговорным способом.</p>
+      <p><strong>5 минут.</strong> При необходимости коротко вспомнить вокзальное объявление и передать подруге время с табло обычными словами.</p>
     </details>
     <p class="status" id="audio-status" role="status"></p>
-    <noscript><p>Включи JavaScript, чтобы заполнить табло и проверить маршруты.</p></noscript>
+    <noscript><p>Включи JavaScript, чтобы выполнить задания и проверить расписание.</p></noscript>
   </main>
 </body>
 </html>

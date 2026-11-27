@@ -20,8 +20,8 @@ document.addEventListener('click', event => {
 window.addEventListener('pagehide', () => activeAudio?.pause());
 
 const earQuestions = [
-  {id:'clock', title:'Вопрос 1', zh:'几点发车？', answer:'clock', note:'几点 спрашивает, во сколько это произойдёт.'},
-  {id:'duration', title:'Вопрос 2', zh:'要等多长时间？', answer:'duration', note:'多长时间 спрашивает, сколько продлится ожидание.'},
+  {id:'daily-clock', title:'Вопрос 1', zh:'你下午几点有空？', answer:'clock', note:'几点 спрашивает, во сколько это произойдёт.'},
+  {id:'daily-duration', title:'Вопрос 2', zh:'你做作业要多长时间？', answer:'duration', note:'多长时间 спрашивает, сколько времени займут задания.'},
 ];
 const questionCards = document.querySelector('#question-cards');
 questionCards.innerHTML = earQuestions.map(({id,title,zh}) => `<article class="rail-card" data-question="${id}">
@@ -112,8 +112,8 @@ document.querySelector('.rail-times').innerHTML = [start,gateCloses,departure].m
 plan.addEventListener('change',drawPlan);
 
 const speechTasks = [
-  {id:'lastwait',title:'Вы уже десять минут ждёте',phrase:['我','已经','等了','十分钟'],bank:['十分钟','我','几点','等了','已经']},
-  {id:'future',title:'До выхода восемь минут пешком',phrase:['我们','走到检票口','要','八分钟'],bank:['八分钟','走到检票口','我们','八点','要']},
+  {id:'studied',title:'Вчера я занималась двадцать минут',phrase:['我','昨天','学了','二十分钟'],bank:['二十分钟','我','几点','学了','昨天'],hint:'Поставь 二十分钟 после 学了.'},
+  {id:'study-length',title:'Домашнее задание займёт сорок минут',phrase:['做作业','要','四十分钟'],bank:['四十分钟','要','做作业','四点'],hint:'Поставь 四十分钟 после 要. 四点 — это время начала на часах.'},
 ];
 const speechCards = document.querySelector('#speech-cards');
 speechCards.innerHTML = speechTasks.map(task => `<article class="rail-card" data-speech="${task.id}">
@@ -153,7 +153,7 @@ for (const task of speechTasks) {
   check.addEventListener('click', () => {
     const correct = task.phrase.every((word,i) => task.bank[built[i]] === word);
     feedback.textContent = correct ? 'Верно. Прочитай фразу вслух, затем сравни с записью.' :
-      (task.id === 'lastwait' ? 'Поставь 十分钟 сразу после 等了.' : 'Поставь 八分钟 сразу после 要.');
+      task.hint;
     if (correct) card.querySelector('details').open = true;
   });
   drawSpeech();
@@ -166,7 +166,7 @@ function chineseNumber(number) {
 }
 function chineseClock(total) {
   const m = total % 60;
-  const h = Math.floor(total / 60);
+  const h = Math.floor(total / 60) % 12 || 12;
   return chineseNumber(h)+'点'+(m===30 ? '半' : m ? (m<10 ? '零' : '')+chineseNumber(m)+'分' : '');
 }
 const leave = document.querySelector('#leave-time');
@@ -175,10 +175,34 @@ function drawDay() {
   const startAt = Number(leave.value);
   const minutes = Number(trip.value);
   const arriveAt = startAt + minutes;
-  document.querySelector('#school-arrival').textContent = 'В школе в '+hhmm(arriveAt)+'. Скажи это по-китайски.';
-  document.querySelector('#day-phrase').textContent = '我早上'+chineseClock(startAt)+'出门。坐地铁要'+
-    (minutes===30 ? '半个小时' : chineseNumber(minutes)+'分钟')+'。我'+chineseClock(arriveAt)+'到学校。';
+  document.querySelector('#reading-finish').textContent = 'Закончишь в '+hhmm(arriveAt)+'. Скажи это по-китайски.';
+  document.querySelector('#day-phrase').textContent = '我下午'+chineseClock(startAt)+'开始看书，要看'+
+    (minutes===30 ? '半个小时' : chineseNumber(minutes)+'分钟')+'。'+chineseClock(arriveAt)+'看完。';
 }
 leave.addEventListener('change',drawDay);
 trip.addEventListener('change',drawDay);
 drawDay();
+
+const phoneSlots = document.querySelector('#phone-slots');
+const slotStatus = document.querySelector('#slot-status');
+const slotExplanation = document.querySelector('#slot-explanation');
+phoneSlots.addEventListener('click', event => {
+  const slot = event.target.closest('[data-slot]');
+  if (!slot) return;
+  if (slot.dataset.slot === '14:50') {
+    slotStatus.textContent = 'Звонок закончится в 15:00. Когда нужно начать готовиться к уроку?';
+    return;
+  }
+  slotStatus.textContent = 'Подходит 14:40. Звонок закончится в 14:50, и до подготовки ещё пять минут.';
+  slotExplanation.hidden = false;
+  slot.dataset.correct = '';
+  for (const button of phoneSlots.querySelectorAll('button')) button.disabled = true;
+});
+
+function openStationFromLink() {
+  if (location.hash !== '#mission') return;
+  const station = document.querySelector('#mission');
+  station.open = true;
+}
+window.addEventListener('hashchange', openStationFromLink);
+openStationFromLink();
