@@ -26,7 +26,9 @@ const state = Object.assign(
     done: {},
     notes: {},
     feedback: "",
-    finished: false,
+    heard: {},
+    usedText: {},
+    mode: {},
   },
   saved,
 );
@@ -94,7 +96,11 @@ function stop() {
   }
   active = null;
 }
-player.onended = stop;
+let currentClip = "";
+player.onended = () => {
+  if (currentClip) {state.heard[currentClip]=true;persist();}
+  stop();
+};
 function sound(parent, file, label = "Слушать") {
   const b = btn(
     parent,
@@ -109,6 +115,7 @@ function sound(parent, file, label = "Слушать") {
       active = b;
       b.classList.add("playing");
       b.setAttribute("aria-pressed", "true");
+      currentClip=file;
       player.src = lesson.assets + "/" + file + ".mp3";
       try {
         await player.play();
@@ -125,8 +132,9 @@ function sound(parent, file, label = "Слушать") {
   b.setAttribute("aria-pressed", "false");
   return b;
 }
-function transcript(parent, zh, py, ru) {
+function transcript(parent, zh, py, ru, source) {
   const d = details(parent, "Текст и подсказка");
+  if(source) d.ontoggle=()=>{if(d.open){state.usedText[source]=true;persist();}};
   chinese(d, zh);
   if (py) add(d, "p", "pinyin", py);
   if (ru) add(d, "p", "muted", ru);
@@ -142,8 +150,32 @@ function film(parent) {
   });
   return f;
 }
+const listeningTargets = {
+  breakfast:[0,1,2], puppet:[0,1,2], parade:[0,1,2], studio:[0,1,2],
+  market:[0,1,2], picnic:[0,1,2], rain:[0,1,2], map:[0,1,2],
+  radio:[0,1,2], counter:[1,2,2], signal:[0,1,2]
+};
+function sourcesFor(id) {
+  if (id.startsWith("warm")) return ["q"+id.slice(4)];
+  if (id.startsWith("more")) return [id];
+  if (id.startsWith("hear")) return ["s"+listeningTargets[lesson.id][Number(id.slice(4))],"conversation"];
+  if (id==="transfer") return ["s3"];
+  return [];
+}
+function listeningMode(id) {
+  const sources=sourcesFor(id);
+  if (!sources.length) return "";
+  if (sources.some(s=>state.usedText[s])) return "text";
+  if (sources.some(s=>state.heard[s])) return "audio";
+  return "unconfirmed";
+}
+
+
 function score(id, correct) {
-  if (!(id in state.first)) state.first[id] = correct;
+  if (!(id in state.first)) {
+    state.first[id]=correct;
+    state.mode[id]=listeningMode(id);
+  }
   if (correct) state.done[id] = true;
   persist();
 }
@@ -197,7 +229,7 @@ function warm() {
     quiz(b, "warm" + i, task, opt, {
       retry: "Послушай реплику ещё раз и найди знакомое слово.",
     });
-    transcript(b, zh, roman.warm[i]);
+    transcript(b, zh, roman.warm[i], "", "q"+i);
   });
 }
 function vocab() {
@@ -220,7 +252,7 @@ function vocab() {
 function scene() {
   intro(
     headings[1],
-    "Сначала послушай разговор целиком по очереди. Во второй раз найди детали для трёх ответов.",
+    "Послушай разговор целиком. Во второй раз найди детали для трёх ответов.",
   );
   sound(panel, "conversation", "Разговор целиком");
   sound(panel, "fx", "Звук места");
@@ -240,12 +272,12 @@ function scene() {
       b.prepend(im);
     }
     sound(b, "s" + i, "Сообщение " + (i + 1));
-    transcript(b, line, roman.scene[i], translations[i]);
+    transcript(b, line, roman.scene[i], translations[i],"s"+i);
   });
   extra[2].forEach((s, i) => {
     const [task, ...opt] = s.split("~");
     quiz(panel, "hear" + i, task, opt, {
-      retry: "Переслушай разговор. Сравни исходный план и то, что получилось.",
+      retry: lesson.hearHints[i],
     });
   });
 }
@@ -267,8 +299,14 @@ function gamePage() {
   const round = add(card, "p", "muted", "Раунд " + (r + 1) + " из 3");
   const order = game.orders?.[r];
   const request = game.requests?.[r]?.split("~");
-  add(card, "h3", "", request ? request[0] : game.clues[r]);
-  sound(card, "cue" + r, "Голосовая подсказка");
+  if(["serve","stage","order","photos","invite","map","till"].includes(game.kind)) {
+    add(card,"h3","",lesson.missionAction);
+    sound(card,"cue"+r,"Послушать задание");
+    add(details(card,"Подсказка к заданию"),"p","",request?request[0]:game.clues[r]);
+  }else{
+    add(card, "h3", "", request ? request[0] : game.clues[r]);
+    sound(card,"cue"+r,"Голосовая подсказка");
+  }
   transcript(card, lesson.cues[r]);
   const area = add(card, "div");
   const message = add(card, "p", "response");
@@ -479,7 +517,7 @@ function finish() {
   quiz(panel, "transfer", task, opts, {
     retry: "Переслушай последнее сообщение. Здесь детали изменились.",
   });
-  transcript(panel, lines[3], roman.scene[3], translations[3]);
+  transcript(panel, lines[3], roman.scene[3], translations[3], "s3");
   const [challenge, model] = extra[5].split("|");
   const b = box(
     panel,
@@ -530,6 +568,12 @@ function finish() {
         : []),
     ]) {
       const tried = keys.filter((k) => k in state.first);
+      if(keys.some(k=>sourcesFor(k).length)){
+        const independent=tried.filter(k=>state.mode[k]==="audio");
+        const supported=tried.filter(k=>state.mode[k]==="text").length;
+        add(sum,"p","",name+" · на слух без текста: "+independent.filter(k=>state.first[k]).length+" из "+independent.length+" · с текстом: "+supported+" · прослушивание не подтверждено: "+(tried.length-independent.length-supported)+" · осталось: "+(keys.length-tried.length));
+        continue;
+      }
       add(
         sum,
         "p",
@@ -678,7 +722,7 @@ function morePractice() {
     quiz(entry, "more" + i, task, opts, {
       retry: "Послушай ключевое слово ещё раз.",
     });
-    transcript(entry, zh, lesson.moreRoman[i]);
+    transcript(entry, zh, lesson.moreRoman[i], "", "more"+i);
   });
 }
 const sequence = {
