@@ -1,0 +1,1707 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#2a665d">
+  <title>Поворот у книжного · Игровой урок-квест (Предпросмотр)</title>
+  <style>
+    :root {
+      --paper: #faf8f5;
+      --card: #ffffff;
+      --ink: #252e2c;
+      --muted: #535f59;
+      --line: #e7e2d9;
+      --accent: #2a665d;
+      --accent-dark: #1f4f48;
+      --wash: #dff2e9;
+      --warm: #f6efe2;
+      --gold: #c98a1c;
+      --gold-bg: #fdf5e4;
+      --ok: #1f7a55;
+      --ok-bg: #e7f6ee;
+      --err: #b83b34;
+      --err-bg: #fceceb;
+      --t1: #a93f37;
+      --t2: #18704d;
+      --t3: #275fa0;
+      --t4: #7d429a;
+      --shadow: 0 12px 34px rgba(37, 46, 44, 0.08);
+      --radius: 18px;
+      color-scheme: light;
+      font: 16px/1.55 "Segoe UI Variable", "Avenir Next", system-ui, -apple-system, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 12% 8%, rgba(42, 102, 93, 0.08), transparent 36%),
+        radial-gradient(circle at 88% 18%, rgba(201, 138, 28, 0.07), transparent 34%),
+        var(--paper);
+      min-height: 100vh;
+    }
+    main {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 16px clamp(14px, 3.5vw, 28px) 64px;
+    }
+    [lang="zh-CN"], [lang="zh"] {
+      font-family: "Noto Sans SC", "Microsoft YaHei", "PingFang SC", sans-serif;
+    }
+    h1, h2, h3, p { margin: 0; }
+    h1 { font-size: clamp(1.85rem, 4.5vw, 2.75rem); letter-spacing: -0.04em; line-height: 1.08; }
+    h2 { font-size: clamp(1.35rem, 3vw, 1.85rem); letter-spacing: -0.03em; line-height: 1.18; }
+    h3 { font-size: 1.08rem; letter-spacing: -0.015em; line-height: 1.25; }
+    button { font: inherit; color: inherit; cursor: pointer; }
+    button:disabled { cursor: default; opacity: 0.45; }
+    a { color: var(--accent); text-underline-offset: 3px; }
+    [hidden] { display: none !important; }
+
+    /* Top bar */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      font-size: 0.92rem;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .preview-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: var(--gold-bg);
+      color: #8a5b08;
+      border: 1px solid #eed6a4;
+      font-weight: 700;
+      font-size: 0.8rem;
+    }
+    .topbar-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .chip-btn {
+      border: 1px solid var(--line);
+      background: var(--card);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: 0.15s ease;
+    }
+    .chip-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .chip-btn[aria-pressed="true"] {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    /* Game HUD */
+    .hud {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+      display: grid;
+      gap: 12px;
+    }
+    .hud-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .hud-title-block { display: flex; align-items: center; gap: 12px; }
+    .hud-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      background: var(--wash);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+      font-size: 1.45rem;
+      flex-shrink: 0;
+    }
+    .hud-eyebrow {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      font-weight: 750;
+    }
+    .hud-stats {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .stat-pill {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 6px 12px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .stat-pill.xp { background: var(--wash); border-color: #bfe0d1; color: var(--accent-dark); }
+    .stat-pill.streak { background: var(--gold-bg); border-color: #efd7a8; color: #8c5a06; }
+
+    /* Level stepper */
+    .level-nav {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 6px;
+    }
+    @media (max-width: 720px) {
+      .level-nav { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    .lvl-btn {
+      border: 1px solid var(--line);
+      background: #fffdfa;
+      border-radius: 11px;
+      padding: 8px 8px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      transition: 0.15s ease;
+    }
+    .lvl-btn small { font-size: 0.72rem; color: var(--muted); font-weight: 700; }
+    .lvl-btn span { font-size: 0.83rem; font-weight: 700; line-height: 1.15; }
+    .lvl-btn:hover { border-color: var(--accent); }
+    .lvl-btn[aria-current="step"] {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .lvl-btn[aria-current="step"] small { color: rgba(255,255,255,0.82); }
+    .lvl-btn.done:not([aria-current="step"]) {
+      background: var(--ok-bg);
+      border-color: #b7dfc9;
+      color: var(--ok);
+    }
+
+    /* Stage container */
+    .stage {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: clamp(18px, 3vw, 28px);
+      box-shadow: var(--shadow);
+      display: grid;
+      gap: 20px;
+      animation: fadeSlide 0.25s ease;
+    }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .stage-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 14px;
+    }
+    .stage-head p { color: var(--muted); margin-top: 6px; max-width: 62ch; }
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--wash);
+      color: var(--accent-dark);
+      font-size: 0.8rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 10px 18px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.94rem;
+      text-decoration: none;
+      transition: 0.15s ease;
+    }
+    .btn:hover:not(:disabled) { background: var(--accent-dark); transform: translateY(-1px); }
+    .btn.secondary {
+      background: #fff;
+      color: var(--accent);
+      border-color: var(--line);
+    }
+    .btn.secondary:hover:not(:disabled) { border-color: var(--accent); background: var(--paper); }
+    .btn.sm { padding: 7px 12px; font-size: 0.85rem; border-radius: 10px; }
+    .btn.gold { background: var(--gold); color: #fff; }
+    .btn.gold:hover:not(:disabled) { background: #ad7512; }
+
+    /* Sub-cards */
+    .subcard {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 16px 18px;
+      display: grid;
+      gap: 12px;
+    }
+    .subcard-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .progress-mini {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--wash);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    /* Level 1: Sight words blitz */
+    .blitz-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 10px;
+    }
+    .word-tile {
+      background: #fff;
+      border: 1.5px solid var(--line);
+      border-radius: 14px;
+      padding: 12px;
+      display: grid;
+      gap: 8px;
+      transition: 0.15s ease;
+    }
+    .word-tile.ok { border-color: var(--ok); background: var(--ok-bg); }
+    .word-tile.err { border-color: var(--err); background: var(--err-bg); animation: shake 0.28s; }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-4px); }
+      75% { transform: translateX(4px); }
+    }
+    .word-tile-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .hanzi-big { font-size: 1.65rem; font-weight: 700; letter-spacing: 0.02em; }
+    .pinyin-reveal { font-size: 0.86rem; font-weight: 700; color: var(--ok); }
+    .opt-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .opt-btn {
+      flex: 1 1 auto;
+      border: 1px solid var(--line);
+      background: var(--paper);
+      border-radius: 9px;
+      padding: 6px 8px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      transition: 0.12s;
+    }
+    .opt-btn:hover:not(:disabled) { border-color: var(--accent); background: #fff; }
+    .opt-btn.picked-ok { background: var(--ok); color: #fff; border-color: var(--ok); }
+    .opt-btn.picked-err { background: var(--err); color: #fff; border-color: var(--err); }
+    .hint-text { font-size: 0.8rem; color: var(--muted); min-height: 1.1em; }
+
+    /* Quiz list */
+    .quiz-list { display: grid; gap: 10px; }
+    .quiz-item {
+      background: #fff;
+      border: 1.5px solid var(--line);
+      border-radius: 14px;
+      padding: 13px 15px;
+      display: grid;
+      gap: 9px;
+    }
+    .quiz-item.ok { border-color: var(--ok); background: var(--ok-bg); }
+    .quiz-item.err { border-color: var(--err); background: var(--err-bg); }
+    .quiz-prompt { font-weight: 650; font-size: 0.96rem; }
+    .quiz-zh { font-size: 1.12rem; color: var(--ink); font-weight: 700; margin-top: 2px; }
+
+    /* Level 2: Flashcards + Sound Catch */
+    .vocab-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 12px;
+    }
+    .v-card {
+      background: #fff;
+      border: 1.5px solid var(--line);
+      border-radius: 16px;
+      padding: 16px;
+      display: grid;
+      gap: 8px;
+      position: relative;
+      transition: 0.15s ease;
+    }
+    .v-card:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 8px 20px rgba(42,102,93,0.08); }
+    .v-card-head { display: flex; align-items: center; justify-content: space-between; }
+    .v-hanzi { font-size: 2rem; font-weight: 700; }
+    .v-py { font-size: 0.95rem; font-weight: 700; color: var(--accent); }
+    .v-ru { font-size: 0.95rem; font-weight: 650; }
+    .v-ex { font-size: 0.85rem; color: var(--muted); border-top: 1px dashed var(--line); padding-top: 8px; }
+    .speak-circle {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid var(--line);
+      background: var(--wash);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+      font-size: 1rem;
+    }
+    .speak-circle:hover { background: var(--accent); color: #fff; }
+
+    /* Level 3: Dialogue */
+    .dialogue-box { display: grid; gap: 12px; }
+    .bubble-row {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+    .bubble-row.right { flex-direction: row-reverse; }
+    .avatar-dot {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 0.9rem;
+      flex-shrink: 0;
+      background: var(--wash);
+      color: var(--accent-dark);
+      border: 2px solid #b8dfce;
+    }
+    .bubble-row.right .avatar-dot {
+      background: var(--gold-bg);
+      color: #8c5a06;
+      border-color: #ebd09d;
+    }
+    .bubble {
+      background: #fff;
+      border: 1.5px solid var(--line);
+      border-radius: 16px;
+      padding: 12px 15px;
+      max-width: 78%;
+      display: grid;
+      gap: 5px;
+    }
+    .bubble-row.right .bubble { background: #fffdf7; border-color: #ecdcb9; }
+    .bubble-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .bubble-zh { font-size: 1.15rem; font-weight: 700; line-height: 1.45; }
+    .bubble-py { font-size: 0.86rem; color: var(--accent); font-weight: 600; }
+    .bubble-ru { font-size: 0.88rem; color: var(--muted); }
+
+    /* Level 4: Interactive Map Game */
+    .map-game-wrap {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 780px) {
+      .map-game-wrap { grid-template-columns: 1fr; }
+    }
+    .map-canvas {
+      background: #eef6f1;
+      border: 1.5px solid #c5dfd2;
+      border-radius: 18px;
+      padding: 12px;
+      position: relative;
+      overflow: hidden;
+    }
+    .map-svg { width: 100%; height: auto; display: block; border-radius: 12px; }
+    .mission-panel {
+      background: var(--paper);
+      border: 1.5px solid var(--line);
+      border-radius: 18px;
+      padding: 16px;
+      display: grid;
+      gap: 12px;
+    }
+    .mission-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+    .m-tab {
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 10px;
+      padding: 6px 11px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+    .m-tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .m-tab.done { background: var(--ok-bg); color: var(--ok); border-color: #b7dfc9; }
+    .route-slots {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      min-height: 46px;
+      padding: 8px;
+      background: #fff;
+      border: 1.5px dashed #bfd5ca;
+      border-radius: 12px;
+    }
+    .slot-chip {
+      background: var(--wash);
+      color: var(--accent-dark);
+      border: 1px solid #b0d9c6;
+      border-radius: 9px;
+      padding: 5px 10px;
+      font-weight: 700;
+      font-size: 0.88rem;
+    }
+    .cmd-bank {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .cmd-btn {
+      background: #fff;
+      border: 1.5px solid var(--line);
+      border-radius: 12px;
+      padding: 10px;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      transition: 0.14s;
+    }
+    .cmd-btn:hover:not(:disabled) { border-color: var(--accent); background: var(--wash); }
+    .cmd-btn .zh-cmd { font-size: 1.08rem; }
+    .cmd-btn small { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
+    .feedback-bar {
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      font-weight: 650;
+      min-height: 42px;
+      display: flex;
+      align-items: center;
+      background: #fff;
+      border: 1px solid var(--line);
+    }
+    .feedback-bar.ok { background: var(--ok-bg); border-color: #a9d9bf; color: var(--ok); }
+    .feedback-bar.err { background: var(--err-bg); border-color: #ebb9b6; color: var(--err); }
+
+    /* Level 5: Sentence Builder */
+    .builder-card {
+      background: #fff;
+      border: 1.5px solid var(--line);
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: grid;
+      gap: 10px;
+    }
+    .builder-card.ok { border-color: var(--ok); background: var(--ok-bg); }
+    .chunk-line {
+      min-height: 44px;
+      border: 1.5px dashed #c8d6cf;
+      border-radius: 11px;
+      padding: 6px 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      background: var(--paper);
+    }
+    .chunk-placed {
+      background: var(--accent);
+      color: #fff;
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 1rem;
+    }
+    .chunk-bank { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chunk-tile {
+      border: 1.5px solid var(--line);
+      background: #fff;
+      border-radius: 9px;
+      padding: 6px 11px;
+      font-size: 1rem;
+      font-weight: 700;
+    }
+    .chunk-tile:hover:not(:disabled) { border-color: var(--accent); background: var(--wash); }
+
+    /* Level 6: Speaking, Writing & Victory */
+    textarea.route-input {
+      width: 100%;
+      border: 1.5px solid var(--line);
+      border-radius: 12px;
+      padding: 12px;
+      font: 1.05rem/1.5 "Noto Sans SC", system-ui, sans-serif;
+      resize: vertical;
+      background: #fff;
+    }
+    textarea.route-input:focus { outline: none; border-color: var(--accent); }
+    .victory-card {
+      background: linear-gradient(135deg, #e2f4eb 0%, #fdf6e6 100%);
+      border: 2px solid #b5decb;
+      border-radius: 20px;
+      padding: 24px;
+      text-align: center;
+      display: grid;
+      gap: 12px;
+      justify-items: center;
+    }
+    .victory-stars { font-size: 2.2rem; letter-spacing: 6px; }
+
+    /* Footer navigation */
+    .stage-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+    }
+
+    /* Checklist bonus */
+    .bonus-check {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #fff;
+      border: 1.5px solid #e5d2a7;
+      border-radius: 14px;
+      padding: 12px 15px;
+      font-weight: 650;
+      cursor: pointer;
+    }
+    .bonus-check input { width: 20px; height: 20px; accent-color: var(--accent); }
+  </style>
+</head>
+<body>
+<main>
+  <div class="topbar">
+    <div class="topbar-left">
+      <a href="../index.html">← В кабинет Леры</a>
+      <span class="preview-badge">🎮 Предпросмотр для учителя · не опубликован на дашборде</span>
+    </div>
+    <div class="topbar-controls">
+      <button type="button" class="chip-btn" id="slow-toggle" aria-pressed="false">🐢 Медленная озвучка</button>
+      <button type="button" class="chip-btn" id="sound-toggle" aria-pressed="true">🔔 Звуки игры</button>
+      <button type="button" class="chip-btn" id="reset-game">↺ Сбросить прогресс</button>
+    </div>
+  </div>
+
+  <section class="hud" aria-label="Игровая панель прогресса">
+    <div class="hud-top">
+      <div class="hud-title-block">
+        <div class="hud-icon" aria-hidden="true">🧭</div>
+        <div>
+          <p class="hud-eyebrow">Урок 6 · Игровой квест HSK 2 · 9 декабря</p>
+          <h1>Поворот у книжного</h1>
+        </div>
+      </div>
+      <div class="hud-stats">
+        <span class="stat-pill xp">⚡ <span id="xp-val">0</span> XP</span>
+        <span class="stat-pill streak">🔥 Серия: <span id="streak-val">0</span></span>
+        <span class="stat-pill">⭐ <span id="stars-val">0</span> / 6 этапов</span>
+      </div>
+    </div>
+    <nav class="level-nav" id="level-nav" aria-label="Уровни квеста"></nav>
+  </section>
+
+  <!-- STAGE 1: HOMEWORK CHECK -->
+  <section class="stage" id="stage-0" hidden>
+    <div class="stage-head">
+      <div>
+        <span class="tag">Этап 1 · Разминка и проверка ДЗ</span>
+        <h2>Блиц-проверка домашки «В аптеке»</h2>
+        <p>Проверяем домашнее задание к 9 декабря: узнаём 10 слов глазами без пиньиня, ловим ловушки у стойки аптеки и сверяем пропись 药.</p>
+      </div>
+      <span class="progress-mini" id="hw-progress-badge">0 / 16 верно</span>
+    </div>
+
+    <div class="subcard">
+      <div class="subcard-head">
+        <h3>А. Узнай 10 вывесок глазами (без пиньиня)</h3>
+        <span class="tag">+10 XP за слово</span>
+      </div>
+      <div class="blitz-grid" id="hw-sight-grid"></div>
+    </div>
+
+    <div class="subcard">
+      <div class="subcard-head">
+        <h3>Б. Ловушки у аптечной стойки (买/卖, 这儿/那儿/哪儿, 比)</h3>
+        <span class="tag">+15 XP за ответ</span>
+      </div>
+      <div class="quiz-list" id="hw-traps-list"></div>
+    </div>
+
+    <div class="subcard">
+      <div class="subcard-head">
+        <h3>В. Письменная домашка и видео-мостик</h3>
+        <span class="tag">Бонус +50 XP</span>
+      </div>
+      <label class="bonus-check">
+        <input type="checkbox" id="hw-paper-check">
+        <span>✅ Показала учителю фото заданий 4–8 («Следы в школе») и пропись иероглифа <strong lang="zh-CN">药</strong> (5–6 раз)</span>
+      </label>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px">
+        <div>
+          <strong>🎬 Вопрос из YouTube-диалога HSK 2:</strong>
+          <p style="font-size:0.88rem;color:var(--muted);margin-top:2px">Как вежливо спросить дорогу у прохожего? Скажи вслух и переходи к карте квартала!</p>
+        </div>
+        <button type="button" class="btn sm secondary" data-say="请问，书店在哪儿？">🔊 Послушать вопрос</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- STAGE 2: NEW VOCABULARY -->
+  <section class="stage" id="stage-1" hidden>
+    <div class="stage-head">
+      <div>
+        <span class="tag">Этап 2 · Арсенал навигатора</span>
+        <h2>6 новых слов для маршрута по кварталу</h2>
+        <p>Послушай и повтори вслух каждое слово. Затем поймай их на слух в мини-игре внизу!</p>
+      </div>
+      <button type="button" class="btn sm secondary" id="play-all-words">🔊 Прослушать все 6</button>
+    </div>
+
+    <div class="vocab-cards" id="vocab-cards"></div>
+
+    <div class="subcard">
+      <div class="subcard-head">
+        <h3>🎧 Мини-игра «Поймай слово на слух»</h3>
+        <span class="progress-mini" id="catch-score">Раунд 1 / 6</span>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px">
+        <button type="button" class="btn" id="catch-play">🔊 Проиграть слово</button>
+        <span id="catch-prompt" style="font-weight:650;color:var(--muted)">Нажми «Проиграть слово» и выбери нужную табличку ниже.</span>
+      </div>
+      <div class="opt-row" id="catch-options"></div>
+      <div class="feedback-bar" id="catch-feedback">Выбери правильный иероглиф, чтобы заработать +15 XP!</div>
+    </div>
+  </section>
+
+  <!-- STAGE 3: INTERACTIVE DIALOGUE -->
+  <section class="stage" id="stage-2" hidden>
+    <div class="stage-head">
+      <div>
+        <span class="tag">Этап 3 · Живой разговор</span>
+        <h2>Сяоюй и Ниннин у ворот школы</h2>
+        <p>Послушай диалог девочек по репликам. Сначала попробуй понять на слух, а пиньинь и перевод открывай только для сверки!</p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button type="button" class="chip-btn" id="toggle-py" aria-pressed="false">Показать пиньинь</button>
+        <button type="button" class="chip-btn" id="toggle-ru" aria-pressed="false">Показать перевод</button>
+      </div>
+    </div>
+
+    <div class="dialogue-box" id="dialogue-box"></div>
+
+    <div class="subcard">
+      <div class="subcard-head">
+        <h3>🕵️‍♀️ Детектив-вопросы по диалогу</h3>
+        <span class="progress-mini" id="dlg-score">0 / 3</span>
+      </div>
+      <div class="quiz-list" id="dlg-questions"></div>
+    </div>
+  </section>
+
+  <!-- STAGE 4: INTERACTIVE MAP GAME -->
+  <section class="stage" id="stage-3" hidden>
+    <div class="stage-head">
+      <div>
+        <span class="tag">Этап 4 · Главная игра урока</span>
+        <h2>Проведи Сяоюй по карте квартала!</h2>
+        <p>Поставь указатели в верном порядке движения и нажми «Пройти маршрут». Помни: «право» и «лево» зависят от того, куда смотрит идущий!</p>
+      </div>
+      <span class="progress-mini" id="map-score">Миссий: 0 / 3</span>
+    </div>
+
+    <div class="map-game-wrap">
+      <div class="map-canvas">
+        <svg class="map-svg" viewBox="0 0 520 380" role="img" aria-label="Интерактивная карта квартала: школа, остановка, мост, аптека и книжный">
+          <defs>
+            <linearGradient id="canalGrad" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#a8d5e2"/>
+              <stop offset="100%" stop-color="#8cc2d4"/>
+            </linearGradient>
+          </defs>
+          <!-- Background grass/blocks -->
+          <rect x="0" y="0" width="520" height="380" rx="14" fill="#eef6f1"/>
+          <!-- Canal -->
+          <rect x="0" y="166" width="520" height="46" fill="url(#canalGrad)"/>
+          <path d="M20 185 Q50 180 80 185 T140 185 M340 194 Q370 189 400 194 T460 194" stroke="#ffffff" stroke-opacity="0.55" stroke-width="2" fill="none"/>
+          <!-- Roads -->
+          <path d="M95 82 H390 M255 82 V302 M115 302 H390" stroke="#ffffff" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          <path d="M95 82 H390 M255 82 V302 M115 302 H390" stroke="#d5ded9" stroke-width="2" stroke-dasharray="6 6" fill="none"/>
+          <!-- Bridge -->
+          <rect x="234" y="158" width="42" height="62" rx="8" fill="#d9a45b" stroke="#9e6d2b" stroke-width="2.5"/>
+          <line x1="234" y1="173" x2="276" y2="173" stroke="#9e6d2b" stroke-width="1.5"/>
+          <line x1="234" y1="189" x2="276" y2="189" stroke="#9e6d2b" stroke-width="1.5"/>
+          <line x1="234" y1="205" x2="276" y2="205" stroke="#9e6d2b" stroke-width="1.5"/>
+          <text x="255" y="150" text-anchor="middle" font-size="12" font-weight="700" fill="#6b4b1e">🌉 小桥 (Мост)</text>
+
+          <!-- Landmarks -->
+          <!-- Bus Stop (Left of School) -->
+          <g transform="translate(38, 22)">
+            <rect width="108" height="46" rx="11" fill="#fff" stroke="#c7d5ce" stroke-width="1.5"/>
+            <text x="54" y="21" text-anchor="middle" font-size="13" font-weight="700" fill="#252e2c">🚌 车站</text>
+            <text x="54" y="37" text-anchor="middle" font-size="10.5" fill="#535f59">Остановка</text>
+          </g>
+          <!-- School (Top Center-Left) -->
+          <g transform="translate(182, 16)">
+            <rect width="128" height="50" rx="12" fill="#dff2e9" stroke="#2a665d" stroke-width="2"/>
+            <text x="64" y="23" text-anchor="middle" font-size="14" font-weight="800" fill="#1f4f48">🏫 学校</text>
+            <text x="64" y="40" text-anchor="middle" font-size="11" fill="#2a665d">Ворота школы</text>
+          </g>
+          <!-- Pharmacy (Bottom Right) -->
+          <g transform="translate(358, 318)">
+            <rect width="124" height="46" rx="11" fill="#fff" stroke="#c7d5ce" stroke-width="1.5"/>
+            <text x="62" y="21" text-anchor="middle" font-size="13" font-weight="700" fill="#252e2c">💊 药店</text>
+            <text x="62" y="37" text-anchor="middle" font-size="10.5" fill="#535f59">Аптека (рядом)</text>
+          </g>
+          <!-- Bookstore (Bottom Left/Center) -->
+          <g transform="translate(56, 318)">
+            <rect width="136" height="48" rx="12" fill="#fdf5e4" stroke="#c98a1c" stroke-width="2"/>
+            <text x="68" y="22" text-anchor="middle" font-size="14" font-weight="800" fill="#8c5a06">📚 书店</text>
+            <text x="68" y="39" text-anchor="middle" font-size="11" fill="#8c5a06">Книжный магазин</text>
+          </g>
+
+          <!-- Highlighted path -->
+          <polyline id="map-trail" points="" fill="none" stroke="#2a665d" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity="0.75"/>
+
+          <!-- Character token -->
+          <g id="hero-token" transform="translate(246, 82)" style="transition: transform 0.55s cubic-bezier(.34,1.3,.64,1);">
+            <circle r="18" fill="#2a665d" stroke="#fff" stroke-width="3"/>
+            <text y="5" text-anchor="middle" font-size="15">👧</text>
+          </g>
+        </svg>
+      </div>
+
+      <div class="mission-panel">
+        <div class="mission-tabs" id="mission-tabs"></div>
+        <div>
+          <p style="font-size:0.8rem;font-weight:750;color:var(--accent);text-transform:uppercase">Задание миссии</p>
+          <p id="mission-clue" style="font-weight:650;margin-top:4px"></p>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <button type="button" class="btn sm secondary" id="mission-audio">🔊 Послушать указание</button>
+          <span id="mission-cue-zh" lang="zh-CN" style="font-size:0.88rem;color:var(--muted)"></span>
+        </div>
+
+        <div>
+          <p style="font-size:0.82rem;font-weight:700;color:var(--muted);margin-bottom:5px">Твой маршрут (3 шага):</p>
+          <div class="route-slots" id="route-slots"></div>
+        </div>
+
+        <div class="cmd-bank" id="cmd-bank"></div>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="btn" id="run-route" disabled>▶ Пройти маршрут</button>
+          <button type="button" class="btn secondary" id="clear-route">Очистить</button>
+        </div>
+
+        <div class="feedback-bar" id="map-feedback">Выбери 3 указателя по порядку, чтобы провести Сяоюй!</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STAGE 5: GRAMMAR BUILDER & SLIPS -->
+  <section class="stage" id="stage-4" hidden>
+    <div class="stage-head">
+      <div>
+        <span class="tag">Этап 5 · Грамматика 从 → 往 → 到</span>
+        <h2>Собери маршруты и расшифруй записки</h2>
+        <p><strong>从</strong> задаёт старт пути, <strong>往</strong> — направление, <strong>到</strong> — прибытие, а <strong>先……，再……</strong> — «сначала…, потом…».</p>
+      </div>
+      <span class="progress-mini" id="gram-score">0 / 6</span>
+    </div>
+
+    <div class="subcard">
+      <h3>А. Собери 3 фразы из плиток</h3>
+      <div id="builder-list" style="display:grid;gap:12px"></div>
+    </div>
+
+    <div class="subcard">
+      <h3>Б. Короткая дорога vs большая дорога + 2 записки прохожих</h3>
+      <div class="quiz-list" id="slips-list"></div>
+    </div>
+  </section>
+
+  <!-- STAGE 6: BOSS SPEAKING, WRITING & VICTORY -->
+  <section class="stage" id="stage-5" hidden>
+    <div class="stage-head">
+      <div>
+        <span class="tag">Этап 6 · Финальный босс</span>
+        <h2>Стань голосовым навигатором!</h2>
+        <p>Последнее испытание: объясни дорогу голосом, запиши маршрут от школы к книжному и ответь на контрольный вопрос.</p>
+      </div>
+    </div>
+
+    <div class="subcard">
+      <h3>1. Ролевая игра (говорим вслух с учителем)</h3>
+      <p>Твой друг вышел из книжного (<strong>从书店出来</strong>) и случайно хочет свернуть <em>до моста</em>. Объясни ему обратный маршрут по схеме:</p>
+      <p style="font-size:1.12rem;font-weight:750;color:var(--accent)" lang="zh-CN">从……出来，先……，再……。</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button type="button" class="btn sm secondary" data-say="从书店出来，先往右走，过桥，再往左走。">🔊 Послушать образец</button>
+        <details style="font-size:0.9rem;color:var(--muted)"><summary style="cursor:pointer;font-weight:700;color:var(--accent)">Показать подсказку</summary><p lang="zh-CN" style="margin-top:6px;font-size:1.05rem;color:var(--ink)">从书店出来，先往右走，过桥，再往左走。</p></details>
+      </div>
+    </div>
+
+    <div class="subcard">
+      <h3>2. Запиши маршрут от школы (с ориентиром рядом с книжным)</h3>
+      <p style="font-size:0.9rem;color:var(--muted)">Напиши 1–2 предложения по-китайски (или в тетради) и нажми «Сверить»:</p>
+      <textarea class="route-input" id="final-writing" rows="2" placeholder="从学校往右走……"></textarea>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+        <button type="button" class="btn sm" id="check-writing">Сверить с образцом (+30 XP)</button>
+        <button type="button" class="btn sm secondary" data-say="从学校往右走，过桥以后往左走。书店在药店旁边。">🔊 Прослушать эталон</button>
+      </div>
+      <div id="writing-model" hidden style="background:#fff;border:1px solid #bfe0d1;border-radius:12px;padding:11px 14px">
+        <p style="font-size:0.82rem;color:var(--ok);font-weight:700">Эталон для сверки:</p>
+        <p lang="zh-CN" style="font-size:1.1rem;font-weight:700;margin-top:4px">从学校往右走，过桥以后往左走。书店在药店旁边。</p>
+      </div>
+    </div>
+
+    <div class="subcard">
+      <h3>3. Финальный вопрос на выход</h3>
+      <div class="quiz-list" id="exit-quiz-box"></div>
+    </div>
+
+    <div class="victory-card" id="victory-card" hidden>
+      <div class="victory-stars" id="victory-stars">⭐⭐⭐</div>
+      <h2>Квест «Поворот у книжного» пройден! 🎉</h2>
+      <p id="victory-summary" style="font-size:1.02rem;max-width:48ch"></p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
+        <button type="button" class="btn gold" id="replay-all">🔄 Пройти квест ещё раз</button>
+        <a class="btn secondary" href="../index.html">← Вернуться в кабинет</a>
+      </div>
+    </div>
+  </section>
+
+  <footer class="stage-footer">
+    <button type="button" class="btn secondary" id="btn-prev">← Предыдущий этап</button>
+    <span id="stage-indicator" style="font-weight:700;color:var(--muted)">Этап 1 из 6</span>
+    <button type="button" class="btn" id="btn-next">Следующий этап →</button>
+  </footer>
+</main>
+
+<script>
+(() => {
+  'use strict';
+
+  const STORAGE_KEY = 'lera-map-quest-preview-v1';
+  const LEVELS = [
+    { short: '1. Проверка ДЗ', title: 'Блиц в аптеке' },
+    { short: '2. Слова', title: '6 слов маршрута' },
+    { short: '3. Диалог', title: 'У ворот школы' },
+    { short: '4. Карта-игра', title: 'Проведи Сяоюй' },
+    { short: '5. Сборка', title: '从 → 往 → 到' },
+    { short: '6. Финал', title: 'Навигатор' }
+  ];
+
+  // State
+  let state = {
+    stage: 0,
+    xp: 0,
+    streak: 0,
+    slow: false,
+    sound: true,
+    doneStages: {},
+    hwPaper: false,
+    writingDone: false,
+    writingText: ''
+  };
+
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+    if (saved && typeof saved === 'object') state = { ...state, ...saved };
+  } catch (e) {}
+
+  function saveState() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  }
+
+  // Audio FX (Web Audio API)
+  let audioCtx;
+  function tone(freq, dur = 0.12, type = 'sine', vol = 0.08) {
+    if (!state.sound) return;
+    try {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      o.type = type;
+      o.frequency.value = freq;
+      g.gain.setValueAtTime(vol, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+      o.connect(g);
+      g.connect(audioCtx.destination);
+      o.start();
+      o.stop(audioCtx.currentTime + dur);
+    } catch (e) {}
+  }
+  function sfxOk() { tone(587, 0.11); setTimeout(() => tone(880, 0.16), 80); }
+  function sfxErr() { tone(240, 0.16, 'triangle', 0.09); }
+  function sfxWin() { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => tone(f, 0.18), i * 95)); }
+
+  // SpeechSynthesis Chinese TTS
+  function speakZh(text) {
+    if (!('speechSynthesis' in window)) return;
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'zh-CN';
+    u.rate = state.slow ? 0.7 : 0.92;
+    const voices = window.speechSynthesis.getVoices();
+    const zh = voices.find(v => /Xiaoxiao|zh-CN|Chinese/i.test(v.name + ' ' + v.lang));
+    if (zh) u.voice = zh;
+    window.speechSynthesis.speak(u);
+  }
+
+  document.addEventListener('click', e => {
+    const say = e.target.closest('[data-say]');
+    if (say) speakZh(say.dataset.say);
+  });
+
+  // HUD & Navigation
+  const xpEl = document.getElementById('xp-val');
+  const streakEl = document.getElementById('streak-val');
+  const starsEl = document.getElementById('stars-val');
+  const levelNav = document.getElementById('level-nav');
+
+  function addXP(pts) {
+    state.xp += pts;
+    state.streak += 1;
+    sfxOk();
+    updateHUD();
+    saveState();
+  }
+  function miss() {
+    state.streak = 0;
+    sfxErr();
+    updateHUD();
+    saveState();
+  }
+  function markStageDone(idx) {
+    if (!state.doneStages[idx]) {
+      state.doneStages[idx] = true;
+      sfxWin();
+      updateHUD();
+      saveState();
+    }
+  }
+
+  function updateHUD() {
+    xpEl.textContent = state.xp;
+    streakEl.textContent = state.streak;
+    starsEl.textContent = Object.keys(state.doneStages).length;
+    [...levelNav.children].forEach((btn, i) => {
+      btn.setAttribute('aria-current', i === state.stage ? 'step' : 'false');
+      btn.classList.toggle('done', !!state.doneStages[i]);
+    });
+    document.getElementById('btn-prev').disabled = state.stage === 0;
+    document.getElementById('btn-next').textContent = state.stage === LEVELS.length - 1 ? 'К итогам 🏆' : 'Следующий этап →';
+    document.getElementById('stage-indicator').textContent = `Этап ${state.stage + 1} из ${LEVELS.length}`;
+  }
+
+  function showStage(idx) {
+    state.stage = Math.max(0, Math.min(LEVELS.length - 1, idx));
+    LEVELS.forEach((_, i) => {
+      document.getElementById('stage-' + i).hidden = i !== state.stage;
+    });
+    updateHUD();
+    saveState();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  LEVELS.forEach((lvl, i) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'lvl-btn';
+    b.innerHTML = `<small>${lvl.short}</small><span>${lvl.title}</span>`;
+    b.addEventListener('click', () => showStage(i));
+    levelNav.append(b);
+  });
+
+  document.getElementById('btn-prev').addEventListener('click', () => showStage(state.stage - 1));
+  document.getElementById('btn-next').addEventListener('click', () => {
+    if (state.stage < LEVELS.length - 1) showStage(state.stage + 1);
+    else showVictory();
+  });
+
+  const slowBtn = document.getElementById('slow-toggle');
+  slowBtn.setAttribute('aria-pressed', String(state.slow));
+  slowBtn.addEventListener('click', () => {
+    state.slow = !state.slow;
+    slowBtn.setAttribute('aria-pressed', String(state.slow));
+    saveState();
+  });
+
+  const soundBtn = document.getElementById('sound-toggle');
+  soundBtn.setAttribute('aria-pressed', String(state.sound));
+  soundBtn.addEventListener('click', () => {
+    state.sound = !state.sound;
+    soundBtn.setAttribute('aria-pressed', String(state.sound));
+    saveState();
+  });
+
+  document.getElementById('reset-game').addEventListener('click', () => {
+    localStorage.removeItem(STORAGE_KEY);
+    location.reload();
+  });
+
+  // =========================================================
+  // STAGE 1: HOMEWORK CHECK (FROM homework-pharmacy.js)
+  // =========================================================
+  const SIGHT_WORDS = [
+    ['姓名', 'xìngmíng', ['фамилия', 'полное имя', 'время'], 1, 'Полное имя: и фамилия, и имя.'],
+    ['药店', 'yàodiàn', ['аптека', 'лекарство', 'библиотека'], 0, '店 = магазин лекарств.'],
+    ['女孩', 'nǚhái', ['бабушка', 'фамилия', 'девочка'], 2, '女 (жен.) + 孩 (ребёнок).'],
+    ['等', 'děng', ['время', 'ждать', 'покупать'], 1, '等我一下 — подожди меня.'],
+    ['教室', 'jiàoshì', ['класс', 'аптека', 'библиотека'], 0, '室 — учебная комната.'],
+    ['药', 'yào', ['аптека', 'класс', 'лекарство'], 2, 'Без 店 — это само лекарство.'],
+    ['奶奶', 'nǎinai', ['бабушка', 'девочка', 'ждать'], 0, 'Два одинаковых знака — бабушка.'],
+    ['图书馆', 'túshūguǎn', ['класс', 'библиотека', 'аптека'], 1, 'Внутри есть 书 — книга.'],
+    ['姓', 'xìng', ['время', 'полное имя', 'фамилия'], 2, 'Только первый знак от 姓名.'],
+    ['时间', 'shíjiān', ['ждать', 'время', 'полное имя'], 1, '时 связано со временем.']
+  ];
+
+  const HW_TRAPS = [
+    { prompt: 'Покупатель: «Я хочу купить лекарство».', zh: '我想 ___ 药。', opts: ['买', '卖'], ans: 0, hint: 'Покупать — 买 (mǎi, 3-й тон).' },
+    { prompt: 'Про аптеку: «В этой аптеке продают лекарства».', zh: '这家药店 ___ 药。', opts: ['买', '卖'], ans: 1, hint: 'Продавать — 卖 (mài, 4-й тон, сверху 十).' },
+    { prompt: 'Вежливо привлечь внимание у стойки:', zh: '___，请问，您这儿有这种药吗？', opts: ['没事', '不好意思', '不客气'], ans: 1, hint: '不好意思 — вежливое «извините».' },
+    { prompt: 'Спросить, где находится другая аптека:', zh: '另一家药店在 ___？', opts: ['这儿', '那儿', '哪儿'], ans: 2, hint: '哪儿 (nǎr) — вопрос «где?».' },
+    { prompt: 'Попросить друга немного подождать:', zh: 'Я быстро сбегаю за сумкой!', opts: ['等我一下', '帮我一下', '不客气'], ans: 0, hint: '等 — ждать, 一下 смягчает просьбу.' },
+    { prompt: 'Сравни аптеки (здесь 80 м², там 30 м²):', zh: '那儿的药店比这儿的药店 ___。', opts: ['大', '小'], ans: 1, hint: 'Слева стоит «та аптека» (30 м²), она меньше (小).' }
+  ];
+
+  let hwSolved = 0;
+  function updateHwBadge() {
+    document.getElementById('hw-progress-badge').textContent = `${hwSolved} / ${SIGHT_WORDS.length + HW_TRAPS.length} верно`;
+    if (hwSolved >= 12) markStageDone(0);
+  }
+
+  const sightGrid = document.getElementById('hw-sight-grid');
+  SIGHT_WORDS.forEach(([zh, py, opts, ans, hint]) => {
+    const card = document.createElement('div');
+    card.className = 'word-tile';
+    let solved = false;
+    card.innerHTML = `
+      <div class="word-tile-top">
+        <span class="hanzi-big" lang="zh-CN">${zh}</span>
+        <span class="pinyin-reveal" hidden>${py}</span>
+      </div>
+      <div class="opt-row"></div>
+      <p class="hint-text"></p>
+    `;
+    const row = card.querySelector('.opt-row');
+    const hintEl = card.querySelector('.hint-text');
+    const pyEl = card.querySelector('.pinyin-reveal');
+    opts.forEach((opt, j) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'opt-btn';
+      b.textContent = opt;
+      b.addEventListener('click', () => {
+        if (solved) return;
+        if (j === ans) {
+          solved = true;
+          card.classList.remove('err');
+          card.classList.add('ok');
+          b.classList.add('picked-ok');
+          pyEl.hidden = false;
+          hintEl.textContent = '✓ ' + hint;
+          speakZh(zh);
+          hwSolved++;
+          addXP(10);
+          updateHwBadge();
+        } else {
+          card.classList.remove('err');
+          void card.offsetWidth;
+          card.classList.add('err');
+          b.classList.add('picked-err');
+          hintEl.textContent = 'Подсказка: ' + hint;
+          miss();
+        }
+      });
+      row.append(b);
+    });
+    sightGrid.append(card);
+  });
+
+  function buildQuizList(containerId, items, xpPerItem, onSolve) {
+    const box = document.getElementById(containerId);
+    items.forEach(item => {
+      const div = document.createElement('div');
+      div.className = 'quiz-item';
+      let solved = false;
+      div.innerHTML = `
+        <div>
+          <div class="quiz-prompt">${item.prompt}</div>
+          ${item.zh ? `<div class="quiz-zh" lang="zh-CN">${item.zh}</div>` : ''}
+        </div>
+        <div class="opt-row"></div>
+        <p class="hint-text"></p>
+      `;
+      const row = div.querySelector('.opt-row');
+      const hintEl = div.querySelector('.hint-text');
+      item.opts.forEach((opt, j) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'opt-btn';
+        if (/[\u3400-\u9fff]/.test(opt)) b.lang = 'zh-CN';
+        b.textContent = opt;
+        b.addEventListener('click', () => {
+          if (solved) return;
+          if (j === item.ans) {
+            solved = true;
+            div.classList.remove('err');
+            div.classList.add('ok');
+            b.classList.add('picked-ok');
+            hintEl.textContent = '✓ Верно! ' + item.hint;
+            if (item.say) speakZh(item.say);
+            addXP(xpPerItem);
+            if (onSolve) onSolve();
+          } else {
+            div.classList.remove('err');
+            void div.offsetWidth;
+            div.classList.add('err');
+            b.classList.add('picked-err');
+            hintEl.textContent = 'Попробуй ещё раз: ' + item.hint;
+            miss();
+          }
+        });
+        row.append(b);
+      });
+      box.append(div);
+    });
+  }
+
+  buildQuizList('hw-traps-list', HW_TRAPS, 15, () => {
+    hwSolved++;
+    updateHwBadge();
+  });
+
+  const paperCheck = document.getElementById('hw-paper-check');
+  paperCheck.checked = state.hwPaper;
+  paperCheck.addEventListener('change', () => {
+    if (paperCheck.checked && !state.hwPaper) {
+      state.hwPaper = true;
+      addXP(50);
+    }
+    state.hwPaper = paperCheck.checked;
+    saveState();
+  });
+
+  // =========================================================
+  // STAGE 2: 6 NEW WORDS + SOUND CATCH GAME
+  // =========================================================
+  const NEW_WORDS = [
+    { zh: '往', py: 'wǎng', ru: 'по направлению к', ex: '往右走 — иди направо' },
+    { zh: '左', py: 'zuǒ', ru: 'левый', ex: '往左走 — поверни налево' },
+    { zh: '过', py: 'guò', ru: 'пересекать, переходить', ex: '过桥 — перейти через мост' },
+    { zh: '出来', py: 'chūlái', ru: 'выходить (наружу)', ex: '从学校出来 — выйти из школы' },
+    { zh: '车站', py: 'chēzhàn', ru: 'остановка, станция', ex: '左边有一个车站' },
+    { zh: '路上', py: 'lùshang', ru: 'по дороге, в пути', ex: '我在路上看见奶奶了' }
+  ];
+
+  const vBox = document.getElementById('vocab-cards');
+  NEW_WORDS.forEach(w => {
+    const el = document.createElement('div');
+    el.className = 'v-card';
+    el.innerHTML = `
+      <div class="v-card-head">
+        <div>
+          <div class="v-hanzi" lang="zh-CN">${w.zh}</div>
+          <div class="v-py">${w.py}</div>
+        </div>
+        <button type="button" class="speak-circle" data-say="${w.zh}" aria-label="Слушать ${w.zh}">🔊</button>
+      </div>
+      <div class="v-ru">${w.ru}</div>
+      <div class="v-ex" lang="zh-CN">${w.ex}</div>
+    `;
+    vBox.append(el);
+  });
+
+  document.getElementById('play-all-words').addEventListener('click', () => {
+    speakZh(NEW_WORDS.map(w => w.zh).join('，'));
+  });
+
+  // Sound catch mini-game
+  let catchOrder = [0, 2, 4, 1, 3, 5];
+  let catchIdx = 0;
+  const catchOpts = document.getElementById('catch-options');
+  const catchFb = document.getElementById('catch-feedback');
+  const catchScoreEl = document.getElementById('catch-score');
+
+  function renderCatch() {
+    catchOpts.innerHTML = '';
+    if (catchIdx >= catchOrder.length) {
+      catchScoreEl.textContent = 'Готово · 6 / 6 ✅';
+      catchFb.className = 'feedback-bar ok';
+      catchFb.textContent = '🎉 Все 6 слов пойманы на слух! Переходи к живому диалогу.';
+      markStageDone(1);
+      return;
+    }
+    catchScoreEl.textContent = `Раунд ${catchIdx + 1} / 6`;
+    const target = NEW_WORDS[catchOrder[catchIdx]];
+    NEW_WORDS.forEach((w, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'opt-btn';
+      b.style.padding = '10px 14px';
+      b.style.fontSize = '1.08rem';
+      b.lang = 'zh-CN';
+      b.textContent = w.zh;
+      b.addEventListener('click', () => {
+        if (i === catchOrder[catchIdx]) {
+          catchFb.className = 'feedback-bar ok';
+          catchFb.textContent = `✓ Верно! ${w.zh} (${w.py}) — «${w.ru}».`;
+          addXP(15);
+          catchIdx++;
+          setTimeout(renderCatch, 650);
+        } else {
+          catchFb.className = 'feedback-bar err';
+          catchFb.textContent = `Не совсем — это ${w.zh} («${w.ru}»). Послушай ещё раз!`;
+          miss();
+        }
+      });
+      catchOpts.append(b);
+    });
+  }
+  document.getElementById('catch-play').addEventListener('click', () => {
+    if (catchIdx < catchOrder.length) {
+      speakZh(NEW_WORDS[catchOrder[catchIdx]].zh);
+    }
+  });
+  renderCatch();
+
+  // =========================================================
+  // STAGE 3: INTERACTIVE DIALOGUE
+  // =========================================================
+  const DIALOGUE = [
+    {
+      who: 'Сяоюй', side: 'left', av: 'С',
+      zh: '我从学校出来了。书店在哪儿？我看见一座小桥，左边还有一个车站。',
+      py: 'Wǒ cóng xuéxiào chūlái le. Shūdiàn zài nǎr? Wǒ kànjiàn yí zuò xiǎo qiáo, zuǒbiān hái yǒu yí gè chēzhàn.',
+      ru: 'Я вышла из школы. Где книжный? Вижу мост, а слева ещё остановку.'
+    },
+    {
+      who: 'Ниннин', side: 'right', av: 'Н',
+      zh: '往右走，过桥，再往左走。书店就在药店旁边。我在门口等你。',
+      py: 'Wǎng yòu zǒu, guò qiáo, zài wǎng zuǒ zǒu. Shūdiàn jiù zài yàodiàn pángbiān. Wǒ zài ménkǒu děng nǐ.',
+      ru: 'Иди направо, перейди мост и поверни налево. Книжный рядом с аптекой. Я жду у входа.'
+    },
+    {
+      who: 'Сяоюй', side: 'left', av: 'С',
+      zh: '我到了！原来书店离学校这么近。我回去的时候想坐公交车。',
+      py: 'Wǒ dào le! Yuánlái shūdiàn lí xuéxiào zhème jìn. Wǒ huíqù de shíhou xiǎng zuò gōngjiāochē.',
+      ru: 'Я на месте! Оказывается, магазин совсем близко от школы. Обратно хочу поехать на автобусе.'
+    },
+    {
+      who: 'Ниннин', side: 'right', av: 'Н',
+      zh: '从书店回学校，先往右走，再过桥。过了桥往哪边走？',
+      py: 'Cóng shūdiàn huí xuéxiào, xiān wǎng yòu zǒu, zài guò qiáo. Guò le qiáo wǎng nǎ biān zǒu?',
+      ru: 'Из книжного к школе сначала направо, затем через мост. Куда свернуть после моста?'
+    }
+  ];
+
+  const dlgBox = document.getElementById('dialogue-box');
+  DIALOGUE.forEach(line => {
+    const row = document.createElement('div');
+    row.className = 'bubble-row ' + line.side;
+    row.innerHTML = `
+      <div class="avatar-dot">${line.av}</div>
+      <div class="bubble">
+        <div class="bubble-meta">
+          <span>${line.who}</span>
+          <button type="button" class="btn sm secondary" data-say="${line.zh}">🔊 Слушать</button>
+        </div>
+        <div class="bubble-zh" lang="zh-CN">${line.zh}</div>
+        <div class="bubble-py" hidden>${line.py}</div>
+        <div class="bubble-ru" hidden>${line.ru}</div>
+      </div>
+    `;
+    dlgBox.append(row);
+  });
+
+  document.getElementById('toggle-py').addEventListener('click', e => {
+    const on = e.currentTarget.getAttribute('aria-pressed') !== 'true';
+    e.currentTarget.setAttribute('aria-pressed', String(on));
+    dlgBox.querySelectorAll('.bubble-py').forEach(el => el.hidden = !on);
+  });
+  document.getElementById('toggle-ru').addEventListener('click', e => {
+    const on = e.currentTarget.getAttribute('aria-pressed') !== 'true';
+    e.currentTarget.setAttribute('aria-pressed', String(on));
+    dlgBox.querySelectorAll('.bubble-ru').forEach(el => el.hidden = !on);
+  });
+
+  let dlgSolved = 0;
+  buildQuizList('dlg-questions', [
+    { prompt: '1. Что находится слева у школы?', opts: ['Остановка (车站)', 'Книжный (书店)'], ans: 0, hint: 'Найди слово после 左边还有一个…' },
+    { prompt: '2. Куда свернуть сразу после моста?', opts: ['Налево (往左走)', 'Направо (往右走)'], ans: 0, hint: 'Слова после 过桥: 再往左走.' },
+    { prompt: '3. На чём героиня хочет вернуться обратно?', opts: ['На автобусе (公交车)', 'На такси (出租车)'], ans: 0, hint: 'Слушай транспорт после 想坐…' }
+  ], 15, () => {
+    dlgSolved++;
+    document.getElementById('dlg-score').textContent = `${dlgSolved} / 3`;
+    if (dlgSolved === 3) markStageDone(2);
+  });
+
+  // =========================================================
+  // STAGE 4: INTERACTIVE SVG MAP GAME
+  // =========================================================
+  const COMMANDS = [
+    { id: 'left', zh: '往左走', ru: 'налево' },
+    { id: 'right', zh: '往右走', ru: 'направо' },
+    { id: 'bridge', zh: '过桥', ru: 'через мост' },
+    { id: 'bus', zh: '坐公交车', ru: 'на автобусе (ловушка)' }
+  ];
+
+  const MISSIONS = [
+    {
+      name: 'Миссия 1',
+      clue: 'Ты у школы. Построй маршрут к книжному по указаниям подруги.',
+      cue: '从学校出来，往右走，过桥，再往左走。',
+      answer: ['right', 'bridge', 'left'],
+      start: [246, 82],
+      waypoints: [[246, 82], [255, 82], [255, 190], [255, 302], [124, 302]]
+    },
+    {
+      name: 'Миссия 2',
+      clue: 'Теперь ты у книжного лицом обратно! Иди к школе: 往右走，过桥，再往左走。',
+      cue: '从书店出来，往右走，过桥，再往左走。',
+      answer: ['right', 'bridge', 'left'],
+      start: [124, 302],
+      waypoints: [[124, 302], [255, 302], [255, 190], [255, 82], [246, 82]]
+    },
+    {
+      name: 'Миссия 3',
+      clue: 'Новая записка подруги от остановки: 从车站往左走，过桥，再往右走。',
+      cue: '从车站往左走，过桥，再往右走。',
+      answer: ['left', 'bridge', 'right'],
+      start: [95, 82],
+      waypoints: [[95, 82], [255, 82], [255, 190], [255, 302], [385, 302]]
+    }
+  ];
+
+  let curMission = 0;
+  let pickedCmds = [];
+  const solvedMissions = new Set();
+
+  const mTabs = document.getElementById('mission-tabs');
+  const mClue = document.getElementById('mission-clue');
+  const mCueZh = document.getElementById('mission-cue-zh');
+  const rSlots = document.getElementById('route-slots');
+  const cBank = document.getElementById('cmd-bank');
+  const mapFb = document.getElementById('map-feedback');
+  const runBtn = document.getElementById('run-route');
+  const heroToken = document.getElementById('hero-token');
+  const mapTrail = document.getElementById('map-trail');
+
+  function moveHero(x, y) {
+    heroToken.setAttribute('transform', `translate(${x}, ${y})`);
+  }
+
+  function renderMission() {
+    const m = MISSIONS[curMission];
+    pickedCmds = [];
+    mapTrail.setAttribute('points', '');
+    moveHero(m.start[0], m.start[1]);
+    mClue.textContent = m.clue;
+    mCueZh.textContent = m.cue;
+    mapFb.className = 'feedback-bar';
+    mapFb.textContent = 'Выбери 3 указателя по порядку, чтобы провести Сяоюй!';
+
+    mTabs.innerHTML = '';
+    MISSIONS.forEach((ms, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'm-tab' + (i === curMission ? ' active' : '') + (solvedMissions.has(i) ? ' done' : '');
+      b.textContent = (solvedMissions.has(i) ? '✓ ' : '') + ms.name;
+      b.addEventListener('click', () => { curMission = i; renderMission(); });
+      mTabs.append(b);
+    });
+    renderRouteSlots();
+  }
+
+  function renderRouteSlots() {
+    rSlots.innerHTML = pickedCmds.length
+      ? pickedCmds.map((id, idx) => {
+          const c = COMMANDS.find(x => x.id === id);
+          return `<span class="slot-chip" lang="zh-CN">${idx + 1}. ${c.zh}</span>`;
+        }).join('')
+      : '<span style="color:var(--muted);font-size:0.86rem">Нажимай на указатели ниже…</span>';
+    runBtn.disabled = pickedCmds.length !== 3;
+  }
+
+  COMMANDS.forEach(c => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'cmd-btn';
+    b.innerHTML = `<span class="zh-cmd" lang="zh-CN">${c.zh}</span><small>${c.ru}</small>`;
+    b.addEventListener('click', () => {
+      if (pickedCmds.length >= 3) return;
+      pickedCmds.push(c.id);
+      tone(440 + pickedCmds.length * 60, 0.08);
+      renderRouteSlots();
+    });
+    cBank.append(b);
+  });
+
+  document.getElementById('mission-audio').addEventListener('click', () => speakZh(MISSIONS[curMission].cue));
+  document.getElementById('clear-route').addEventListener('click', () => {
+    pickedCmds = [];
+    mapTrail.setAttribute('points', '');
+    const st = MISSIONS[curMission].start;
+    moveHero(st[0], st[1]);
+    renderRouteSlots();
+  });
+
+  runBtn.addEventListener('click', () => {
+    const m = MISSIONS[curMission];
+    const ok = m.answer.every((val, i) => pickedCmds[i] === val);
+    if (!ok) {
+      mapFb.className = 'feedback-bar err';
+      mapFb.textContent = 'Ой, Сяоюй свернула не туда! Сверься с фразой и нажми «Очистить».';
+      miss();
+      return;
+    }
+    // Animate step by step along waypoints
+    let pts = [m.waypoints[0]];
+    m.waypoints.forEach((pt, idx) => {
+      setTimeout(() => {
+        moveHero(pt[0], pt[1]);
+        pts.push(pt);
+        mapTrail.setAttribute('points', pts.map(p => p.join(',')).join(' '));
+      }, idx * 420);
+    });
+    setTimeout(() => {
+      mapFb.className = 'feedback-bar ok';
+      mapFb.textContent = '🎉 Маршрут пройден точно! Сяоюй на месте!';
+      speakZh(m.cue);
+      if (!solvedMissions.has(curMission)) {
+        solvedMissions.add(curMission);
+        addXP(30);
+        document.getElementById('map-score').textContent = `Миссий: ${solvedMissions.size} / 3`;
+        if (solvedMissions.size === 3) markStageDone(3);
+      }
+      renderMissionTabsOnly();
+    }, m.waypoints.length * 420 + 120);
+  });
+
+  function renderMissionTabsOnly() {
+    [...mTabs.children].forEach((b, i) => {
+      b.className = 'm-tab' + (i === curMission ? ' active' : '') + (solvedMissions.has(i) ? ' done' : '');
+      b.textContent = (solvedMissions.has(i) ? '✓ ' : '') + MISSIONS[i].name;
+    });
+  }
+  renderMission();
+
+  // =========================================================
+  // STAGE 5: GRAMMAR BUILDER & READING SLIPS
+  // =========================================================
+  const BUILDERS = [
+    {
+      title: '1. Выйти из школы и пойти направо',
+      phrase: ['从学校', '出来，', '往右走'],
+      bank: ['往右走', '从学校', '出来，', '车站'],
+      hint: 'Сначала 从学校出来， потом направление 往右走.'
+    },
+    {
+      title: '2. Перейти мост — и сразу книжный',
+      phrase: ['过桥', '就到', '书店了'],
+      bank: ['书店了', '过桥', '就到', '药店'],
+      hint: '过桥 + 就到 + 书店了.'
+    },
+    {
+      title: '3. Сначала дойти до остановки, потом сесть на автобус',
+      phrase: ['先到', '车站，', '再坐', '公交车'],
+      bank: ['再坐', '先到', '公交车', '车站，', '过桥'],
+      hint: 'Связка 先……，再…… (сначала…, потом…).'
+    }
+  ];
+
+  let gramSolved = 0;
+  function updateGramScore() {
+    document.getElementById('gram-score').textContent = `${gramSolved} / 6`;
+    if (gramSolved >= 5) markStageDone(4);
+  }
+
+  const bList = document.getElementById('builder-list');
+  BUILDERS.forEach(item => {
+    const card = document.createElement('div');
+    card.className = 'builder-card';
+    let built = [];
+    let solved = false;
+    card.innerHTML = `
+      <div style="font-weight:700">${item.title}</div>
+      <div class="chunk-line" lang="zh-CN"></div>
+      <div class="chunk-bank"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <button type="button" class="btn sm" data-chk disabled>Проверить</button>
+        <button type="button" class="btn sm secondary" data-undo disabled>Убрать</button>
+        <span class="hint-text" style="margin-left:4px"></span>
+      </div>
+    `;
+    const line = card.querySelector('.chunk-line');
+    const bankEl = card.querySelector('.chunk-bank');
+    const chk = card.querySelector('[data-chk]');
+    const undo = card.querySelector('[data-undo]');
+    const fb = card.querySelector('.hint-text');
+
+    const tiles = item.bank.map((txt, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'chunk-tile';
+      b.lang = 'zh-CN';
+      b.textContent = txt;
+      b.addEventListener('click', () => {
+        if (solved || built.length >= item.phrase.length) return;
+        built.push(i);
+        draw();
+      });
+      bankEl.append(b);
+      return b;
+    });
+
+    function draw() {
+      line.innerHTML = built.map(i => `<span class="chunk-placed">${item.bank[i]}</span>`).join('');
+      tiles.forEach((b, i) => b.disabled = solved || built.includes(i) || built.length >= item.phrase.length);
+      chk.disabled = solved || built.length !== item.phrase.length;
+      undo.disabled = solved || built.length === 0;
+    }
+
+    undo.addEventListener('click', () => { built.pop(); fb.textContent = ''; draw(); });
+    chk.addEventListener('click', () => {
+      const ok = item.phrase.every((w, i) => item.bank[built[i]] === w);
+      if (ok) {
+        solved = true;
+        card.classList.add('ok');
+        fb.textContent = '✓ Отлично! Прочитай вслух.';
+        speakZh(item.phrase.join(''));
+        gramSolved++;
+        addXP(20);
+        updateGramScore();
+        draw();
+      } else {
+        fb.textContent = 'Подсказка: ' + item.hint;
+        miss();
+      }
+    });
+    draw();
+    bList.append(card);
+  });
+
+  buildQuizList('slips-list', [
+    {
+      prompt: 'Выбор маршрута (小路 vs 大路): На каком маршруте нужно перейти мост?',
+      zh: '小路：从学校往右走，过桥，往左走到书店。大路：先到车站，再坐公交车。',
+      opts: ['На первом (小路)', 'На втором (大路)'],
+      ans: 0,
+      hint: 'Слово 过桥 (перейти мост) стоит в описании 小路.',
+      say: '从学校往右走，过桥，往左走到书店。'
+    },
+    {
+      prompt: 'Записка 1: Куда направилась бабушка после аптеки?',
+      zh: '我在路上看见奶奶了。她刚从药店出来，要去车站坐公交车。',
+      opts: ['На остановку (车站)', 'В книжный магазин (书店)'],
+      ans: 0,
+      hint: '要去车站坐公交车 — идёт на остановку сесть на автобус.',
+      say: '我在路上看见奶奶了。她刚从药店出来，要去车站坐公交车。'
+    },
+    {
+      prompt: 'Записка 2: Что можно пропустить на этом маршруте?',
+      zh: '我从书店出来，往左走。车站就在左边，不用过桥。',
+      opts: ['Переход через мост (过桥)', 'Левый поворот (往左走)'],
+      ans: 0,
+      hint: '不用过桥 — «не нужно переходить мост».',
+      say: '我从书店出来，往左走。车站就在左边，不用过桥。'
+    }
+  ], 15, () => {
+    gramSolved++;
+    updateGramScore();
+  });
+
+  // =========================================================
+  // STAGE 6: WRITING, EXIT QUIZ & VICTORY
+  // =========================================================
+  const wInput = document.getElementById('final-writing');
+  wInput.value = state.writingText;
+  wInput.addEventListener('input', () => {
+    state.writingText = wInput.value;
+    saveState();
+  });
+
+  document.getElementById('check-writing').addEventListener('click', () => {
+    document.getElementById('writing-model').hidden = false;
+    if (!state.writingDone) {
+      state.writingDone = true;
+      addXP(30);
+    }
+  });
+
+  buildQuizList('exit-quiz-box', [
+    {
+      prompt: 'Финальный вопрос: Что нужно сделать сразу после поворота направо от школы?',
+      opts: ['Перейти мост (过桥)', 'Сесть в автобус (坐公交车)'],
+      ans: 0,
+      hint: '从学校往右走，过桥，再往左走!'
+    }
+  ], 25, () => {
+    markStageDone(5);
+    showVictory();
+  });
+
+  function showVictory() {
+    const vc = document.getElementById('victory-card');
+    vc.hidden = false;
+    const doneCount = Object.keys(state.doneStages).length;
+    document.getElementById('victory-stars').textContent = '⭐'.repeat(Math.max(3, doneCount));
+    document.getElementById('victory-summary').textContent =
+      `Ты набрала ${state.xp} XP, закрыла этапов: ${doneCount} из 6 и получила звание «Навигатор квартала»! Отличная подготовка к HSK 2!`;
+    vc.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  document.getElementById('replay-all').addEventListener('click', () => {
+    localStorage.removeItem(STORAGE_KEY);
+    location.reload();
+  });
+
+  // Init
+  showStage(state.stage);
+})();
+</script>
+</body>
+</html>
