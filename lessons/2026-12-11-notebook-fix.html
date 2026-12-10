@@ -274,6 +274,7 @@
     .btn:hover:not(:disabled) { filter: brightness(1.08); }
     .btn.secondary { background: #fff; color: var(--accent); border-color: #cfc7b8; }
     .btn.secondary:hover:not(:disabled) { border-color: var(--accent); }
+    .btn.is-playing { box-shadow: inset 0 0 0 2px var(--accent); }
     .btn.sm { padding: 6px 11px; font-size: 0.83rem; border-radius: 9px; }
 
     .opt-row { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -569,8 +570,7 @@
 (() => {
   'use strict';
 
-  // ElevenLabs studio audio directory (auto-used once MP3s are generated into lessons/media/notebook-fix/)
-  // Falls back cleanly to Chinese Web Speech API if an MP3 is not present yet.
+  // Use the Chinese browser voice as a fallback if a studio MP3 cannot play.
   const STUDIO_AUDIO_DIR = 'media/notebook-fix/';
   const AUDIO_CLIPS = {
     'w-xingming': '姓名，名字',
@@ -609,6 +609,14 @@
 
   // Audio playback: try studio MP3 first, fallback to SpeechSynthesis zh-CN
   let currentAudio = null;
+  let playingButton = null;
+
+  function clearPlaying() {
+    playingButton?.classList.remove('is-playing');
+    playingButton = null;
+    currentAudio = null;
+  }
+
   function speakFallback(text) {
     if (!('speechSynthesis' in window) || !text) return;
     window.speechSynthesis.cancel();
@@ -621,21 +629,32 @@
     window.speechSynthesis.speak(u);
   }
 
-  function playClip(clipId, fallbackText) {
-    if (currentAudio) { currentAudio.pause(); currentAudio = null; }
+  function playClip(clipId, fallbackText, button = null) {
+    currentAudio?.pause();
+    clearPlaying();
     window.speechSynthesis?.cancel();
     if (!clipId) { speakFallback(fallbackText); return; }
     const suffix = state.slow ? '-slow.mp3' : '.mp3';
     const audio = new Audio(STUDIO_AUDIO_DIR + clipId + suffix);
     currentAudio = audio;
+    audio.addEventListener('playing', () => {
+      if (currentAudio !== audio || !button) return;
+      playingButton = button;
+      button.classList.add('is-playing');
+    });
+    audio.addEventListener('ended', () => {
+      if (currentAudio === audio) clearPlaying();
+    });
     audio.play().catch(() => {
-      if (currentAudio === audio) speakFallback(fallbackText || AUDIO_CLIPS[clipId]);
+      if (currentAudio !== audio) return;
+      clearPlaying();
+      speakFallback(AUDIO_CLIPS[clipId] || fallbackText);
     });
   }
 
   document.addEventListener('click', e => {
     const btn = e.target.closest('[data-clip],[data-say]');
-    if (btn) playClip(btn.dataset.clip, btn.dataset.say);
+    if (btn) playClip(btn.dataset.clip, btn.dataset.say, btn);
   });
 
   // Progress counter (12 checkpoints total)
