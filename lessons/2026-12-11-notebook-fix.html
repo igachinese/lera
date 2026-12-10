@@ -3,528 +3,331 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f8f4ea">
+  <meta name="theme-color" content="#f0eee6">
+  <meta name="description" content="Интерактивная тетрадка Леры для разбора листа «Следы в школе» на уроке китайского 11 декабря.">
   <title>Работа над ошибками в тетрадке · Лера · 11 декабря</title>
   <style>
+    /* Hallmark v2.0.0 · scope: app · redesign: full · theme: brand · signature: Chinese corrections on a ruled workbook spread */
+    /* Critique: the printed workbook cues belong at the edge of the exercise, where they leave the Chinese line clear. */
     :root {
-      --desk: #ece6da;
-      --paper: #fffdf7;
-      --paper-line: #d9e4ec;
-      --margin-red: #e5989b;
-      --ink: #232b2a;
-      --pen-blue: #1d4ed8;
-      --pen-green: #15803d;
-      --pen-red: #c53030;
-      --muted: #5a6562;
+      --desk: #f0eee6;
+      --paper: #fffcf4;
+      --white: #fffefa;
+      --ink: #19322c;
+      --muted: #4b625b;
       --accent: #2a665d;
-      --accent-soft: #dff2e9;
-      --sticky: #fef6c7;
-      --sticky-border: #ead78a;
-      --ok-bg: #e7f6ee;
-      --err-bg: #fdecec;
-      --shadow: 0 14px 36px rgba(35, 43, 42, 0.11);
+      --accent-dark: #19493f;
+      --mint: #e4eee6;
+      --line: #c8d4c8;
+      --rule: #a7baab;
+      --gold: #f4e7c7;
+      --gold-ink: #604018;
+      --blue: #224e75;
+      --good: #215e43;
+      --bad: #9f382a;
+      --correction: #f6e5dd;
+      --transparent: transparent;
+      --font: "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+      --hanzi: "Noto Sans SC", "Microsoft YaHei", "PingFang SC", sans-serif;
+      --radius: 8px;
       color-scheme: light;
-      font: 16px/1.55 "Segoe UI Variable", "Avenir Next", system-ui, -apple-system, sans-serif;
+      font: 16px/1.55 var(--font);
     }
     * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      color: var(--ink);
-      background:
-        radial-gradient(circle at 10% 10%, rgba(42, 102, 93, 0.08), transparent 35%),
-        radial-gradient(circle at 90% 90%, rgba(201, 138, 28, 0.08), transparent 38%),
-        var(--desk);
-      min-height: 100vh;
-    }
-    main {
-      max-width: 900px;
-      margin: 0 auto;
-      padding: 18px clamp(12px, 3vw, 26px) 64px;
-    }
-    [lang="zh-CN"], [lang="zh"] {
-      font-family: "Noto Sans SC", "Microsoft YaHei", "PingFang SC", sans-serif;
-    }
+    html, body { overflow-x: clip; }
+    body { margin: 0; background: var(--desk); color: var(--ink); }
+    main { width: min(1120px, 100% - 48px); margin-inline: auto; padding-block: 16px 48px; }
     h1, h2, h3, p { margin: 0; }
+    h1, h2, h3 { line-height: 1.15; min-width: 0; overflow-wrap: break-word; }
+    h1, h2 { text-wrap: balance; }
+    h1 { font-size: 2.45rem; letter-spacing: -.045em; }
+    h2 { font-size: 1.45rem; letter-spacing: -.02em; }
+    h3 { font-size: 1.1rem; }
+    [lang="zh-CN"], [lang="zh"] { font-family: var(--hanzi); }
     button { font: inherit; color: inherit; cursor: pointer; }
-    button:disabled { opacity: 0.45; cursor: default; }
-    a { color: var(--accent); text-underline-offset: 3px; }
+    button:disabled { opacity: .48; cursor: default; }
+    a { color: var(--accent-dark); text-underline-offset: .22em; }
+    :where(a, button):focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+    :where(.btn, .pill-btn, .opt-btn, .nb-tab):active:not(:disabled) { transform: translateY(1px); }
     [hidden] { display: none !important; }
-
-    /* Top bar */
-    .topbar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 14px;
-      font-size: 0.92rem;
-    }
-    .topbar-right { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    .pill-btn {
-      border: 1px solid #d7cfc0;
-      background: #fff;
-      border-radius: 999px;
-      padding: 6px 12px;
-      font-size: 0.84rem;
-      font-weight: 650;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .pill-btn:hover { border-color: var(--accent); color: var(--accent); }
-    .pill-btn[aria-pressed="true"] { background: var(--accent); color: #fff; border-color: var(--accent); }
-
-    /* Notebook Shell */
-    .notebook {
-      position: relative;
-      background:
-        repeating-linear-gradient(
-          to bottom,
-          transparent 0px,
-          transparent 31px,
-          var(--paper-line) 31px,
-          var(--paper-line) 32px
-        ),
-        var(--paper);
-      border: 1px solid #d9d1c2;
-      border-radius: 6px 20px 20px 6px;
-      box-shadow: var(--shadow), -6px 0 0 #d5cbb8, -10px 0 0 #c5b9a3;
-      padding: 26px clamp(18px, 4vw, 38px) 34px clamp(38px, 6.5vw, 68px);
-      overflow: hidden;
-    }
-    /* Vertical red notebook margin line */
-    .notebook::before {
-      content: "";
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      left: clamp(26px, 5vw, 52px);
-      width: 2px;
-      background: var(--margin-red);
-      opacity: 0.72;
-      pointer-events: none;
-    }
-    /* Binder holes */
-    .holes {
-      position: absolute;
-      left: 10px;
-      top: 42px;
-      bottom: 42px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      pointer-events: none;
-    }
-    .holes span {
-      width: 14px;
-      height: 14px;
-      border-radius: 50%;
-      background: var(--desk);
-      border: 1px solid #c9bfae;
-      box-shadow: inset 1px 1px 3px rgba(0,0,0,0.16);
-    }
-    @media (max-width: 560px) {
-      .holes { display: none; }
-      .notebook { padding-left: 26px; }
-      .notebook::before { left: 16px; }
-    }
-
-    /* Notebook Header */
+    .topbar, .topbar-right { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; }
+    .topbar { justify-content: space-between; margin-bottom: 12px; }
+    .topbar a { font-weight: 650; }
+    .notebook { background: var(--paper); border: 1px solid var(--line);  }
     .nb-header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 14px;
-      margin-bottom: 18px;
-      padding-bottom: 14px;
-      border-bottom: 2px solid rgba(42, 102, 93, 0.22);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 190px);
+      align-items: end;
+      gap: 24px;
+      padding: 28px 32px 24px;
+      background: var(--mint);
     }
-    .nb-kicker {
-      font-size: 0.78rem;
-      font-weight: 800;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: var(--accent);
-    }
-    .nb-header h1 {
-      font-size: clamp(1.65rem, 4vw, 2.35rem);
-      letter-spacing: -0.03em;
-      line-height: 1.12;
-      margin-top: 4px;
-    }
-    .nb-sub { color: var(--muted); font-size: 0.94rem; margin-top: 6px; max-width: 56ch; }
-    .score-sticker {
-      background: var(--sticky);
-      border: 1.5px solid var(--sticky-border);
-      border-radius: 12px;
-      padding: 10px 14px;
-      transform: rotate(1.2deg);
-      box-shadow: 0 6px 14px rgba(150, 120, 20, 0.12);
-      text-align: center;
-      min-width: 150px;
-    }
-    .score-sticker strong { display: block; font-size: 1.25rem; color: #7c5206; }
-    .score-sticker small { font-size: 0.78rem; color: #8c6a1f; font-weight: 650; }
-
-    /* Tabs */
+    .nb-sub { color: var(--muted); margin-top: 8px; max-width: 62ch; }
+    .score-sticker { display: grid; align-content: end; gap: 4px; color: var(--accent-dark); }
+    .score-sticker strong { font-size: 1.4rem; line-height: 1; font-variant-numeric: tabular-nums; }
+    .score-sticker small { font-size: .82rem; }
+    .score-sticker progress { width: 100%; height: 8px; accent-color: var(--accent); }
     .nb-tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 20px;
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      border-block: 1px solid var(--line);
+      padding-inline: 32px;
+      background: var(--white);
     }
     .nb-tab {
-      border: 1.5px solid #d7cfc0;
-      background: rgba(255,255,255,0.88);
-      border-radius: 10px;
-      padding: 7px 12px;
-      font-size: 0.84rem;
-      font-weight: 700;
-      transition: 0.15s;
+      min-height: 44px;
+      border: 0;
+      border-bottom: 3px solid var(--transparent);
+      background: var(--transparent);
+      color: var(--muted);
+      padding: 4px 8px;
+      font-size: .88rem;
+      font-weight: 650;
+      white-space: nowrap;
     }
-    .nb-tab:hover { border-color: var(--accent); color: var(--accent); }
-    .nb-tab[aria-current="step"] { background: var(--accent); color: #fff; border-color: var(--accent); }
-    .nb-tab.done:not([aria-current="step"]) { background: var(--ok-bg); color: var(--pen-green); border-color: #9ed4b6; }
-
-    /* Spreads */
-    .spread { display: grid; gap: 18px; animation: fadeIn 0.22s ease; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
-    .spread-title {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-    .spread-title h2 { font-size: clamp(1.25rem, 2.8vw, 1.6rem); color: var(--ink); }
-    .time-tag {
-      font-size: 0.78rem;
-      font-weight: 750;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: var(--accent-soft);
-      color: var(--accent);
-    }
-
-    /* Sticky Note / Rule Box */
-    .sticky {
-      background: var(--sticky);
-      border: 1.5px solid var(--sticky-border);
-      border-radius: 14px;
-      padding: 14px 16px;
-      display: grid;
-      gap: 6px;
-    }
-    .sticky strong { color: #7a5005; }
-
-    /* Exercise Cards */
+    .nb-tab:hover { color: var(--ink); background: var(--mint); }
+    .nb-tab[aria-current="step"] { border-color: var(--accent); background: var(--mint); color: var(--accent-dark); }
+    .spread { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px 28px; padding: 24px 32px 0; }
+    .spread--with-notes { grid-template-columns: minmax(0, 1fr) minmax(220px, .47fr); }
+    .spread-title { grid-column: 1 / -1; display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 16px; }
+    .spread--with-notes .sticky { grid-column: 2; grid-row: 2; align-self: start; }
+    .spread--with-notes .exercise-stack, .spread--with-notes > .note-card { grid-column: 1; grid-row: 2; }
+    .spread--with-notes > .note-card { align-self: start; }
+    .time-tag { color: var(--muted); font-size: .84rem; white-space: nowrap; }
+    .sticky { display: grid; gap: 8px; padding: 12px 16px; background: var(--mint); font-size: .92rem; }
+    .sticky p { color: var(--muted); }
+    .exercise-stack { display: grid; gap: 0; }
     .note-card {
-      background: rgba(255, 255, 255, 0.92);
-      border: 1.5px solid #ddd6c7;
-      border-radius: 15px;
-      padding: 15px 17px;
+      min-width: 0;
       display: grid;
-      gap: 11px;
+      gap: 12px;
+      padding: 16px 0;
+      border-top: 1px solid var(--rule);
     }
-    .note-card.fixed { border-color: var(--pen-green); background: rgba(231, 246, 238, 0.72); }
-    .note-card.wrong-shake { animation: shake 0.28s; border-color: var(--pen-red); }
-    @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-4px)} 75%{transform:translateX(4px)} }
-
-    /* Pen marks */
-    .hand-wrong {
-      color: var(--pen-red);
-      text-decoration: line-through;
-      text-decoration-thickness: 2px;
+    .note-card.fixed { border-color: var(--good); }
+    .note-card.wrong-shake { animation: nudge .24s; border-color: var(--bad); }
+    @keyframes nudge { 30% { transform: translateX(-3px); } 70% { transform: translateX(3px); } }
+    .exercise-head { display: flex; align-items: center; justify-content: space-between; gap: 8px 12px; flex-wrap: wrap; }
+    .exercise-head > :first-child { flex: 1 1 14rem; }
+    #card-xingming h3 { font-size: 1.4rem; }
+    .hand-wrong { color: var(--bad); text-decoration: line-through; text-decoration-thickness: .09em; background: var(--correction); padding-inline: .18em; }
+    .hand-right { color: var(--good); font-weight: 700; }
+    .hand-blue { color: var(--blue); font-weight: 700; }
+    .zh-lg {
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--line);
+      background: var(--white);
+      font-size: 1.17rem;
       font-weight: 700;
-      background: var(--err-bg);
-      padding: 1px 6px;
-      border-radius: 6px;
+      overflow-wrap: anywhere;
     }
-    .hand-right {
-      color: var(--pen-green);
-      font-weight: 800;
-      background: var(--ok-bg);
-      padding: 1px 7px;
-      border-radius: 6px;
-    }
-    .hand-blue {
-      color: var(--pen-blue);
-      font-weight: 750;
-    }
-    .zh-lg { font-size: 1.25rem; font-weight: 700; line-height: 1.5; }
-
-    /* Buttons */
-    .btn {
+    .btn, .pill-btn, .opt-btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
-      padding: 9px 15px;
-      border-radius: 11px;
-      border: 1px solid transparent;
-      background: var(--accent);
-      color: #fff;
-      font-weight: 700;
-      font-size: 0.9rem;
-      text-decoration: none;
-      transition: 0.14s;
-    }
-    .btn:hover:not(:disabled) { filter: brightness(1.08); }
-    .btn.secondary { background: #fff; color: var(--accent); border-color: #cfc7b8; }
-    .btn.secondary:hover:not(:disabled) { border-color: var(--accent); }
-    .btn.is-playing { box-shadow: inset 0 0 0 2px var(--accent); }
-    .btn.sm { padding: 6px 11px; font-size: 0.83rem; border-radius: 9px; }
-
-    .opt-row { display: flex; flex-wrap: wrap; gap: 8px; }
-    .opt-btn {
-      border: 1.5px solid #d5cebf;
-      background: #fff;
-      border-radius: 10px;
-      padding: 8px 14px;
-      font-weight: 700;
-      font-size: 0.96rem;
-      transition: 0.12s;
-    }
-    .opt-btn:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-soft); }
-    .opt-btn.ok { background: var(--pen-green); color: #fff; border-color: var(--pen-green); }
-    .opt-btn.err { background: var(--pen-red); color: #fff; border-color: var(--pen-red); }
-    .fb-line { font-size: 0.88rem; font-weight: 650; color: var(--muted); min-height: 1.2em; }
-    .fb-line.ok { color: var(--pen-green); }
-    .fb-line.err { color: var(--pen-red); }
-
-    /* Tile builder for 的 rule */
-    .formula-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
-      font-size: 0.9rem;
-      font-weight: 700;
-    }
-    .f-box {
-      padding: 5px 10px;
-      border-radius: 9px;
-      border: 1.5px solid #d5cebf;
-      background: #fff;
-    }
-    .f-box.glue { background: #fde68a; border-color: #d97706; color: #78350f; }
-    .slot-line {
-      min-height: 46px;
-      border: 1.5px dashed #b9c7c0;
-      border-radius: 11px;
-      padding: 6px 10px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      align-items: center;
-      background: #fbfaf6;
-    }
-    .placed-chip {
-      background: var(--pen-blue);
-      color: #fff;
-      padding: 5px 10px;
-      border-radius: 8px;
-      font-weight: 700;
-      font-size: 1.05rem;
-    }
-
-    /* Special visual demo: 女 + 生 -> 姓 */
-    .hanzi-merge-stage {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-      flex-wrap: wrap;
-    }
-    .grid-cell-demo {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 96px;
-      height: 76px;
-      border: 2px solid #9db4aa;
-      border-radius: 10px;
-      background:
-        linear-gradient(to right, transparent 49%, #dbe7e1 49%, #dbe7e1 51%, transparent 51%),
-        linear-gradient(to bottom, transparent 49%, #dbe7e1 49%, #dbe7e1 51%, transparent 51%),
-        #fff;
-      font-size: 2.3rem;
-      font-weight: 700;
-      transition: 0.35s ease;
-    }
-    .grid-cell-demo.split { letter-spacing: 14px; color: var(--pen-red); width: 132px; }
-    .grid-cell-demo.merged { letter-spacing: -2px; color: var(--pen-green); border-color: var(--pen-green); background-color: var(--ok-bg); }
-
-    /* Teacher stamp */
-    .stamp-box {
-      border: 3px double var(--pen-green);
-      background: var(--ok-bg);
-      color: var(--pen-green);
-      border-radius: 16px;
-      padding: 20px;
+      gap: 8px;
+      min-height: 44px;
+      padding: 8px 12px;
+      border: 1px solid var(--rule);
+      border-radius: var(--radius);
+      background: var(--white);
+      color: var(--accent-dark);
+      font-size: .92rem;
+      font-weight: 650;
       text-align: center;
+      text-decoration: none;
+      max-width: 100%;
+    }
+    .btn:not(.secondary), .pill-btn[aria-pressed="true"] { border-color: var(--accent); background: var(--accent); color: var(--white); }
+    :is(.btn.secondary, .pill-btn, .opt-btn):hover:not(:disabled, [aria-pressed="true"]) { background: var(--mint); border-color: var(--accent); }
+    .btn:not(.secondary):hover:not(:disabled), .pill-btn[aria-pressed="true"]:hover { background: var(--accent-dark); }
+    .btn.is-playing { background: var(--mint); box-shadow: inset 0 0 0 2px var(--accent); }
+    [data-clip]::before { content: ""; flex: none; width: .68rem; height: .76rem; background: currentColor; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+    [data-clip].is-playing::before { clip-path: inset(0); }
+    .opt-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .opt-btn.ok { color: var(--white); background: var(--good); border-color: var(--good); }
+    .opt-btn.err { color: var(--white); background: var(--bad); border-color: var(--bad); }
+    .fb-line { font-size: .91rem; font-weight: 650; color: var(--muted); }
+    .fb-line:empty { display: none; }
+    .fb-line.ok { color: var(--good); }
+    .fb-line.err { color: var(--bad); }
+    .formula-bar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; font-size: .82rem; }
+    .f-box { display: grid; align-content: space-between; gap: 4px; padding: 8px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--white); }
+    .f-box [lang] { font-size: 1.15rem; font-weight: 700; }
+    .f-box.glue { background: var(--gold); color: var(--gold-ink); border-color: var(--gold); }
+    .slot-line { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; min-height: 48px; padding: 4px 8px; border: 1px dashed var(--rule); background: var(--white); }
+    .placed-chip { padding: 4px 8px; border-radius: var(--radius); background: var(--mint); color: var(--accent-dark); font-size: 1.06rem; font-weight: 700; }
+    .hanzi-merge-stage { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+    .grid-cell-demo {
       display: grid;
-      gap: 10px;
-      justify-items: center;
+      place-items: center;
+      width: 110px;
+      height: 76px;
+      border: 1px solid var(--rule);
+      background: linear-gradient(var(--transparent) 49%, var(--line) 49% 51%, var(--transparent) 51%),
+        linear-gradient(90deg, var(--transparent) 49%, var(--line) 49% 51%, var(--transparent) 51%), var(--white);
+      font-size: 2.3rem;
     }
-    .stamp-badge {
-      display: inline-block;
-      border: 3px solid var(--pen-green);
-      border-radius: 12px;
-      padding: 6px 16px;
-      font-weight: 900;
-      letter-spacing: 0.08em;
-      transform: rotate(-3deg);
-      font-size: 1.05rem;
+    .grid-cell-demo.split { letter-spacing: .13em; color: var(--bad); }
+    .grid-cell-demo.merged { color: var(--good); background-color: var(--mint); }
+    .stamp-box { display: grid; gap: 12px; padding: 16px 0; border-top: 1px solid var(--rule); }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .nb-footer { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px 12px; margin: 20px 32px 0; padding-block: 12px; border-top: 1px solid var(--line); }
+    #prev-spread { justify-self: start; }
+    #next-spread { justify-self: end; }
+    #spread-pos { color: var(--muted); font-size: .88rem; text-align: center; }
+    @media (max-width: 760px) {
+      main { width: calc(100% - 24px); padding-top: 12px; }
+      .nb-header { padding: 20px 16px; gap: 12px; }
+      .nb-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); padding-inline: 8px; }
+      .spread { padding: 20px 16px 0; }
+      .spread--with-notes { grid-template-columns: minmax(0, 1fr); }
+      .spread--with-notes .sticky, .spread--with-notes .exercise-stack, .spread--with-notes > .note-card { grid-column: auto; grid-row: auto; }
+      .nb-footer { margin-inline: 16px; }
     }
-
-    /* Footer */
-    .nb-footer {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-top: 22px;
-      padding-top: 14px;
-      border-top: 1.5px dashed #cfc7b8;
+    @media (max-width: 460px) {
+      h1 { font-size: 1.85rem; }
+      h2 { font-size: 1.25rem; }
+      .nb-header { grid-template-columns: 1fr; }
+      .score-sticker { grid-template-columns: auto 1fr; align-items: baseline; gap: 4px 8px; }
+      .score-sticker progress { grid-column: 1 / -1; }
+      .nb-footer { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      #spread-pos { grid-column: 1 / -1; grid-row: 1; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; scroll-behavior: auto !important; }
     }
   </style>
 </head>
 <body>
 <main>
   <div class="topbar">
-    <a href="../index.html#homework">← В кабинет Леры</a>
+    <a href="../index.html#homework">В кабинет Леры</a>
     <div class="topbar-right">
-      <button type="button" class="pill-btn" id="slow-btn" aria-pressed="false">🐢 Медленнее</button>
-      <button type="button" class="pill-btn" id="reset-btn">↺ Начать заново</button>
+      <button type="button" class="pill-btn" id="slow-btn" aria-pressed="false">Медленнее</button>
+      <button type="button" class="pill-btn" id="reset-btn">Начать заново</button>
     </div>
   </div>
 
   <div class="notebook">
-    <div class="holes" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
-
     <header class="nb-header">
       <div>
-        <p class="nb-kicker">Тетрадка Леры · Разминка на уроке (10–12 минут)</p>
-        <h1>Работа над ошибками: «Следы в школе»</h1>
-        <p class="nb-sub">Разбираем твои три листа прямо как в тетрадке: хвалим сильные места, ловим 4 главные путаницы и устно доделываем пропуски!</p>
+        <h1>Следы в школе</h1>
+        <p class="nb-sub">Тетрадка Леры. Разберём четыре ошибки в трёх листах и устно доделаем пропуски. Около 12 минут.</p>
       </div>
       <div class="score-sticker">
         <strong id="fix-counter">0 / 12</strong>
-        <small>ошибок и фраз разобрано</small>
+        <small>пунктов разобрано</small>
+        <progress id="fix-progress" value="0" max="12" aria-label="Разобрано пунктов"></progress>
       </div>
     </header>
 
     <nav class="nb-tabs" id="nb-tabs" aria-label="Развороты тетрадки"></nav>
 
-    <!-- SPREAD 1: PRAISE + 姓名 vs 名字 -->
-    <section class="spread" id="spread-0">
+    <!-- SPREAD 1: PRAISE + 姓名 и 名字 -->
+    <section class="spread spread--with-notes" id="spread-0">
       <div class="spread-title">
-        <h2>1. Что уже на 5+ и маленькая деталь из словаря</h2>
-        <span class="time-tag">⏱ 1 минута</span>
-      </div>
-
-      <div class="sticky">
-        <strong>🌟 За что тебя точно хвалим на листе «Следы в школе»:</strong>
-        <p>• Прописи <span lang="zh-CN" class="hand-right">等</span>, <span lang="zh-CN" class="hand-right">想</span>, <span lang="zh-CN" class="hand-right">买</span> написаны очень аккуратно — в <span lang="zh-CN">买</span> нет лишней «шапочки» от <span lang="zh-CN">卖</span>!</p>
-        <p>• В словаре урока <strong>9.5 из 10</strong> верных переводов (и <span lang="zh-CN">校门口</span>, и <span lang="zh-CN">数学书</span>, и <span lang="zh-CN">空气</span>!).</p>
-        <p>• Фразу про Шанхай <span lang="zh-CN" class="hand-right">我要买一张去上海的票</span> ты написала без единой ошибки (просто строчкой выше)!</p>
+        <h2>1. Имя и фамилия</h2>
+        <span class="time-tag">1 минута</span>
       </div>
 
       <div class="note-card" id="card-xingming">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-          <h3>Маленькая правка №1: <span lang="zh-CN">姓名</span> vs <span lang="zh-CN">名字</span></h3>
-          <button type="button" class="btn sm secondary" data-clip="w-xingming" data-say="姓名，名字">🔊 Слушать пару</button>
+        <div class="exercise-head">
+          <h3><span lang="zh-CN">姓名</span> и <span lang="zh-CN">名字</span></h3>
+          <button type="button" class="btn sm secondary" data-clip="w-xingming" data-say="姓名，名字">Слушать пару</button>
         </div>
         <p>В твоей тетрадке: <span lang="zh-CN">姓名</span> → <span class="hand-wrong">Имя</span>. Давай уточним разницу! Выбери точный перевод для <strong lang="zh-CN">姓名</strong>:</p>
         <div class="opt-row" id="opt-xingming"></div>
-        <p class="fb-line" id="fb-xingming"></p>
+        <p class="fb-line" id="fb-xingming" role="status"></p>
       </div>
+
+      <aside class="sticky">
+        <strong>Что уже получилось</strong>
+        <p>Прописи <span lang="zh-CN" class="hand-right">等</span>, <span lang="zh-CN" class="hand-right">想</span> и <span lang="zh-CN" class="hand-right">买</span> написаны аккуратно. В <span lang="zh-CN">买</span> нет лишней «шапочки» от <span lang="zh-CN">卖</span>.</p>
+        <p>В словаре <strong>9,5 из 10</strong> верных переводов, включая <span lang="zh-CN">校门口</span>, <span lang="zh-CN">数学书</span> и <span lang="zh-CN">空气</span>.</p>
+        <p>Фраза про Шанхай <span lang="zh-CN" class="hand-right">我要买一张去上海的票</span> написана без ошибок.</p>
+      </aside>
     </section>
 
-    <!-- SPREAD 2: 现在 vs 名字 -->
-    <section class="spread" id="spread-1" hidden>
+    <!-- SPREAD 2: 现在 и 名字 -->
+    <section class="spread spread--with-notes" id="spread-1" hidden>
       <div class="spread-title">
-        <h2>2. Поймай перепутанные слова: <span lang="zh-CN">现在</span> vs <span lang="zh-CN">名字</span></h2>
-        <span class="time-tag">⏱ 2 минуты</span>
+        <h2>2. Поймай перепутанные слова: <span lang="zh-CN">现在</span> и <span lang="zh-CN">名字</span></h2>
+        <span class="time-tag">2 минуты</span>
       </div>
 
       <div class="sticky">
-        <strong>🔍 Почему они поменялись местами в задании 3?</strong>
+        <strong>Как различить слова</strong>
         <p>Ты отлично знаешь оба слова на слух, но глазами они перескочили друг к другу! Запомни ключ:</p>
-        <p>• <span lang="zh-CN" class="hand-blue">名字 (míngzi)</span> — в <span lang="zh-CN">名</span> есть «рот» (<span lang="zh-CN">口</span>): произносим ртом <strong>имя</strong>.</p>
-        <p>• <span lang="zh-CN" class="hand-blue">现在 (xiànzài)</span> — заканчивается на <span lang="zh-CN">在</span>: <strong>сейчас</strong> (прямо в этот момент).</p>
+        <p>В <span lang="zh-CN" class="hand-blue">名字 (míngzi)</span> найди «рот» (<span lang="zh-CN">口</span>) внутри <span lang="zh-CN">名</span>. Ртом произносим <strong>имя</strong>.</p>
+        <p><span lang="zh-CN" class="hand-blue">现在 (xiànzài)</span> заканчивается на <span lang="zh-CN">在</span> и означает <strong>сейчас</strong>.</p>
       </div>
 
-      <div id="swap-list" style="display:grid;gap:12px"></div>
+      <div id="swap-list" class="exercise-stack"></div>
     </section>
 
     <!-- SPREAD 3: THE 的 MAGNET RULE -->
-    <section class="spread" id="spread-2" hidden>
+    <section class="spread spread--with-notes" id="spread-2" hidden>
       <div class="spread-title">
-        <h2>3. Формула <span lang="zh-CN">的</span> — «Клей перед предметом»</h2>
-        <span class="time-tag">⏱ 3 минуты</span>
+        <h2>3. Формула <span lang="zh-CN">的</span> («Клей перед предметом»)</h2>
+        <span class="time-tag">3 минуты</span>
       </div>
 
       <div class="sticky">
-        <strong>🧲 Железное правило порядка слов с <span lang="zh-CN">的</span>:</strong>
-        <div class="formula-bar" style="margin-top:4px">
+        <strong>Порядок слов с <span lang="zh-CN">的</span></strong>
+        <div class="formula-bar">
           <span class="f-box">1. Сколько? <span lang="zh-CN">两张</span></span>
-          <span>→</span>
           <span class="f-box">2. Какой / Куда / Где? <span lang="zh-CN">去天津</span></span>
-          <span>→</span>
           <span class="f-box glue">3. Клей <span lang="zh-CN">的</span></span>
-          <span>→</span>
           <span class="f-box">4. Предмет <span lang="zh-CN">票</span></span>
         </div>
-        <p style="font-size:0.88rem;margin-top:4px">В тетрадке <span lang="zh-CN">两张</span> убежало в конец, а <span lang="zh-CN">的</span> встало перед описанием. Давай соберём оба предложения правильно + закрепим на новом!</p>
+        <p>В тетрадке <span lang="zh-CN">两张</span> оказалось в конце, а <span lang="zh-CN">的</span> перед описанием. Исправь два предложения и попробуй собрать новое.</p>
       </div>
 
-      <div id="de-builders" style="display:grid;gap:14px"></div>
+      <div id="de-builders" class="exercise-stack"></div>
     </section>
 
     <!-- SPREAD 4: THREE MAGNIFYING GLASSES FROM TASK 7 -->
     <section class="spread" id="spread-3" hidden>
       <div class="spread-title">
         <h2>4. Три детали из пересказа (Задание 7)</h2>
-        <span class="time-tag">⏱ 2 минуты</span>
+        <span class="time-tag">2 минуты</span>
       </div>
 
       <!-- Detail A: 女生 -> 姓 -->
       <div class="note-card" id="card-xing-merge">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+        <div class="exercise-head">
           <h3>Лупа №1: В тетрадке получилось <span class="hand-wrong" lang="zh-CN">她女生林</span></h3>
-          <button type="button" class="btn sm secondary" data-clip="s-xinglin" data-say="她姓林。">🔊 Слушать</button>
+          <button type="button" class="btn sm secondary" data-clip="s-xinglin" data-say="她姓林。">Слушать</button>
         </div>
-        <p>Если написать <span lang="zh-CN">女</span> и <span lang="zh-CN">生</span> далеко друг от друга, китаец прочитает <strong lang="zh-CN">女生</strong> («девушка»)! Они должны жить вплотную <strong>в одной клетке</strong> — тогда это <strong lang="zh-CN">姓 (xìng)</strong>, «носить фамилию».</p>
+        <p>Если написать <span lang="zh-CN">女</span> и <span lang="zh-CN">生</span> в разных клетках, получится <strong lang="zh-CN">女生</strong> («девушка»). Напиши обе части <strong>в одной клетке</strong>, чтобы получить <strong lang="zh-CN">姓 (xìng)</strong>, «носить фамилию».</p>
         <div class="hanzi-merge-stage">
           <div class="grid-cell-demo split" id="xing-cell" lang="zh-CN">女生</div>
-          <button type="button" class="btn" id="btn-merge-xing">🧲 Соединить в одну клетку → 姓</button>
+          <button type="button" class="btn" id="btn-merge-xing">Собрать 姓</button>
         </div>
-        <p class="fb-line" id="fb-xing-merge"></p>
+        <p class="fb-line" id="fb-xing-merge" role="status"></p>
       </div>
 
       <!-- Detail B: 室 -> 教室 -->
       <div class="note-card" id="card-jiaoshi">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+        <div class="exercise-head">
           <h3>Лупа №2: В тетрадке написано <span class="hand-wrong" lang="zh-CN">她现在在室</span></h3>
-          <button type="button" class="btn sm secondary" data-clip="s-jiaoshi" data-say="她现在在教室。">🔊 Слушать</button>
+          <button type="button" class="btn sm secondary" data-clip="s-jiaoshi" data-say="她现在在教室。">Слушать</button>
         </div>
         <p>Какой иероглиф («учить») потерялся перед <span lang="zh-CN">室</span> («комната»), чтобы получился «класс»?</p>
         <div class="opt-row" id="opt-jiaoshi"></div>
-        <p class="fb-line" id="fb-jiaoshi"></p>
+        <p class="fb-line" id="fb-jiaoshi" role="status"></p>
       </div>
 
       <!-- Detail C: 等 -> 等她 -->
       <div class="note-card" id="card-dengta">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+        <div class="exercise-head">
           <h3>Лупа №3: В тетрадке написано <span class="hand-wrong" lang="zh-CN">她奶奶在校门口等</span></h3>
-          <button type="button" class="btn sm secondary" data-clip="s-dengta" data-say="她奶奶在校门口等她。">🔊 Слушать</button>
+          <button type="button" class="btn sm secondary" data-clip="s-dengta" data-say="她奶奶在校门口等她。">Слушать</button>
         </div>
-        <p>Бабушка ждёт у школьных ворот... но <strong>кого</strong> она ждёт? Выбери правильное завершение фразы:</p>
+        <p>Бабушка ждёт у школьных ворот… но <strong>кого</strong> она ждёт? Выбери правильное завершение фразы:</p>
         <div class="opt-row" id="opt-dengta"></div>
-        <p class="fb-line" id="fb-dengta"></p>
+        <p class="fb-line" id="fb-dengta" role="status"></p>
       </div>
     </section>
 
@@ -532,36 +335,35 @@
     <section class="spread" id="spread-4" hidden>
       <div class="spread-title">
         <h2>5. Устно доделываем 3 пустые строчки с листа</h2>
-        <span class="time-tag">⏱ 3 минуты</span>
+        <span class="time-tag">3 минуты</span>
       </div>
 
-      <p style="color:var(--muted)">Не пишем долго от руки — быстро собираем и проговариваем вслух с учителем!</p>
+      <p>Собери фразы и проговори их вслух с учителем.</p>
 
-      <div id="oral-builders" style="display:grid;gap:14px"></div>
+      <div id="oral-builders" class="exercise-stack"></div>
     </section>
 
     <!-- SPREAD 6: FINISH STAMP -->
     <section class="spread" id="spread-5" hidden>
       <div class="spread-title">
         <h2>6. Итог разминки</h2>
-        <span class="time-tag">⏱ 1 минута</span>
+        <span class="time-tag">1 минута</span>
       </div>
 
       <div class="stamp-box">
-        <span class="stamp-badge">ОШИБКИ ИСПРАВЛЕНЫ ✓</span>
-        <h2 style="color:var(--ink)">Отличная работа над ошибками, Лера!</h2>
+        <h2 id="final-heading">Работа над ошибками</h2>
         <p id="final-summary" style="color:var(--muted);max-width:48ch"></p>
-        <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:6px">
-          <a class="btn" href="winter/2026-12-04-rain.html">Перейти к уроку «Окно между дождями» →</a>
-          <a class="btn secondary" href="../index.html">← В личный кабинет</a>
+        <div class="actions">
+          <a class="btn" href="winter/2026-12-04-rain.html">Окно между дождями</a>
+          <a class="btn secondary" href="../index.html">В личный кабинет</a>
         </div>
       </div>
     </section>
 
     <footer class="nb-footer">
-      <button type="button" class="btn secondary" id="prev-spread">← Предыдущая страница</button>
-      <span id="spread-pos" style="font-weight:700;color:var(--muted)">Разворот 1 из 6</span>
-      <button type="button" class="btn" id="next-spread">Следующая страница →</button>
+      <button type="button" class="btn secondary" id="prev-spread">Назад</button>
+      <span id="spread-pos">Разворот 1 из 6</span>
+      <button type="button" class="btn" id="next-spread">Дальше</button>
     </footer>
   </div>
 </main>
@@ -590,11 +392,11 @@
   const STORAGE_KEY = 'lera-notebook-fix-2026-12-11';
   const TABS = [
     '1. Словарь',
-    '2. 现在 vs 名字',
-    '3. Формула 的',
-    '4. Лупы (Зад. 7)',
-    '5. Пропуски устно',
-    '6. Печать ✓'
+    '2. Слова',
+    '3. Порядок',
+    '4. Пересказ',
+    '5. Устно',
+    '6. Итог'
   ];
 
   let state = { spread: 0, slow: false, solved: {} };
@@ -670,15 +472,19 @@
   function updateHeader() {
     const count = Object.keys(state.solved).length;
     document.getElementById('fix-counter').textContent = `${count} / ${TOTAL_ITEMS}`;
+    document.getElementById('fix-progress').value = count;
     const tabsEl = document.getElementById('nb-tabs');
     [...tabsEl.children].forEach((b, i) => {
       b.setAttribute('aria-current', i === state.spread ? 'step' : 'false');
     });
     document.getElementById('prev-spread').disabled = state.spread === 0;
-    document.getElementById('next-spread').textContent = state.spread === TABS.length - 1 ? 'Готово ✓' : 'Следующая страница →';
+    document.getElementById('next-spread').hidden = state.spread === TABS.length - 1;
     document.getElementById('spread-pos').textContent = `Разворот ${state.spread + 1} из ${TABS.length}`;
-    document.getElementById('final-summary').textContent =
-      `Разобрано пунктов: ${count} из ${TOTAL_ITEMS}. Теперь ты чётко видишь разницу между 姓名/名字, 现在/名字, клеишь 的 сразу перед предметом, пишешь 姓 в одной клетке и не забываешь 她 после 等!`;
+    const complete = count === TOTAL_ITEMS;
+    document.getElementById('final-heading').textContent = complete ? 'Все пункты разобраны, Лера!' : 'Работа над ошибками';
+    document.getElementById('final-summary').textContent = complete
+      ? 'Ты разобрала 姓名 и 名字, порядок слов с 的, написание 姓 в одной клетке и фразу с 等她.'
+      : `Разобрано ${count} из ${TOTAL_ITEMS}. Выбери нужный разворот, чтобы закончить задания.`;
   }
 
   function showSpread(idx) {
@@ -688,7 +494,7 @@
     });
     save();
     updateHeader();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0 });
   }
 
   const tabsEl = document.getElementById('nb-tabs');
@@ -715,6 +521,7 @@
   });
 
   document.getElementById('reset-btn').addEventListener('click', () => {
+    if (!window.confirm('Начать заново и сбросить прогресс в тетрадке?')) return;
     localStorage.removeItem(STORAGE_KEY);
     location.reload();
   });
@@ -762,7 +569,7 @@
     '姓名，名字'
   );
 
-  // SPREAD 2: 现在 vs 名字 (2 swaps)
+  // SPREAD 2: 现在 и 名字 (2 swaps)
   const swapData = [
     {
       key: 'swap1',
@@ -793,13 +600,13 @@
     const card = document.createElement('div');
     card.className = 'note-card';
     card.innerHTML = `
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+      <div class="exercise-head">
         <strong>${item.label}</strong>
-        <button type="button" class="btn sm secondary" data-clip="${item.clip}" data-say="${item.say}">🔊 Слушать</button>
+        <button type="button" class="btn sm secondary" data-clip="${item.clip}" data-say="${item.say}">Слушать</button>
       </div>
       <div class="zh-lg" lang="zh-CN">Было в тетрадке: ${item.wasHtml}</div>
       <div class="opt-row"></div>
-      <p class="fb-line"></p>
+      <p class="fb-line" role="status"></p>
     `;
     renderChoice(
       card.querySelector('.opt-row'),
@@ -824,17 +631,17 @@
       let built = [];
       let done = false;
       card.innerHTML = `
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+        <div class="exercise-head">
           <strong>${item.title}</strong>
-          <button type="button" class="btn sm secondary" data-clip="${item.clip}" data-say="${item.phrase.join('')}">🔊 Слушать</button>
+          <button type="button" class="btn sm secondary" data-clip="${item.clip}" data-say="${item.phrase.join('')}">Слушать</button>
         </div>
         ${item.was ? `<div style="font-size:0.9rem;color:var(--muted)">В тетрадке было: <span class="hand-wrong" lang="zh-CN">${item.was}</span></div>` : ''}
         <div class="slot-line" lang="zh-CN"></div>
         <div class="opt-row" data-bank></div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <div class="actions">
           <button type="button" class="btn sm" data-chk disabled>Проверить</button>
           <button type="button" class="btn sm secondary" data-undo disabled>Убрать</button>
-          <span class="fb-line"></span>
+          <span class="fb-line" role="status"></span>
         </div>
       `;
       const slot = card.querySelector('.slot-line');
