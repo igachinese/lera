@@ -1,0 +1,979 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f4ea">
+  <title>Работа над ошибками в тетрадке · Лера · 11 декабря</title>
+  <style>
+    :root {
+      --desk: #ece6da;
+      --paper: #fffdf7;
+      --paper-line: #d9e4ec;
+      --margin-red: #e5989b;
+      --ink: #232b2a;
+      --pen-blue: #1d4ed8;
+      --pen-green: #15803d;
+      --pen-red: #c53030;
+      --muted: #5a6562;
+      --accent: #2a665d;
+      --accent-soft: #dff2e9;
+      --sticky: #fef6c7;
+      --sticky-border: #ead78a;
+      --ok-bg: #e7f6ee;
+      --err-bg: #fdecec;
+      --shadow: 0 14px 36px rgba(35, 43, 42, 0.11);
+      color-scheme: light;
+      font: 16px/1.55 "Segoe UI Variable", "Avenir Next", system-ui, -apple-system, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 10% 10%, rgba(42, 102, 93, 0.08), transparent 35%),
+        radial-gradient(circle at 90% 90%, rgba(201, 138, 28, 0.08), transparent 38%),
+        var(--desk);
+      min-height: 100vh;
+    }
+    main {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 18px clamp(12px, 3vw, 26px) 64px;
+    }
+    [lang="zh-CN"], [lang="zh"] {
+      font-family: "Noto Sans SC", "Microsoft YaHei", "PingFang SC", sans-serif;
+    }
+    h1, h2, h3, p { margin: 0; }
+    button { font: inherit; color: inherit; cursor: pointer; }
+    button:disabled { opacity: 0.45; cursor: default; }
+    a { color: var(--accent); text-underline-offset: 3px; }
+    [hidden] { display: none !important; }
+
+    /* Top bar */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      font-size: 0.92rem;
+    }
+    .topbar-right { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .pill-btn {
+      border: 1px solid #d7cfc0;
+      background: #fff;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.84rem;
+      font-weight: 650;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .pill-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .pill-btn[aria-pressed="true"] { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    /* Notebook Shell */
+    .notebook {
+      position: relative;
+      background:
+        repeating-linear-gradient(
+          to bottom,
+          transparent 0px,
+          transparent 31px,
+          var(--paper-line) 31px,
+          var(--paper-line) 32px
+        ),
+        var(--paper);
+      border: 1px solid #d9d1c2;
+      border-radius: 6px 20px 20px 6px;
+      box-shadow: var(--shadow), -6px 0 0 #d5cbb8, -10px 0 0 #c5b9a3;
+      padding: 26px clamp(18px, 4vw, 38px) 34px clamp(38px, 6.5vw, 68px);
+      overflow: hidden;
+    }
+    /* Vertical red notebook margin line */
+    .notebook::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: clamp(26px, 5vw, 52px);
+      width: 2px;
+      background: var(--margin-red);
+      opacity: 0.72;
+      pointer-events: none;
+    }
+    /* Binder holes */
+    .holes {
+      position: absolute;
+      left: 10px;
+      top: 42px;
+      bottom: 42px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      pointer-events: none;
+    }
+    .holes span {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--desk);
+      border: 1px solid #c9bfae;
+      box-shadow: inset 1px 1px 3px rgba(0,0,0,0.16);
+    }
+    @media (max-width: 560px) {
+      .holes { display: none; }
+      .notebook { padding-left: 26px; }
+      .notebook::before { left: 16px; }
+    }
+
+    /* Notebook Header */
+    .nb-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 2px solid rgba(42, 102, 93, 0.22);
+    }
+    .nb-kicker {
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+    .nb-header h1 {
+      font-size: clamp(1.65rem, 4vw, 2.35rem);
+      letter-spacing: -0.03em;
+      line-height: 1.12;
+      margin-top: 4px;
+    }
+    .nb-sub { color: var(--muted); font-size: 0.94rem; margin-top: 6px; max-width: 56ch; }
+    .score-sticker {
+      background: var(--sticky);
+      border: 1.5px solid var(--sticky-border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      transform: rotate(1.2deg);
+      box-shadow: 0 6px 14px rgba(150, 120, 20, 0.12);
+      text-align: center;
+      min-width: 150px;
+    }
+    .score-sticker strong { display: block; font-size: 1.25rem; color: #7c5206; }
+    .score-sticker small { font-size: 0.78rem; color: #8c6a1f; font-weight: 650; }
+
+    /* Tabs */
+    .nb-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 20px;
+    }
+    .nb-tab {
+      border: 1.5px solid #d7cfc0;
+      background: rgba(255,255,255,0.88);
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      transition: 0.15s;
+    }
+    .nb-tab:hover { border-color: var(--accent); color: var(--accent); }
+    .nb-tab[aria-current="step"] { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .nb-tab.done:not([aria-current="step"]) { background: var(--ok-bg); color: var(--pen-green); border-color: #9ed4b6; }
+
+    /* Spreads */
+    .spread { display: grid; gap: 18px; animation: fadeIn 0.22s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+    .spread-title {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .spread-title h2 { font-size: clamp(1.25rem, 2.8vw, 1.6rem); color: var(--ink); }
+    .time-tag {
+      font-size: 0.78rem;
+      font-weight: 750;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    /* Sticky Note / Rule Box */
+    .sticky {
+      background: var(--sticky);
+      border: 1.5px solid var(--sticky-border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: grid;
+      gap: 6px;
+    }
+    .sticky strong { color: #7a5005; }
+
+    /* Exercise Cards */
+    .note-card {
+      background: rgba(255, 255, 255, 0.92);
+      border: 1.5px solid #ddd6c7;
+      border-radius: 15px;
+      padding: 15px 17px;
+      display: grid;
+      gap: 11px;
+    }
+    .note-card.fixed { border-color: var(--pen-green); background: rgba(231, 246, 238, 0.72); }
+    .note-card.wrong-shake { animation: shake 0.28s; border-color: var(--pen-red); }
+    @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-4px)} 75%{transform:translateX(4px)} }
+
+    /* Pen marks */
+    .hand-wrong {
+      color: var(--pen-red);
+      text-decoration: line-through;
+      text-decoration-thickness: 2px;
+      font-weight: 700;
+      background: var(--err-bg);
+      padding: 1px 6px;
+      border-radius: 6px;
+    }
+    .hand-right {
+      color: var(--pen-green);
+      font-weight: 800;
+      background: var(--ok-bg);
+      padding: 1px 7px;
+      border-radius: 6px;
+    }
+    .hand-blue {
+      color: var(--pen-blue);
+      font-weight: 750;
+    }
+    .zh-lg { font-size: 1.25rem; font-weight: 700; line-height: 1.5; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 15px;
+      border-radius: 11px;
+      border: 1px solid transparent;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.9rem;
+      text-decoration: none;
+      transition: 0.14s;
+    }
+    .btn:hover:not(:disabled) { filter: brightness(1.08); }
+    .btn.secondary { background: #fff; color: var(--accent); border-color: #cfc7b8; }
+    .btn.secondary:hover:not(:disabled) { border-color: var(--accent); }
+    .btn.sm { padding: 6px 11px; font-size: 0.83rem; border-radius: 9px; }
+
+    .opt-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .opt-btn {
+      border: 1.5px solid #d5cebf;
+      background: #fff;
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-weight: 700;
+      font-size: 0.96rem;
+      transition: 0.12s;
+    }
+    .opt-btn:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-soft); }
+    .opt-btn.ok { background: var(--pen-green); color: #fff; border-color: var(--pen-green); }
+    .opt-btn.err { background: var(--pen-red); color: #fff; border-color: var(--pen-red); }
+    .fb-line { font-size: 0.88rem; font-weight: 650; color: var(--muted); min-height: 1.2em; }
+    .fb-line.ok { color: var(--pen-green); }
+    .fb-line.err { color: var(--pen-red); }
+
+    /* Tile builder for 的 rule */
+    .formula-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+    .f-box {
+      padding: 5px 10px;
+      border-radius: 9px;
+      border: 1.5px solid #d5cebf;
+      background: #fff;
+    }
+    .f-box.glue { background: #fde68a; border-color: #d97706; color: #78350f; }
+    .slot-line {
+      min-height: 46px;
+      border: 1.5px dashed #b9c7c0;
+      border-radius: 11px;
+      padding: 6px 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      background: #fbfaf6;
+    }
+    .placed-chip {
+      background: var(--pen-blue);
+      color: #fff;
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 1.05rem;
+    }
+
+    /* Special visual demo: 女 + 生 -> 姓 */
+    .hanzi-merge-stage {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .grid-cell-demo {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 96px;
+      height: 76px;
+      border: 2px solid #9db4aa;
+      border-radius: 10px;
+      background:
+        linear-gradient(to right, transparent 49%, #dbe7e1 49%, #dbe7e1 51%, transparent 51%),
+        linear-gradient(to bottom, transparent 49%, #dbe7e1 49%, #dbe7e1 51%, transparent 51%),
+        #fff;
+      font-size: 2.3rem;
+      font-weight: 700;
+      transition: 0.35s ease;
+    }
+    .grid-cell-demo.split { letter-spacing: 14px; color: var(--pen-red); width: 132px; }
+    .grid-cell-demo.merged { letter-spacing: -2px; color: var(--pen-green); border-color: var(--pen-green); background-color: var(--ok-bg); }
+
+    /* Teacher stamp */
+    .stamp-box {
+      border: 3px double var(--pen-green);
+      background: var(--ok-bg);
+      color: var(--pen-green);
+      border-radius: 16px;
+      padding: 20px;
+      text-align: center;
+      display: grid;
+      gap: 10px;
+      justify-items: center;
+    }
+    .stamp-badge {
+      display: inline-block;
+      border: 3px solid var(--pen-green);
+      border-radius: 12px;
+      padding: 6px 16px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      transform: rotate(-3deg);
+      font-size: 1.05rem;
+    }
+
+    /* Footer */
+    .nb-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 22px;
+      padding-top: 14px;
+      border-top: 1.5px dashed #cfc7b8;
+    }
+  </style>
+</head>
+<body>
+<main>
+  <div class="topbar">
+    <a href="../index.html#homework">← В кабинет Леры</a>
+    <div class="topbar-right">
+      <button type="button" class="pill-btn" id="slow-btn" aria-pressed="false">🐢 Медленнее</button>
+      <button type="button" class="pill-btn" id="reset-btn">↺ Начать заново</button>
+    </div>
+  </div>
+
+  <div class="notebook">
+    <div class="holes" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+
+    <header class="nb-header">
+      <div>
+        <p class="nb-kicker">Тетрадка Леры · Разминка на уроке (10–12 минут)</p>
+        <h1>Работа над ошибками: «Следы в школе»</h1>
+        <p class="nb-sub">Разбираем твои три листа прямо как в тетрадке: хвалим сильные места, ловим 4 главные путаницы и устно доделываем пропуски!</p>
+      </div>
+      <div class="score-sticker">
+        <strong id="fix-counter">0 / 12</strong>
+        <small>ошибок и фраз разобрано</small>
+      </div>
+    </header>
+
+    <nav class="nb-tabs" id="nb-tabs" aria-label="Развороты тетрадки"></nav>
+
+    <!-- SPREAD 1: PRAISE + 姓名 vs 名字 -->
+    <section class="spread" id="spread-0">
+      <div class="spread-title">
+        <h2>1. Что уже на 5+ и маленькая деталь из словаря</h2>
+        <span class="time-tag">⏱ 1 минута</span>
+      </div>
+
+      <div class="sticky">
+        <strong>🌟 За что тебя точно хвалим на листе «Следы в школе»:</strong>
+        <p>• Прописи <span lang="zh-CN" class="hand-right">等</span>, <span lang="zh-CN" class="hand-right">想</span>, <span lang="zh-CN" class="hand-right">买</span> написаны очень аккуратно — в <span lang="zh-CN">买</span> нет лишней «шапочки» от <span lang="zh-CN">卖</span>!</p>
+        <p>• В словаре урока <strong>9.5 из 10</strong> верных переводов (и <span lang="zh-CN">校门口</span>, и <span lang="zh-CN">数学书</span>, и <span lang="zh-CN">空气</span>!).</p>
+        <p>• Фразу про Шанхай <span lang="zh-CN" class="hand-right">我要买一张去上海的票</span> ты написала без единой ошибки (просто строчкой выше)!</p>
+      </div>
+
+      <div class="note-card" id="card-xingming">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+          <h3>Маленькая правка №1: <span lang="zh-CN">姓名</span> vs <span lang="zh-CN">名字</span></h3>
+          <button type="button" class="btn sm secondary" data-clip="w-xingming" data-say="姓名，名字">🔊 Слушать пару</button>
+        </div>
+        <p>В твоей тетрадке: <span lang="zh-CN">姓名</span> → <span class="hand-wrong">Имя</span>. Давай уточним разницу! Выбери точный перевод для <strong lang="zh-CN">姓名</strong>:</p>
+        <div class="opt-row" id="opt-xingming"></div>
+        <p class="fb-line" id="fb-xingming"></p>
+      </div>
+    </section>
+
+    <!-- SPREAD 2: 现在 vs 名字 -->
+    <section class="spread" id="spread-1" hidden>
+      <div class="spread-title">
+        <h2>2. Поймай перепутанные слова: <span lang="zh-CN">现在</span> vs <span lang="zh-CN">名字</span></h2>
+        <span class="time-tag">⏱ 2 минуты</span>
+      </div>
+
+      <div class="sticky">
+        <strong>🔍 Почему они поменялись местами в задании 3?</strong>
+        <p>Ты отлично знаешь оба слова на слух, но глазами они перескочили друг к другу! Запомни ключ:</p>
+        <p>• <span lang="zh-CN" class="hand-blue">名字 (míngzi)</span> — в <span lang="zh-CN">名</span> есть «рот» (<span lang="zh-CN">口</span>): произносим ртом <strong>имя</strong>.</p>
+        <p>• <span lang="zh-CN" class="hand-blue">现在 (xiànzài)</span> — заканчивается на <span lang="zh-CN">在</span>: <strong>сейчас</strong> (прямо в этот момент).</p>
+      </div>
+
+      <div id="swap-list" style="display:grid;gap:12px"></div>
+    </section>
+
+    <!-- SPREAD 3: THE 的 MAGNET RULE -->
+    <section class="spread" id="spread-2" hidden>
+      <div class="spread-title">
+        <h2>3. Формула <span lang="zh-CN">的</span> — «Клей перед предметом»</h2>
+        <span class="time-tag">⏱ 3 минуты</span>
+      </div>
+
+      <div class="sticky">
+        <strong>🧲 Железное правило порядка слов с <span lang="zh-CN">的</span>:</strong>
+        <div class="formula-bar" style="margin-top:4px">
+          <span class="f-box">1. Сколько? <span lang="zh-CN">两张</span></span>
+          <span>→</span>
+          <span class="f-box">2. Какой / Куда / Где? <span lang="zh-CN">去天津</span></span>
+          <span>→</span>
+          <span class="f-box glue">3. Клей <span lang="zh-CN">的</span></span>
+          <span>→</span>
+          <span class="f-box">4. Предмет <span lang="zh-CN">票</span></span>
+        </div>
+        <p style="font-size:0.88rem;margin-top:4px">В тетрадке <span lang="zh-CN">两张</span> убежало в конец, а <span lang="zh-CN">的</span> встало перед описанием. Давай соберём оба предложения правильно + закрепим на новом!</p>
+      </div>
+
+      <div id="de-builders" style="display:grid;gap:14px"></div>
+    </section>
+
+    <!-- SPREAD 4: THREE MAGNIFYING GLASSES FROM TASK 7 -->
+    <section class="spread" id="spread-3" hidden>
+      <div class="spread-title">
+        <h2>4. Три детали из пересказа (Задание 7)</h2>
+        <span class="time-tag">⏱ 2 минуты</span>
+      </div>
+
+      <!-- Detail A: 女生 -> 姓 -->
+      <div class="note-card" id="card-xing-merge">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+          <h3>Лупа №1: В тетрадке получилось <span class="hand-wrong" lang="zh-CN">她女生林</span></h3>
+          <button type="button" class="btn sm secondary" data-clip="s-xinglin" data-say="她姓林。">🔊 Слушать</button>
+        </div>
+        <p>Если написать <span lang="zh-CN">女</span> и <span lang="zh-CN">生</span> далеко друг от друга, китаец прочитает <strong lang="zh-CN">女生</strong> («девушка»)! Они должны жить вплотную <strong>в одной клетке</strong> — тогда это <strong lang="zh-CN">姓 (xìng)</strong>, «носить фамилию».</p>
+        <div class="hanzi-merge-stage">
+          <div class="grid-cell-demo split" id="xing-cell" lang="zh-CN">女生</div>
+          <button type="button" class="btn" id="btn-merge-xing">🧲 Соединить в одну клетку → 姓</button>
+        </div>
+        <p class="fb-line" id="fb-xing-merge"></p>
+      </div>
+
+      <!-- Detail B: 室 -> 教室 -->
+      <div class="note-card" id="card-jiaoshi">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+          <h3>Лупа №2: В тетрадке написано <span class="hand-wrong" lang="zh-CN">她现在在室</span></h3>
+          <button type="button" class="btn sm secondary" data-clip="s-jiaoshi" data-say="她现在在教室。">🔊 Слушать</button>
+        </div>
+        <p>Какой иероглиф («учить») потерялся перед <span lang="zh-CN">室</span> («комната»), чтобы получился «класс»?</p>
+        <div class="opt-row" id="opt-jiaoshi"></div>
+        <p class="fb-line" id="fb-jiaoshi"></p>
+      </div>
+
+      <!-- Detail C: 等 -> 等她 -->
+      <div class="note-card" id="card-dengta">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+          <h3>Лупа №3: В тетрадке написано <span class="hand-wrong" lang="zh-CN">她奶奶在校门口等</span></h3>
+          <button type="button" class="btn sm secondary" data-clip="s-dengta" data-say="她奶奶在校门口等她。">🔊 Слушать</button>
+        </div>
+        <p>Бабушка ждёт у школьных ворот... но <strong>кого</strong> она ждёт? Выбери правильное завершение фразы:</p>
+        <div class="opt-row" id="opt-dengta"></div>
+        <p class="fb-line" id="fb-dengta"></p>
+      </div>
+    </section>
+
+    <!-- SPREAD 5: FINISH THE 3 SKIPPED TASKS ORALLY -->
+    <section class="spread" id="spread-4" hidden>
+      <div class="spread-title">
+        <h2>5. Устно доделываем 3 пустые строчки с листа</h2>
+        <span class="time-tag">⏱ 3 минуты</span>
+      </div>
+
+      <p style="color:var(--muted)">Не пишем долго от руки — быстро собираем и проговариваем вслух с учителем!</p>
+
+      <div id="oral-builders" style="display:grid;gap:14px"></div>
+    </section>
+
+    <!-- SPREAD 6: FINISH STAMP -->
+    <section class="spread" id="spread-5" hidden>
+      <div class="spread-title">
+        <h2>6. Итог разминки</h2>
+        <span class="time-tag">⏱ 1 минута</span>
+      </div>
+
+      <div class="stamp-box">
+        <span class="stamp-badge">ОШИБКИ ИСПРАВЛЕНЫ ✓</span>
+        <h2 style="color:var(--ink)">Отличная работа над ошибками, Лера!</h2>
+        <p id="final-summary" style="color:var(--muted);max-width:48ch"></p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:6px">
+          <a class="btn" href="winter/2026-12-04-rain.html">Перейти к уроку «Окно между дождями» →</a>
+          <a class="btn secondary" href="../index.html">← В личный кабинет</a>
+        </div>
+      </div>
+    </section>
+
+    <footer class="nb-footer">
+      <button type="button" class="btn secondary" id="prev-spread">← Предыдущая страница</button>
+      <span id="spread-pos" style="font-weight:700;color:var(--muted)">Разворот 1 из 6</span>
+      <button type="button" class="btn" id="next-spread">Следующая страница →</button>
+    </footer>
+  </div>
+</main>
+
+<script>
+(() => {
+  'use strict';
+
+  // ElevenLabs studio audio directory (auto-used once MP3s are generated into lessons/media/notebook-fix/)
+  // Falls back cleanly to Chinese Web Speech API if an MP3 is not present yet.
+  const STUDIO_AUDIO_DIR = 'media/notebook-fix/';
+  const AUDIO_CLIPS = {
+    'w-xingming': '姓名，名字',
+    's-mingzi': '请问，她叫什么名字？',
+    's-xianzai': '她现在在教室。',
+    's-tianjin': '我要买两张去天津的票。',
+    's-shubaoli': '这是书包里面的数学书。',
+    's-yaodian': '这是学校旁边的药店。',
+    's-xinglin': '她姓林。',
+    's-jiaoshi': '她现在在教室。',
+    's-dengta': '她奶奶在校门口等她。',
+    's-late': '不好意思，等我一下！',
+    's-backpack': '书包在椅子旁边，数学书在书包里面。',
+    's-library': '她现在不在教室，在图书馆。她奶奶还在校门口等她。'
+  };
+
+  const STORAGE_KEY = 'lera-notebook-fix-2026-12-11';
+  const TABS = [
+    '1. Словарь',
+    '2. 现在 vs 名字',
+    '3. Формула 的',
+    '4. Лупы (Зад. 7)',
+    '5. Пропуски устно',
+    '6. Печать ✓'
+  ];
+
+  let state = { spread: 0, slow: false, solved: {} };
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+    if (saved && typeof saved === 'object') state = { ...state, ...saved };
+  } catch (e) {}
+
+  function save() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  }
+
+  // Audio playback: try studio MP3 first, fallback to SpeechSynthesis zh-CN
+  let currentAudio = null;
+  function speakFallback(text) {
+    if (!('speechSynthesis' in window) || !text) return;
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'zh-CN';
+    u.rate = state.slow ? 0.72 : 0.92;
+    const voices = window.speechSynthesis.getVoices();
+    const zh = voices.find(v => /Xiaoxiao|zh-CN|Chinese/i.test(v.name + ' ' + v.lang));
+    if (zh) u.voice = zh;
+    window.speechSynthesis.speak(u);
+  }
+
+  function playClip(clipId, fallbackText) {
+    if (currentAudio) { currentAudio.pause(); currentAudio = null; }
+    window.speechSynthesis?.cancel();
+    if (!clipId) { speakFallback(fallbackText); return; }
+    const suffix = state.slow ? '-slow.mp3' : '.mp3';
+    const audio = new Audio(STUDIO_AUDIO_DIR + clipId + suffix);
+    currentAudio = audio;
+    audio.play().catch(() => {
+      if (currentAudio === audio) speakFallback(fallbackText || AUDIO_CLIPS[clipId]);
+    });
+  }
+
+  document.addEventListener('click', e => {
+    const btn = e.target.closest('[data-clip],[data-say]');
+    if (btn) playClip(btn.dataset.clip, btn.dataset.say);
+  });
+
+  // Progress counter (12 checkpoints total)
+  const TOTAL_ITEMS = 12;
+  function markSolved(key) {
+    if (!state.solved[key]) {
+      state.solved[key] = true;
+      save();
+    }
+    updateHeader();
+  }
+
+  function updateHeader() {
+    const count = Object.keys(state.solved).length;
+    document.getElementById('fix-counter').textContent = `${count} / ${TOTAL_ITEMS}`;
+    const tabsEl = document.getElementById('nb-tabs');
+    [...tabsEl.children].forEach((b, i) => {
+      b.setAttribute('aria-current', i === state.spread ? 'step' : 'false');
+    });
+    document.getElementById('prev-spread').disabled = state.spread === 0;
+    document.getElementById('next-spread').textContent = state.spread === TABS.length - 1 ? 'Готово ✓' : 'Следующая страница →';
+    document.getElementById('spread-pos').textContent = `Разворот ${state.spread + 1} из ${TABS.length}`;
+    document.getElementById('final-summary').textContent =
+      `Разобрано пунктов: ${count} из ${TOTAL_ITEMS}. Теперь ты чётко видишь разницу между 姓名/名字, 现在/名字, клеишь 的 сразу перед предметом, пишешь 姓 в одной клетке и не забываешь 她 после 等!`;
+  }
+
+  function showSpread(idx) {
+    state.spread = Math.max(0, Math.min(TABS.length - 1, idx));
+    TABS.forEach((_, i) => {
+      document.getElementById('spread-' + i).hidden = i !== state.spread;
+    });
+    save();
+    updateHeader();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  const tabsEl = document.getElementById('nb-tabs');
+  TABS.forEach((label, i) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'nb-tab';
+    b.textContent = label;
+    b.addEventListener('click', () => showSpread(i));
+    tabsEl.append(b);
+  });
+
+  document.getElementById('prev-spread').addEventListener('click', () => showSpread(state.spread - 1));
+  document.getElementById('next-spread').addEventListener('click', () => {
+    if (state.spread < TABS.length - 1) showSpread(state.spread + 1);
+  });
+
+  const slowBtn = document.getElementById('slow-btn');
+  slowBtn.setAttribute('aria-pressed', String(state.slow));
+  slowBtn.addEventListener('click', () => {
+    state.slow = !state.slow;
+    slowBtn.setAttribute('aria-pressed', String(state.slow));
+    save();
+  });
+
+  document.getElementById('reset-btn').addEventListener('click', () => {
+    localStorage.removeItem(STORAGE_KEY);
+    location.reload();
+  });
+
+  // Helper: choice question
+  function renderChoice(container, fbEl, cardEl, key, opts, ansIdx, okMsg, errMsg, clipId, sayText) {
+    opts.forEach((txt, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'opt-btn';
+      if (/[\u3400-\u9fff]/.test(txt)) b.lang = 'zh-CN';
+      b.textContent = txt;
+      b.addEventListener('click', () => {
+        if (i === ansIdx) {
+          b.classList.add('ok');
+          cardEl.classList.add('fixed');
+          fbEl.className = 'fb-line ok';
+          fbEl.textContent = '✓ ' + okMsg;
+          markSolved(key);
+          if (clipId || sayText) playClip(clipId, sayText);
+        } else {
+          b.classList.add('err');
+          cardEl.classList.remove('wrong-shake');
+          void cardEl.offsetWidth;
+          cardEl.classList.add('wrong-shake');
+          fbEl.className = 'fb-line err';
+          fbEl.textContent = errMsg;
+        }
+      });
+      container.append(b);
+    });
+  }
+
+  // SPREAD 1: 姓名
+  renderChoice(
+    document.getElementById('opt-xingming'),
+    document.getElementById('fb-xingming'),
+    document.getElementById('card-xingming'),
+    'xingming',
+    ['Просто имя (как 名字)', 'Полное имя: фамилия + имя', 'Только фамилия (как 姓)'],
+    1,
+    'Точно! 姓 (фамилия) + 名 (имя) = 姓名 (полное имя, например 林小雨).',
+    'Посмотри на оба знака: 姓 — фамилия, 名 — имя. Что получится вместе?',
+    'w-xingming',
+    '姓名，名字'
+  );
+
+  // SPREAD 2: 现在 vs 名字 (2 swaps)
+  const swapData = [
+    {
+      key: 'swap1',
+      label: 'Предложение 4: «Скажите, как её зовут?»',
+      wasHtml: '请问，她叫什么 <span class="hand-wrong">现在</span> ？',
+      opts: ['名字 (míngzi)', '现在 (xiànzài)'],
+      ans: 0,
+      ok: 'Верно! 请问，她叫什么名字？ (В 名 есть рот 口 — называем имя!)',
+      err: '现在 — это «сейчас». А нам нужно слово «имя»!',
+      clip: 's-mingzi',
+      say: '请问，她叫什么名字？'
+    },
+    {
+      key: 'swap2',
+      label: 'Предложение 5: «Сейчас она в классе.»',
+      wasHtml: '她 <span class="hand-wrong">名字</span> 在教室。',
+      opts: ['名字 (míngzi)', '现在 (xiànzài)'],
+      ans: 1,
+      ok: 'Верно! 她现在在教室。 (Произносим раздельно: xiànzài · zài jiàoshì!)',
+      err: '名字 — это «имя». А нам нужно «сейчас»!',
+      clip: 's-xianzai',
+      say: '她现在在教室。'
+    }
+  ];
+
+  const swapList = document.getElementById('swap-list');
+  swapData.forEach(item => {
+    const card = document.createElement('div');
+    card.className = 'note-card';
+    card.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+        <strong>${item.label}</strong>
+        <button type="button" class="btn sm secondary" data-clip="${item.clip}" data-say="${item.say}">🔊 Слушать</button>
+      </div>
+      <div class="zh-lg" lang="zh-CN">Было в тетрадке: ${item.wasHtml}</div>
+      <div class="opt-row"></div>
+      <p class="fb-line"></p>
+    `;
+    renderChoice(
+      card.querySelector('.opt-row'),
+      card.querySelector('.fb-line'),
+      card,
+      item.key,
+      item.opts,
+      item.ans,
+      item.ok,
+      item.err,
+      item.clip,
+      item.say
+    );
+    swapList.append(card);
+  });
+
+  // Helper: tile builder
+  function renderBuilders(container, items) {
+    items.forEach(item => {
+      const card = document.createElement('div');
+      card.className = 'note-card';
+      let built = [];
+      let done = false;
+      card.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+          <strong>${item.title}</strong>
+          <button type="button" class="btn sm secondary" data-clip="${item.clip}" data-say="${item.phrase.join('')}">🔊 Слушать</button>
+        </div>
+        ${item.was ? `<div style="font-size:0.9rem;color:var(--muted)">В тетрадке было: <span class="hand-wrong" lang="zh-CN">${item.was}</span></div>` : ''}
+        <div class="slot-line" lang="zh-CN"></div>
+        <div class="opt-row" data-bank></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <button type="button" class="btn sm" data-chk disabled>Проверить</button>
+          <button type="button" class="btn sm secondary" data-undo disabled>Убрать</button>
+          <span class="fb-line"></span>
+        </div>
+      `;
+      const slot = card.querySelector('.slot-line');
+      const bank = card.querySelector('[data-bank]');
+      const chk = card.querySelector('[data-chk]');
+      const undo = card.querySelector('[data-undo]');
+      const fb = card.querySelector('.fb-line');
+
+      const btns = item.bank.map((txt, i) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'opt-btn';
+        b.lang = 'zh-CN';
+        b.textContent = txt;
+        b.addEventListener('click', () => {
+          if (done || built.length >= item.phrase.length) return;
+          built.push(i);
+          draw();
+        });
+        bank.append(b);
+        return b;
+      });
+
+      function draw() {
+        slot.innerHTML = built.length
+          ? built.map(i => `<span class="placed-chip">${item.bank[i]}</span>`).join('')
+          : '<span style="color:var(--muted);font-size:0.86rem">Нажимай на карточки ниже по порядку…</span>';
+        btns.forEach((b, i) => b.disabled = done || built.includes(i) || built.length >= item.phrase.length);
+        chk.disabled = done || built.length !== item.phrase.length;
+        undo.disabled = done || built.length === 0;
+      }
+
+      undo.addEventListener('click', () => { built.pop(); fb.textContent = ''; draw(); });
+      chk.addEventListener('click', () => {
+        const ok = item.phrase.every((w, i) => item.bank[built[i]] === w);
+        if (ok) {
+          done = true;
+          card.classList.add('fixed');
+          fb.className = 'fb-line ok';
+          fb.textContent = '✓ Идеально! Прочитай всю фразу вслух.';
+          markSolved(item.key);
+          playClip(item.clip, item.phrase.join(''));
+          draw();
+        } else {
+          card.classList.remove('wrong-shake');
+          void card.offsetWidth;
+          card.classList.add('wrong-shake');
+          fb.className = 'fb-line err';
+          fb.textContent = 'Подсказка: ' + item.hint;
+        }
+      });
+      draw();
+      container.append(card);
+    });
+  }
+
+  // SPREAD 3: 的 builders (3 items)
+  renderBuilders(document.getElementById('de-builders'), [
+    {
+      key: 'de1',
+      title: '1. Исправляем п. 1: «Я хочу купить два билета до Тяньцзиня»',
+      was: '我要买 去天津 的 两张 票',
+      phrase: ['我要买', '两张', '去天津', '的', '票'],
+      bank: ['票', '我要买', '去天津', '的', '两张'],
+      hint: 'Сначала количество 两张, потом описание 去天津 + клей 的, и в конце предмет 票!',
+      clip: 's-tianjin'
+    },
+    {
+      key: 'de2',
+      title: '2. Исправляем п. 2: «Это учебник математики, который лежит в рюкзаке»',
+      was: '这是 的 书包里面 数学书',
+      phrase: ['这是', '书包里面', '的', '数学书'],
+      bank: ['数学书', '书包里面', '的', '这是'],
+      hint: 'Клей 的 ставится ПОСЛЕ описания (书包里面), прямо перед предметом (数学书)!',
+      clip: 's-shubaoli'
+    },
+    {
+      key: 'de3',
+      title: '3. Контрольная проверка: «Это аптека рядом со школой»',
+      phrase: ['这是', '学校旁边', '的', '药店'],
+      bank: ['药店', '这是', '的', '学校旁边'],
+      hint: '这是 + где (学校旁边) + клей 的 + предмет (药店).',
+      clip: 's-yaodian'
+    }
+  ]);
+
+  // SPREAD 4: 3 Magnifying Glasses
+  const xingCell = document.getElementById('xing-cell');
+  const mergeBtn = document.getElementById('btn-merge-xing');
+  mergeBtn.addEventListener('click', () => {
+    xingCell.classList.remove('split');
+    xingCell.classList.add('merged');
+    xingCell.textContent = '姓';
+    document.getElementById('card-xing-merge').classList.add('fixed');
+    const fb = document.getElementById('fb-xing-merge');
+    fb.className = 'fb-line ok';
+    fb.textContent = '✓ Вот так! В одной клетке: 她姓林。(Tā xìng Lín — Её фамилия Линь.)';
+    markSolved('xing-merge');
+    playClip('s-xinglin', '她姓林。');
+  });
+
+  renderChoice(
+    document.getElementById('opt-jiaoshi'),
+    document.getElementById('fb-jiaoshi'),
+    document.getElementById('card-jiaoshi'),
+    'jiaoshi',
+    ['教 → 教室 (класс)', '书 → 书室', '学 → 学室'],
+    0,
+    'Верно! 教 (учить) + 室 (комната) = 教室 (класс). Полностью: 她现在在教室。',
+    'Вспомни слово jiàoshì: первый знак 教 («учить»).',
+    's-jiaoshi',
+    '她现在在教室。'
+  );
+
+  renderChoice(
+    document.getElementById('opt-dengta'),
+    document.getElementById('fb-dengta'),
+    document.getElementById('card-dengta'),
+    'dengta',
+    ['她奶奶在校门口等她。', '她奶奶在校门口等。', '她奶奶在校门口等名字。'],
+    0,
+    'Отлично! После 等 обязательно называем, кого ждёт: 等她 (ждёт её)!',
+    'Не забудь добавить в конец «её» — 她!',
+    's-dengta',
+    '她奶奶在校门口等她。'
+  );
+
+  // SPREAD 5: 3 Oral Skipped Tasks
+  renderBuilders(document.getElementById('oral-builders'), [
+    {
+      key: 'oral1',
+      title: 'Пропуск А (из зад. 3): Ты слегка опоздала. Извинись и попроси подождать',
+      phrase: ['不好意思，', '等我一下！'],
+      bank: ['等我一下！', '不好意思，', '不客气'],
+      hint: 'Сначала лёгкое извинение 不好意思， затем просьба 等我一下！',
+      clip: 's-late'
+    },
+    {
+      key: 'oral2',
+      title: 'Пропуск Б (зад. 5): «Рюкзак рядом со стулом, учебник математики внутри рюкзака»',
+      phrase: ['书包在椅子旁边，', '数学书', '在书包里面。'],
+      bank: ['在书包里面。', '书包在椅子旁边，', '数学书'],
+      hint: 'Сначала где рюкзак (书包在椅子旁边), затем где учебник (数学书在书包里面).',
+      clip: 's-backpack'
+    },
+    {
+      key: 'oral3',
+      title: 'Пропуск В (зад. 8): «Она сейчас не в классе, а в библиотеке. Бабушка ждёт у ворот.»',
+      phrase: ['她现在不在教室，', '在图书馆。', '她奶奶还在校门口等她。'],
+      bank: ['她奶奶还在校门口等她。', '她现在不在教室，', '在图书馆。'],
+      hint: 'Отрицание 不在教室 → новое место 在图书馆 → бабушка 还在校门口等她.',
+      clip: 's-library'
+    }
+  ]);
+
+  // Init
+  showSpread(state.spread);
+})();
+</script>
+</body>
+</html>
