@@ -69,7 +69,7 @@ function stats(){
 function safeJSON(x){try{return JSON.parse(x)||{}}catch{return {}}}
 function chart({rounds,weak,strong}){
  const row=list=>list.length?list.slice(0,10).map(k=>'<span lang="zh">'+escape(k)+'</span>').join(' ')+(list.length>10?' …':''):'Пока нет слов'
- return '<section class="block reveal"><h2>Динамика знаний</h2><p>Ответы в тренажёре на этом устройстве. Показаны последние пять раундов с проверкой, без самооценок.</p>'+
+ return '<section class="block reveal"><h2>Последние ответы</h2><p>Ответы в тренажёре на этом устройстве. Показаны последние пять раундов с проверкой, без самооценок.</p>'+
  (rounds.length?rounds.slice(-5).map(r=>'<div class="score"><span>'+fmt(new Date(r.time))+' / '+escape(r.mode)+' / '+escape(r.topic)+'</span><meter min="0" max="'+Number(r.total)+'" value="'+r.correct+'"></meter><b>'+r.correct+' из '+Number(r.total)+'</b></div>').join(''):'<p>Здесь появятся результаты после первого раунда с проверкой.</p>')+
  '<div class="words"><div><b>Два верных ответа подряд или больше</b><p>'+row(strong)+'</p></div><div><b>Стоит повторить</b><p>'+row(weak)+'</p></div></div><a class="more" href="trainer.html">Открыть тренажёр '+icon('right')+'</a></section>'
 }
@@ -198,7 +198,7 @@ function brief(st,done){
  const total=recent.reduce((n,r)=>n+Number(r.total),0),correct=recent.reduce((n,r)=>n+r.correct,0)
  const cells=[['Уроков за 30 дней',completed.filter(e=>date(e[0])>now-30*86400000&&e[0]<=today).length],['Домашняя работа',done?'Отмечена':'Без отметки'],['Верно за 7 дней',total?correct+' из '+total:'Нет данных']]
 
- return '<section class="brief"><h2>Семейный обзор</h2><div class="numbers">'+cells.map(([k,v])=>'<div><small>'+k+'</small><strong>'+v+'</strong></div>').join('')+'</div><p>Занятия взяты из журнала. Отметка и ответы в тренажёре видны только в этом браузере.</p><button class="more" id="print">Сохранить обзор в PDF или распечатать</button></section>'
+ return '<section class="brief"><h2>Семейный обзор</h2><div class="numbers">'+cells.map(([k,v])=>'<div><small>'+k+'</small><strong>'+v+'</strong></div>').join('')+'</div><p>Занятия взяты из журнала. Отметка и ответы в тренажёре видны только в этом браузере.</p></section>'
 }
 function familyGame(){
  return '<article class="familyGame"><div><small>Вместе с родителями</small><h2>Кто узнает слово?</h2><p>Послушайте вместе. Пусть ребёнок переведёт слово и придумает с ним фразу. Поменяйтесь ролями.</p><button id="sample" class="cta">'+icon('sound')+' Слушать</button><button id="reveal">Ответ</button></div><div class="flip"><b lang="zh" id="char">?</b><span id="meaning" aria-live="polite"></span><button id="again">Другое слово</button></div></article>'
@@ -209,10 +209,10 @@ function wireGame(){
  $('#sample').onclick=play
  $('#reveal').onclick=()=>{$('#char').textContent=pool[idx][0];$('#meaning').textContent=pool[idx][1]+' — '+pool[idx][2];$('.flip').classList.add('answer')}
  $('#again').onclick=()=>{idx=(idx+1)%pool.length;$('.flip').classList.remove('answer');$('#char').textContent='?';$('#meaning').textContent='';play()}
- $('#print').onclick=()=>window.print()
+
 }
 const pageNames={'#voice':7,'#dates':1,'#schedule':1,'#zoom-instructions':1,'#family':2,'#parents':3,'#journal':3,'#subscription-history':3,'#homework':4,'#trainers':5,'#archive':5,'#progress':6,'#learning-results':6,'#kungfu':5}
-const tabs=['Главная','Календарь','Родителям','Отчёты и журнал','Домашняя работа','Все материалы','Мой прогресс','Аудиопортфолио']
+const tabs=['Главная','Календарь','Родителям','Отчёты и журнал','Домашняя работа','Все материалы','Мой прогресс','Мой голос']
 const navigation='<div class="quick"><a href="#homework">Домашка</a><a href="#trainers">Материалы</a><a href="#progress">Мой прогресс</a><a href="#journal">Журнал</a></div>'
 function screen(page,done,st){
  const heading='<div class="row greeting"><h1>'+tabs[page]+'</h1><a class="more" href="#home">На главную</a></div>'
@@ -220,7 +220,7 @@ function screen(page,done,st){
  if(page===4)return heading+'<div class="work"><slot name="tasks"></slot><aside><img width="560" height="380" src="'+assets+'1.webp" alt=""><h2>После задания</h2><p>Проверь отметку на этой странице. Если всё готово, можно повторить слова.</p><a class="more" href="life-stories.html">Китайский в жизни '+icon('right')+'</a></aside></div>'
  if(page===5)return heading+library()
  if(page===7)return heading+studio()
- if(page===6)return heading+tree()+passport(done,st)+chart(st)+mapView()+'<slot name="record"></slot>'
+ if(page===6)return heading+pathway()+tree()+passport(done,st)+chart(st)+mapView()+'<slot name="record"></slot>'
 }
 function meetings(){
  const meeting=get('.lesson-card a[href*="zoom.us/"]')
@@ -284,7 +284,7 @@ function measure(row,i){
  return row[1]?row[0]+' из '+row[1]+' верно':'Нет данных'
 }
 function tree(){
- return '<section class="study"><h2>Дерево навыков</h2><p>Открой ветку, чтобы выбрать практику. Цветной лист означает, что есть результат.</p><div id="branches"></div></section>'
+ return '<section class="study"><h2>Практика по навыкам</h2><p>Открой навык, чтобы выбрать упражнение.</p><div id="branches"></div></section>'
 }
 async function branches(st){
  const el=$('#branches')
@@ -297,7 +297,7 @@ async function branches(st){
  }).join('')+'<p>По сохранённым раундам этого браузера. Прописи и записи показывают объём практики, без оценки качества.</p>'
 }
 function studio(){
- return '<section class="study voice"><h2>Запись до одной минуты</h2><p>'+prompts[1]+'</p><p>Запись остаётся в этом браузере. Скачай важные записи до очистки данных.</p><label>Тема записи<input id="caption" name="caption" autocomplete="off" maxlength="70" value="'+({askarchinese:'Моя команда',katya:'Мой день',lera:'У школы'})[s]+'"></label><button class="cta" id="rec">Записать голос</button><span id="seconds"></span><p role="status" id="status"></p><div id="tracks"></div></section>'
+ return '<section class="study voice"><h2>Запись до одной минуты</h2><p>'+(getScene().steps.every(v=>v.ok)?theme[4]:prompts[1])+'</p><p>Запись остаётся в этом браузере. Скачай важные записи до очистки данных.</p><label>Тема записи<input id="caption" name="caption" autocomplete="off" maxlength="70" value="'+({askarchinese:'Моя команда',katya:'Мой день',lera:'У школы'})[s]+'"></label><button class="cta" id="rec">Записать голос</button><span id="seconds"></span><p role="status" id="status"></p><div id="compareVoice"></div><div id="tracks"></div></section>'
 }
 function wireVoice(){
  const button=$('#rec'),status=$('#status'),tracks=$('#tracks'),caption=$('#caption')
@@ -308,7 +308,8 @@ function wireVoice(){
  const items=await voiceData()
  if(closed)return
  free()
- tracks.innerHTML=items.length?'<h2>Слушай и сравнивай</h2>':'<p>Первая запись появится здесь.</p>'
+ compareVoice(items,urls)
+ tracks.innerHTML=items.length?'<h2>Все записи</h2>':'<p>Первая запись появится здесь.</p>'
  for(const item of items.reverse()){
  const url=URL.createObjectURL(item.blob);urls.push(url)
  const box=document.createElement('div')
@@ -348,7 +349,7 @@ function wireVoice(){
 window.addEventListener('beforeunload',e=>{if(recording){e.preventDefault();e.returnValue=''}})
 window.addEventListener('pagehide',()=>cleanup())
 function reportView(){
- return '<section class="study" id="month"><h2>Отчёт за месяц</h2><label>Месяц <input type="month" autocomplete="off" name="month" id="period" max="'+todayMonth+'" value="'+selectedMonth+'"></label><div id="results" aria-live="polite"></div><button class="more" id="paper">Распечатать отчёт</button><details class="exchange"><summary>Передать результаты на другое устройство</summary><p>На устройстве ученика задай пароль от 12 символов и сохрани файл в общей папке. На другом устройстве открой этот кабинет и выбери файл с тем же паролем. Пароль передай отдельно. В файле только итоги за выбранный месяц без голоса и текстов.</p><label>Пароль для файла<input id="password" name="report-pass" type="password" autocomplete="new-password" minlength="12"></label><button id="sendFile">Сохранить файл</button><label>Открыть файл с другого устройства<input id="receive" type="file" name="report" accept=".mandarin"></label><div hidden id="folder"><h3>Общая папка</h3><p>На компьютере ученика выбери папку, которая синхронизируется с семьёй. Оставь этот отчёт открытым и занимайся в соседней вкладке. На компьютере родителя открой созданный файл для наблюдения. При выходе из раздела обмен остановится.</p><button id="publish">Создать файл в папке</button><button id="follow">Следить за файлом</button><button hidden id="disconnect">Остановить обмен</button><small id="filename"></small></div><p role="status" id="syncMsg"></p></details></section>'
+ return '<section class="study" id="month"><h2>Отчёт за месяц</h2><label>Месяц <input type="month" autocomplete="off" name="month" id="period" max="'+todayMonth+'" value="'+selectedMonth+'"></label><div id="results" aria-live="polite"></div><button class="more" id="paper">Печать / Сохранить в PDF</button><details class="exchange"><summary>Передать результаты на другое устройство</summary><p>На устройстве ученика задай пароль от 12 символов и сохрани файл в общей папке. На другом устройстве открой этот кабинет и выбери файл с тем же паролем. Пароль передай отдельно. В файле только итоги за выбранный месяц без голоса и текстов.</p><label>Пароль для файла<input id="password" name="report-pass" type="password" autocomplete="new-password" minlength="12"></label><button id="sendFile">Сохранить файл</button><label>Открыть файл с другого устройства<input id="receive" type="file" name="report" accept=".mandarin"></label><div hidden id="folder"><h3>Общая папка</h3><p>На компьютере ученика выбери папку, которая синхронизируется с семьёй. Оставь этот отчёт открытым и занимайся в соседней вкладке. На компьютере родителя открой созданный файл для наблюдения. При выходе из раздела обмен остановится.</p><button id="publish">Создать файл в папке</button><button id="follow">Следить за файлом</button><button hidden id="disconnect">Остановить обмен</button><small id="filename"></small></div><p role="status" id="syncMsg"></p></details></section>'
 }
 function monthPanel(st){
  let snapshot,version=0
@@ -356,6 +357,7 @@ function monthPanel(st){
  const show=(o,remote=false)=>{
  const lessons=completed.filter(e=>e[0].startsWith(o.m))
  box.innerHTML='<h3>'+escape(name)+' / '+fmt(date(o.m+'-01'),{month:'long',year:'numeric'})+'</h3><p>'+(remote?'Из файла от '+nice(o.time):'На этом устройстве')+'</p><p>Проведено уроков по журналу — '+lessons.length+'</p>'+lessons.map(e=>'<div>'+fmt(date(e[0]))+' — '+e[1]+'</div>').join('')+o.rows.map((r,i)=>'<div class="line"><b>'+skillRows[i][0]+'</b><span>'+(r===null?'Недоступно':measure(r,i))+'</span></div>').join('')+'<small>Только сохранённые раунды с проверкой, включая ответы с подсказками. История тренажёра ограничена 100 раундами. Прописи без даты исключены. Записи учитываются по количеству, пока они сохранены.</small>'+(remote?'<button id="local">Вернуться к своим данным</button>':'')
+ if(current&&last[0].startsWith(o.m))box.insertAdjacentHTML('beforeend','<div><h3>От Игоря · '+fmt(date(last[0]))+'</h3><p>'+summary+'</p><strong>Попробуйте дома</strong><p>'+tip+'</p><strong>Следующая цель</strong><p>'+course[2]+'</p></div>')
  if(remote)$('#local').onclick=refresh
  }
  async function refresh(){
@@ -370,7 +372,7 @@ function monthPanel(st){
  snapshot={s,m,rows,time:Date.now()};show(snapshot);send.disabled=false
  }
  input.onchange=refresh;refresh()
- $('#paper').onclick=()=>{host.classList.add('monthOnly');window.print()}
+ $('#paper').onclick=()=>{if(box.querySelector('h3')){host.classList.add('monthOnly');window.print()}else msg.textContent='Сначала выберите месяц с доступным отчётом.'}
  const bytes=new TextEncoder()
  async function secret(salt){
  const pass=$('#password').value
@@ -589,7 +591,7 @@ function render(){
 
  audio.pause();audio.currentTime=0;audio.src=clip?'lessons/media/'+clip+'.mp3':assets+'listen.mp3'
  const page=Object.hasOwn(pageNames,location.hash)?pageNames[location.hash]:0
- const done=[...document.querySelectorAll('.task-check:not([data-optional=true])')].every(b=>b.checked),st=stats()
+ const required=[...document.querySelectorAll('.task-check:not([data-optional=true])')],done=required.length>0&&required.every(b=>b.checked),st=stats()
  ui.querySelectorAll('nav a').forEach((a,i)=>a.setAttribute('aria-current',a.hash===(['#home','#dates','#family','#family','#homework','#trainers','#progress','#voice'][page])?'page':'false'))
  const cal='<section class="cal"></section>',hero=heroView(done)
   const toolbox='<div class="row tools"><h2>'+(s==='askarchinese'?'Мой клуб':'Мои занятия')+'</h2><a href="'+base+'#trainers">Все материалы '+icon('right')+'</a></div><div class="cards">'+cards.map(([t,h,u],i)=>'<a href="'+base+u+'"><img width="92" height="84" src="'+assets+(i+1)+'.webp" alt=""><div><small>'+h+'</small><strong>'+t+'</strong></div>'+icon('right')+'</a>').join('')+'</div>'
@@ -599,7 +601,7 @@ function render(){
  $('main').innerHTML=!page?room(hero)+toolbox+mapView():page>2?screen(page,done,st)+navigation:greet+(page===2?family+soundTrace()+reportView()+brief(st,done)+familyGame()+chart(st):'<div class="pair">'+(page?'<article id="agenda"></article>':hero)+cal+'</div>'+(page?'<p class="note">Зелёные даты — проведённые уроки. Точки — план. Зачёркнутые даты — отмены и переносы.</p>'+meetings()+'':quick+toolbox+mapView()))
  if(page===1)calendar()
  if(page===1&&location.hash==='#dates'&&next&&!events.some(e=>e[0]===sel)){sel=next[0];month=date(sel);month.setDate(1);calendar()}
- if(page===2){wireGame();monthPanel(st);ui.querySelectorAll('[data-replay]').forEach(b=>b.onclick=()=>{audio.src='lessons/media/'+scenes[+b.dataset.replay][0]+'.mp3';audio.playbackRate=1;audio.play().catch(()=>b.title='Повтори попытку')})}
+ if(page===2){wireGame();monthPanel(st);familyUI();ui.querySelectorAll('[data-replay]').forEach(b=>b.onclick=()=>{audio.src='lessons/media/'+scenes[+b.dataset.replay][0]+'.mp3';audio.playbackRate=1;audio.play().catch(()=>b.title='Повтори попытку')})}
  if(page===5)wireLibrary()
  if(page===3)$('nav a[href="#family"]').setAttribute('aria-current','page')
  if(page===6){bindMap();branches(st)}
@@ -638,10 +640,10 @@ mode.textContent='body.fresh{display:block!important;background:#f5f6f8!importan
 mode.textContent+='student-desk #homework,student-desk #parents,student-desk #progress,student-desk #subscription-history{width:100%;max-width:100%;min-width:0;box-sizing:border-box;overflow-wrap:anywhere} student-desk .card{border-radius:22px;box-shadow:0 6px 26px #15273a09} student-desk #parents .legacy{max-width:100%;overflow:auto} student-desk .table-scroll{overflow:auto} student-desk .btn{white-space:normal} student-desk #homework{margin:0} student-desk .voice-settings select{max-width:100%}'
 document.head.append(mode)
 const css=document.createElement('link')
-css.rel='stylesheet';css.href=assets+'desk.css?v=16'
+css.rel='stylesheet';css.href=assets+'desk.css?v=17'
 const panel=document.createElement('div')
 panel.className='desk'
-panel.innerHTML='<a class="skipDesk" href="#content">К содержанию</a><header><div class="wrap"><a id="brand" href="#home"><b lang="zh">中</b>Мой китайский</a><nav><a href="#home">Главная</a><a href="#dates">Календарь</a><a href="#family">Родителям</a></nav><button id="avatar" aria-label="Подсказка от друга">'+companion()+'</button><div id="bubble" role="status" hidden></div></div></header><main id="content" class="wrap" tabindex="-1"></main><footer class="wrap"><a href="#trainers">Материалы</a><button id="motion"></button></footer>'
+panel.innerHTML='<a class="skipDesk" href="#content">К содержанию</a><header><div class="wrap"><div id="brand"><b lang="zh">中</b><a href="#home">Мой китайский</a></div><nav><a href="#home">Главная</a><a href="#dates">Календарь</a><a href="#family">Родителям</a></nav><button id="avatar" aria-label="Подсказка от друга">'+companion()+'</button><div id="bubble" role="status" hidden></div></div></header><main id="content" class="wrap" tabindex="-1"></main><footer class="wrap"><a href="#trainers">Материалы</a><button id="motion"></button></footer>'
 const rails=[
  ['home','Главная','Домой','M3 10L12 3L21 10V21H15V14H9V21H3Z'],
  ['trainers','Материалы','Уроки','M3 4Q8 3 12 6Q16 3 21 4V20Q16 19 12 22Q8 19 3 20Z M12 6V22'],
@@ -650,9 +652,139 @@ const rails=[
  ['dates','Календарь','Даты','M3 5H21V21H3Z M7 3V7 M17 3V7 M3 11H21'],
  ['family','Родителям','Семья','M12 21C-8 9 6 -1 12 7C18 -1 32 9 12 21Z']]
 panel.querySelector('nav').innerHTML=rails.map(([u,t,label,path])=>'<a data-short="'+label+'" aria-label="'+t+'" href="#'+u+'">'+icon('left').replace('M15 5l-7 7 7 7',path)+'<span>'+t+'</span></a>').join('')
+
+const course={
+ askarchinese:['Я могу принять заказ','Сейчас тренируем цифры в телефонном номере.','Назвать игрока и заказать ему напиток без образца.','Игрок передумал. Сможешь изменить заказ?','Сыграйте за другого игрока и закажите другое блюдо.','Блюда и цифры','Две цифры на слух','Звонок с новым заказом'],
+ katya:['Я могу рассказать о своём дне','Сейчас различаем время подъёма и завтрака.','Назвать три действия по порядку, используя 先 и 然后.','А как проходит утро в выходной?','Предложите другое время и попросите перестроить рассказ.','Время и еда','Два расписания','Мой выходной'],
+ lera:['Я могу объяснить, где мы встретимся','Сейчас ищем место встречи в сообщении без пиньиня.','Сказать, где Сяоюй, где её ждут и куда идти.','Если встречу перенесли, что скажешь бабушке?','Поменяйте место встречи и попросите пересказать сообщение.','Слова и места','Сообщение на слух','Новая точка встречи']
+}[s]
+function pathway(){
+ const a=getScene(),n=a.steps.filter(z=>z.ok).length
+ const state=a.steps.map((v,i)=>'<li><span>'+scenes[i][1]+'</span><b>'+(!v.first?'Ещё нет ответа':!v.ok?'Попробуй ещё':v.first!==scenes[i][4]?'После исправления':v.hintFirst?'С подсказкой':'С первого раза')+'</b></li>').join('')
+ return '<section class="study journey"><small>Моя цель</small><h2>'+course[0]+'</h2><ol>'+course.slice(5).map((v,i)=>'<li><small>'+['Повторение','Практика','Следующий шаг'][i]+'</small><b>'+v+'</b></li>').join('')+'</ol><p>'+course[1]+' '+course[2]+'</p><details><summary>Как прошла разминка · '+n+' из 3</summary><ul>'+state+'</ul><p>Здесь видны ответы в этом браузере. Самостоятельный рассказ проверим с преподавателем.</p></details><a class="more" href="'+(n===3?'#voice':'#home')+'">'+(n===3?'Записать рассказ':'К разминке')+' →</a></section>'
+}
+function compareVoice(items,urls){
+ const area=$('#compareVoice')
+ if(!area)return
+ const groups=new Map()
+ for(const item of items){
+ const key=item.title.trim().toLowerCase()
+ if(!groups.has(key))groups.set(key,[])
+ groups.get(key).push(item)
+ }
+ const pairs=[...groups.values()].filter(g=>g.length>1)
+ area.innerHTML='<h2>Послушай, как меняется речь</h2>'
+ if(!pairs.length){area.innerHTML+='<p>Запиши два рассказа на одну тему в разные дни. Оставь одинаковое название, и здесь можно будет сравнить их.</p>';return}
+ area.innerHTML+='<label>Одна тема, две записи<select></select></label><div class="duet"></div><p>Послушайте вместе. Где получилось сказать целую фразу без паузы? Какая новая деталь появилась?</p>'
+ const select=area.querySelector('select'),duet=area.querySelector('.duet')
+ pairs.forEach((g,i)=>select.add(new Option(g[0].title,i)))
+ const update=()=>{
+ const group=pairs[+select.value]
+ duet.replaceChildren()
+ for(const [i,item] of [group[0],group.at(-1)].entries()){
+ const div=document.createElement('div'),track=document.createElement('audio')
+ div.innerHTML='<b>'+(i?'Последняя':'Первая')+' запись</b><br><small>'+nice(item.time)+'</small>'
+ const url=URL.createObjectURL(item.blob);urls.push(url)
+ track.controls=true;track.preload='none';track.src=url
+ track.setAttribute('aria-label',div.textContent)
+ track.onplay=()=>ui.querySelectorAll('audio').forEach(t=>{if(t!==track)t.pause()})
+ div.append(track);duet.append(div)
+ }
+ }
+ select.onchange=update;update()
+}
+function familyExtras(panes){
+ const results=panes[2]
+ const fold=(title,el,where=results)=>{
+ const details=document.createElement('details')
+ details.className='drawer';details.innerHTML='<summary>'+title+'</summary>'
+ where.append(details);details.append(el)
+ }
+ const assignments={
+ askarchinese:{'2026-11-29':'lessons/homework-worksheet-nov29.html','2026-12-07':'lessons/homework-dec13-detective.html'},
+ katya:{'2026-12-06':'lessons/homework-dec06-diaries.html'},
+ lera:{'2026-11-20':'hsk2-tickets-homework.html','2026-12-02':'lessons/media/school-mystery/worksheet-2026-12-02.pdf','2026-12-04':'lessons/homework-pharmacy.html','2026-12-09':'lessons/2026-12-11-notebook-fix.html'}
+ }[s]
+ const journal=document.createElement('div')
+ journal.innerHTML=completed.slice().reverse().map(e=>'<div class="past"><small>'+fmt(date(e[0]),{day:'numeric',month:'long',year:'numeric'})+'</small><b>'+e[1]+'</b>'+(lessonFor(e[0])?'<a class="more" href="'+lessonFor(e[0])+'">Материал →</a>':'')+(assignments[e[0]]?'<a class="more" href="'+assignments[e[0]]+'">Задание →</a>':'')+'</div>').join('')
+ journal.append(results.querySelector('a[href="#parents"]'))
+ const month=$('#month'),trace=$('.trace')
+ results.prepend(month)
+ month.insertAdjacentHTML('beforebegin','<section class="study nextGoal"><h2>Что проверим дальше</h2><p>'+course[2]+'</p><p>'+course[4]+'</p><a class="more" href="#voice">Сравнить голосовые записи на этом устройстве →</a></section>')
+ fold('Ответы в разминке',trace)
+ fold('История занятий · '+completed.length,journal)
+ fold('Практика за неделю',$('.brief'))
+ fold('Раунды тренажёра',$('.chart')||results.querySelector('section:not(.nextGoal):not(#month):not(.brief):not(.trace)')||document.createElement('div'))
+ fold('Ещё игра со словами',$('.familyGame'),panes[1])
+}
+
+
+// Hanzi Writer Data 2.0.1 — see ink-license.txt
+const glyphs={"中":{"strokes":["M 254 596 Q 244 603 202 608 Q 189 611 185 605 Q 178 598 189 580 Q 228 507 254 384 Q 260 347 282 324 Q 303 300 307 318 Q 310 328 310 343 L 306 381 Q 305 390 303 399 Q 276 513 267 556 C 261 585 259 594 254 596 Z","M 752 425 Q 765 462 777 498 Q 793 546 828 578 Q 853 603 821 624 Q 793 648 762 666 Q 743 679 717 668 Q 677 655 615 646 Q 575 642 535 636 L 476 628 Q 427 622 380 613 Q 307 603 254 596 C 224 592 237 551 267 556 Q 274 556 286 559 Q 400 587 476 593 L 534 600 Q 604 609 698 615 Q 717 616 724 607 Q 739 583 693 435 C 684 406 742 397 752 425 Z","M 530 370 Q 630 380 764 386 Q 776 387 778 397 Q 779 406 752 425 C 730 441 723 440 693 435 Q 606 420 530 407 L 475 399 Q 385 389 306 381 C 276 378 280 341 310 343 Q 314 343 321 343 Q 382 356 475 365 L 530 370 Z","M 475 365 Q 472 17 485 -11 Q 486 -12 488 -16 Q 503 -32 512 -10 Q 530 32 530 370 L 530 407 Q 531 519 534 600 L 535 636 Q 538 742 559 778 Q 566 794 545 811 Q 520 830 475 843 Q 454 847 441 833 Q 431 826 444 812 Q 472 787 475 753 Q 475 704 476 628 L 476 593 Q 476 517 476 419 Q 475 409 475 399 L 475 365 Z"],"medians":[[[194,598],[229,572],[236,553],[295,323]],[[262,591],[281,579],[471,611],[719,641],[741,638],[777,596],[732,460],[702,446]],[[316,350],[330,365],[689,409],[749,405],[768,398]],[[449,823],[476,817],[513,781],[505,656],[499,-10]]],"radStrokes":[3]},"书":{"strokes":["M 681 421 Q 708 524 748 557 Q 766 576 750 596 Q 674 654 614 629 Q 572 616 534 604 L 483 593 Q 398 578 312 571 Q 294 570 295 560 Q 298 550 318 544 Q 345 531 383 542 Q 431 551 482 559 L 534 568 Q 570 575 607 582 Q 635 588 646 576 Q 658 566 655 543 Q 645 474 629 418 C 621 389 673 392 681 421 Z","M 531 375 Q 769 399 794 379 Q 801 372 800 357 Q 760 191 741 170 Q 731 154 714 161 Q 683 167 649 174 Q 619 178 640 158 Q 701 103 726 65 Q 733 49 749 56 Q 779 72 807 151 Q 853 319 877 339 Q 896 361 889 370 Q 882 386 826 427 Q 807 445 788 439 Q 754 429 694 423 Q 687 423 681 421 L 629 418 Q 577 415 531 410 L 478 405 Q 375 398 323 385 Q 245 372 188 368 Q 161 367 156 355 Q 153 348 173 335 Q 210 310 246 322 Q 319 346 453 367 Q 463 368 477 369 L 531 375 Z","M 472 -11 Q 478 -39 485 -49 Q 491 -56 499 -54 Q 514 -45 523 20 Q 535 123 532 224 Q 529 267 531 375 L 531 410 Q 531 480 534 568 L 534 604 Q 534 671 551 757 Q 555 776 539 787 Q 505 811 487 814 Q 474 820 456 810 Q 446 801 454 789 Q 484 741 484 647 Q 483 622 483 593 L 482 559 Q 481 489 478 405 L 477 369 Q 464 71 472 -11 Z","M 739 695 Q 764 670 790 642 Q 802 629 817 628 Q 827 628 833 641 Q 837 654 831 684 Q 825 711 737 741 Q 722 745 716 743 Q 712 739 712 727 Q 715 717 739 695 Z"],"medians":[[[304,560],[359,556],[525,583],[628,609],[660,605],[699,574],[666,457],[660,443],[635,424]],[[165,353],[233,345],[431,384],[705,407],[789,411],[818,398],[841,362],[789,196],[760,135],[739,118],[641,168]],[[465,799],[499,773],[511,756],[512,738],[495,-44]],[[721,737],[797,680],[816,646]]],"radStrokes":[2]},"门":{"strokes":["M 299 746 Q 359 655 388 651 Q 404 647 415 669 Q 419 685 409 711 Q 399 733 371 747 Q 328 774 308 779 Q 296 783 294 768 Q 291 758 299 746 Z","M 180 682 Q 205 622 204 550 Q 205 277 161 146 Q 139 83 178 38 Q 191 22 203 38 Q 242 80 244 243 Q 250 564 267 644 Q 270 665 251 676 Q 226 698 194 708 Q 184 711 176 701 Q 172 694 180 682 Z","M 519 749 Q 500 750 505 738 Q 512 725 537 712 Q 553 702 618 719 Q 732 755 754 717 Q 761 698 765 648 Q 783 405 769 128 Q 768 88 753 76 Q 738 66 666 85 Q 650 89 650 79 Q 651 72 664 64 Q 728 16 762 -21 Q 784 -42 797 -39 Q 810 -36 822 -6 Q 838 40 837 110 Q 819 498 822 642 Q 822 685 835 709 Q 848 733 836 745 Q 826 761 775 787 Q 754 797 689 779 Q 598 758 519 749 Z"],"medians":[[[304,770],[373,704],[393,669]],[[187,695],[219,664],[230,646],[231,631],[219,280],[190,93],[191,44]],[[514,741],[543,732],[570,732],[685,757],[739,761],[769,753],[793,731],[796,721],[801,86],[780,33],[725,47],[658,79]]]},"买":{"strokes":["M 303 652 Q 432 691 628 711 Q 665 715 679 713 Q 697 700 694 692 Q 694 691 661 607 Q 654 594 661 589 Q 668 585 686 598 Q 743 641 791 657 Q 831 673 829 682 Q 828 692 752 746 Q 730 762 651 749 Q 528 733 347 705 Q 298 698 248 692 Q 214 689 235 671 Q 268 643 303 652 Z","M 337 580 Q 388 517 416 516 Q 429 515 436 535 Q 437 548 427 570 Q 417 585 393 592 Q 356 607 341 609 Q 331 610 331 598 Q 330 589 337 580 Z","M 295 450 Q 323 428 351 399 Q 364 386 381 387 Q 391 387 397 401 Q 401 416 392 445 Q 386 464 355 479 Q 279 504 268 499 Q 264 495 264 482 Q 268 472 295 450 Z","M 538 311 Q 613 318 832 318 Q 854 318 859 328 Q 866 341 847 356 Q 792 398 748 390 Q 670 374 547 354 L 487 345 Q 345 329 182 308 Q 158 307 176 287 Q 192 272 211 266 Q 235 259 253 265 Q 352 290 463 303 Q 470 304 479 305 L 538 311 Z","M 531 287 Q 534 299 538 311 L 547 354 Q 547 414 572 539 Q 576 563 587 588 Q 594 601 584 609 Q 565 628 525 646 Q 501 658 482 651 Q 460 644 477 624 Q 508 590 506 556 Q 505 430 488 347 Q 487 346 487 345 L 479 305 Q 440 167 304 88 Q 261 64 197 35 Q 182 31 179 26 Q 173 20 190 16 Q 208 15 271 31 Q 317 41 384 79 Q 435 107 466 148 Q 500 191 522 257 L 531 287 Z","M 522 257 Q 622 160 740 22 Q 756 0 771 -6 Q 781 -7 789 3 Q 802 16 792 63 Q 779 141 531 287 C 505 302 501 278 522 257 Z"],"medians":[[[240,682],[263,674],[293,674],[538,718],[684,734],[724,718],[743,691],[666,596]],[[343,597],[404,553],[415,536]],[[272,493],[347,448],[379,405]],[[178,298],[234,288],[410,317],[765,355],[845,335]],[[484,637],[520,616],[543,582],[518,353],[503,287],[475,216],[430,151],[364,96],[295,59],[186,23]],[[540,276],[541,262],[654,169],[734,90],[762,47],[773,9]]]},"车":{"strokes":["M 452 611 Q 558 627 670 641 Q 737 651 748 660 Q 758 667 754 678 Q 747 693 715 703 Q 681 713 647 702 Q 569 680 486 666 Q 482 666 477 664 L 424 657 Q 357 651 286 648 Q 244 645 273 624 Q 318 591 384 603 Q 391 604 401 605 L 452 611 Z","M 491 421 Q 433 414 370 405 Q 354 404 352 407 Q 351 410 358 423 Q 394 490 452 611 L 477 664 Q 510 742 539 762 Q 558 775 548 788 Q 497 842 471 841 Q 461 841 466 818 Q 473 776 424 657 L 401 605 Q 340 461 286 417 Q 264 401 276 352 Q 280 336 298 342 Q 370 366 492 379 L 538 385 Q 580 394 712 400 Q 754 401 756 414 Q 757 429 728 447 Q 704 462 638 447 Q 593 438 539 428 L 491 421 Z","M 491 255 Q 460 255 287 234 Q 220 224 117 224 Q 102 224 100 212 Q 100 199 120 183 Q 138 170 172 156 Q 184 152 203 160 Q 219 166 292 177 Q 380 196 489 205 L 538 209 Q 754 227 853 215 Q 910 215 914 217 Q 914 218 915 218 Q 924 233 911 246 Q 833 316 770 291 Q 709 282 538 260 L 491 255 Z","M 539 428 Q 540 461 544 480 Q 547 492 539 498 Q 515 519 496 528 Q 483 532 474 524 Q 468 520 476 510 Q 485 495 491 421 L 492 379 Q 493 330 492 268 Q 491 262 491 255 L 489 205 Q 480 69 474 51 Q 465 12 500 -39 Q 512 -58 520 -62 Q 532 -63 537 -50 Q 549 -17 545 13 Q 541 116 538 209 L 538 260 Q 538 323 538 385 L 539 428 Z"],"medians":[[[276,638],[346,625],[471,638],[681,676],[741,672]],[[474,831],[494,802],[501,777],[414,579],[325,415],[318,388],[364,382],[672,426],[707,427],[745,417]],[[113,210],[181,190],[372,219],[796,258],[872,243],[901,232],[911,221]],[[483,518],[514,480],[516,268],[508,32],[523,-50]]]},"心":{"strokes":["M 171 459 Q 147 381 112 311 Q 91 269 117 230 Q 129 209 152 227 Q 177 249 190 289 Q 211 344 208 392 Q 211 432 199 462 Q 192 472 185 472 Q 175 469 171 459 Z","M 863 228 Q 859 243 834 262 Q 797 290 698 391 Q 691 398 685 398 Q 682 397 684 389 Q 708 338 732 281 Q 742 257 728 241 Q 689 208 550 226 Q 441 244 397 323 Q 370 377 355 435 Q 348 463 324 476 Q 306 486 299 478 Q 295 474 302 454 Q 312 429 335 363 Q 372 224 476 178 Q 495 171 521 163 Q 710 115 851 212 Q 866 221 863 228 Z","M 441 617 Q 475 578 511 531 Q 524 515 541 513 Q 553 512 561 525 Q 568 541 564 574 Q 560 619 444 670 Q 428 677 420 675 Q 414 672 414 658 Q 415 645 441 617 Z","M 760 585 Q 814 536 877 465 Q 896 441 914 437 Q 924 436 933 447 Q 948 463 932 514 Q 922 563 840 592 Q 789 613 761 621 Q 751 627 748 612 Q 747 596 760 585 Z"],"medians":[[[185,462],[176,372],[133,236]],[[306,473],[333,435],[369,327],[400,274],[429,244],[471,215],[538,193],[634,183],[693,187],[748,205],[784,234],[773,267],[691,393]],[[425,667],[520,581],[542,534]],[[761,607],[838,558],[886,518],[915,457]]]}}
+const words={人:'rén · человек',大:'dà · большой',小:'xiǎo · маленький',山:'shān · гора',火:'huǒ · огонь',水:'shuǐ · вода',日:'rì · день',月:'yuè · месяц',早:'zǎo · рано',午:'wǔ · полдень',天:'tiān · небо',木:'mù · дерево',中:'zhōng · середина',书:'shū · книга',门:'mén · дверь',买:'mǎi · покупать',车:'chē · машина',心:'xīn · сердце'}
+let lastGlyph,oldNav,hideSeal,bag=[]
+function ink(k){
+ const stamp=$('.ink')
+ if(!bag.length){bag=Object.keys(glyphs);for(let n=bag.length-1;n>0;n--){const j=Math.floor(Math.random()*(n+1));[bag[n],bag[j]]=[bag[j],bag[n]]}if(bag.at(-1)===lastGlyph)bag.unshift(bag.pop())}
+ k=k||bag.pop()
+ lastGlyph=k
+ const g=glyphs[k],speed=1000/g.strokes.length
+ stamp.innerHTML='<div class="stone"><svg viewBox="-35 -35 1094 1094"><g transform="translate(0 895) scale(1 -1)">'+g.strokes.map((d,i)=>'<clipPath id="brush'+i+'"><path d="'+d+'"/></clipPath><path d="'+d+'" fill="#fff5df" opacity=".14"/><path d="M'+g.medians[i].join(' L')+'" stroke="#fff5df" fill="none" stroke-width="190" stroke-linecap="round" clip-path="url(#brush'+i+')" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" style="animation:writeInk '+speed+'ms linear '+(i*speed+110)+'ms both"/>').join('')+'</g></svg></div><b>'+words[k]+'</b>'
+ stamp.hidden=false
+ clearTimeout(hideSeal)
+ stamp.getAnimations().forEach(x=>x.cancel())
+ stamp.animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none',offset:.08},{opacity:1,offset:.87},{opacity:0}],{duration:1890,fill:'forwards'})
+ hideSeal=setTimeout(()=>stamp.hidden=true,1900)
+ $('#brand b').textContent=k;$('#brand b').setAttribute('aria-label',words[k]+'. Следующая печать')
+}
+function transitionSection(move=false){
+ if(!$('.ink')){
+ const stamp=document.createElement('div')
+ stamp.className='ink';stamp.hidden=true;ui.append(stamp)
+ const badge=$('#brand b')
+ badge.setAttribute('role','button');badge.tabIndex=0;badge.title='Написать новый иероглиф';badge.setAttribute('aria-label',badge.title)
+ badge.onclick=e=>{e.preventDefault();e.stopPropagation();if(animated)ink();else badge.textContent=Object.keys(glyphs)[Math.floor(Math.random()*6)]}
+ badge.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();badge.click()}}
+ const dismiss=()=>{stamp.hidden=true;clearTimeout(hideSeal)}
+ window.addEventListener('pointerdown',dismiss,true);window.addEventListener('keydown',dismiss,true)
+ if(animated&&!location.hash&&(()=>{try{const key=s+':welcome';if(sessionStorage.getItem(key))return false;sessionStorage.setItem(key,'1')}catch{}return true})())ink()
+ }
+ const active=$('nav a[aria-current=page]')
+ if(move)document.querySelector('student-desk').shadowRoot.querySelector('.ink').hidden=true
+ if(move&&animated){
+ const diff=active&&oldNav?active.getBoundingClientRect().top-oldNav.getBoundingClientRect().top:0
+ $('main').animate([{opacity:.32,transform:'translateY('+(diff<0?-13:13)+'px)'},{opacity:1,transform:'none'}],{duration:340,easing:'cubic-bezier(.18,.7,.25,1)'})
+ if(active&&oldNav){const a=active.getBoundingClientRect(),b=oldNav.getBoundingClientRect()
+ active.animate([{transform:'translate('+(b.left-a.left)+'px,'+(b.top-a.top)+'px)'},{transform:'none'}],{duration:320,easing:'ease-out',pseudoElement:'::before'})}
+ }
+ oldNav=active
+}
+function familyUI(){
+ const main=$('main'),g=main.querySelector('.greeting'),pair=main.querySelector('.pair')
+ if(!pair)return
+ const topics={askarchinese:['Заказ для команды','Распознать две цифры на слух','Спросите, какие две цифры назвал агент. Затем поменяйтесь ролями.','Один, затем ноль. В номере единица может звучать как yāo.'],katya:['День двух подруг','Отличить подъём от завтрака','Попросите Катю назвать время подъёма Кэ-кэ. Пусть покажет его на часах.','Первое время — подъём. Второе — завтрак.'],lera:['В аптеке','Услышать, где находится девочка','Попросите Леру объяснить, где сейчас Сяоюй и где её ждут.','Сяоюй в библиотеке, бабушка у школьных ворот. 不在 означает, что девочки там нет.']}[s]
+ const i=s==='lera'?2:0,q=scenes[i],box=document.createElement('section')
+ box.className='review'
+ const nav=['Урок','Вместе','Результаты','Расписание']
+ box.innerHTML='<div class="switcher">'+nav.map(t=>'<button>'+t+'</button>').join('')+'</div><div class="spread"><div class="letter"><small>Игорь · '+fmt(date(last[0]))+'</small><h2>'+(current?topics[0]:last[1])+'</h2><p>'+summary+'</p><strong>На повторение дома</strong><p>'+topics[1]+'.</p><button class="cta" id="tryIt">Попробовать вместе '+icon('go')+'</button></div><div class="sample"><small>Пример из разминки</small><div lang="zh">'+q[2]+'</div><p>'+q[3]+'</p><button data-sample>'+icon('sound')+' Слушать</button></div></div><div class="joint"><small>Семейная практика · 1 минута</small><h2>'+topics[1]+'</h2><p>'+topics[2]+'</p><button class="cta" data-sample>'+icon('sound')+' Включить запись</button><details><summary>Посмотреть ответ и объяснение</summary><p>'+q[2]+'<br>'+q[3]+'</p><b>'+titleOf(q[4])+'</b><p>'+topics[3]+'</p></details><a href="#home" class="more">Пройти разминку</a></div><div class="proof"></div><div class="familyDates"></div>'
+ const panes=[...box.children].slice(1),buttons=[...box.querySelectorAll('.switcher button')]
+ const old=[...main.children].filter(x=>x!==pair&&x!==g)
+ panes[2].append(...old)
+ panes[3].append(pair.children[1])
+ panes[3].insertAdjacentHTML('beforeend','<a class="more" href="#dates">Открыть календарь →</a>')
+ panes[2].append(pair.querySelector('a'))
+ pair.remove();main.append(box)
+ function select(j){audio.pause();buttons.forEach((b,k)=>{b.setAttribute('aria-pressed',j===k);panes[k].hidden=k!==j});if(animated)panes[j].animate([{opacity:.2,transform:'translateX(10px)'},{opacity:1,transform:'none'}],270)}
+ buttons.forEach((b,j)=>b.onclick=()=>select(j))
+ box.querySelector('#tryIt').onclick=()=>select(1)
+ box.querySelectorAll('[data-sample]').forEach(b=>b.onclick=()=>{audio.src='lessons/media/'+q[0]+'.mp3';audio.playbackRate=1;audio.play().catch(()=>b.textContent='Запись недоступна')})
+ familyExtras(panes);select(0)
+}
+
 function route(scroll){
  const hash=location.hash
  render()
+ transitionSection(scroll)
  document.body.classList.add('fresh')
  document.documentElement.classList.remove('opening-desk')
  if(scroll)$('main').focus({preventScroll:true})
