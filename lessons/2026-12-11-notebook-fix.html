@@ -481,6 +481,7 @@
     document.getElementById('next-spread').hidden = state.spread === TABS.length - 1;
     document.getElementById('spread-pos').textContent = `Разворот ${state.spread + 1} из ${TABS.length}`;
     const complete = count === TOTAL_ITEMS;
+    if(complete)try{localStorage.setItem('chinese-dashboard:lera:2026-12-11-notebook-fix:task-notebook-fix','true')}catch{}
     document.getElementById('final-heading').textContent = complete ? 'Все пункты разобраны, Лера!' : 'Работа над ошибками';
     document.getElementById('final-summary').textContent = complete
       ? 'Ты разобрала 姓名 и 名字, порядок слов с 的, написание 姓 в одной клетке и фразу с 等她.'
@@ -522,7 +523,7 @@
 
   document.getElementById('reset-btn').addEventListener('click', () => {
     if (!window.confirm('Начать заново и сбросить прогресс в тетрадке?')) return;
-    localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem(STORAGE_KEY);localStorage.setItem('chinese-dashboard:lera:2026-12-11-notebook-fix:task-notebook-fix','false');
     location.reload();
   });
 
