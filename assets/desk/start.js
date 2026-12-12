@@ -478,22 +478,128 @@ function celebrate(reason,force=false){
  celebrate.timer=setTimeout(()=>{notice.hidden=true},4800)
 }
 
+const theme={
+ askarchinese:['На связи агент','Собери номер из трёх пар. В каждой записи звучат две цифры.','Принять звонок','Номер собран','Назови весь номер. В телефоне единица звучит как yāo.','Клуб Аскара','Код'],
+ katya:['Дневники подруг','Восстанови дневник по голосовым. Слушай, кто что делает и когда.','Включить дневник','Дневник восстановлен','Сравни утро девочек и расскажи о своём.','Студия Кати','Дневник'],
+ lera:['Где искать Сяоюй?','Сообщения приходят одно за другим. Отметь, как меняется маршрут.','Получить улику','Маршрут восстановлен','Объясни бабушке, где теперь девочка и где её ждать.','Бюро Леры','Улика']
+}[s]
+const scenes={
+askarchinese:[
+ ['transfer-world/audio/tile-42','Первые две цифры','幺、零','yāo, líng','10','01','16','幺 — это 1, 零 — это 0.'],
+ ['transfer-world/audio/tile-40','Середина номера','一、六','yī, liù','16','61','10','Первый звук — yī, второй — liù.'],
+ ['transfer-world/audio/tile-41','Последняя пара','零、幺','líng, yāo','01','10','06','Сначала ноль. Слушай, что идёт за ним.']],
+katya:[
+ ['diary-dec06/keke-am','Когда Кэ-кэ встаёт?','早上六点起床，六点半吃早饭。','Zǎoshang liù diǎn qǐchuáng, liù diǎn bàn chī zǎofàn.','06:00','06:30','08:30','起床 — вставать. Второе время относится к завтраку.'],
+ ['diary-dec06/xiaoyu-am','Когда встаёт Сяоюй?','早上八点半起床，九点吃早饭。','Zǎoshang bā diǎn bàn qǐchuáng, jiǔ diǎn chī zǎofàn.','08:30','08:00','09:00','Полчаса передаёт слово 半 bàn.'],
+ ['diary-dec06/xiaoyu-noon','Когда Сяоюй обедает?','中午十二点半吃午饭。','Zhōngwǔ shí’èr diǎn bàn chī wǔfàn.','12:30','12:00','13:00','Слушай, есть ли 半 после 点.']],
+lera:[
+ ['notebook-fix/s-jiaoshi','Где девочка в начале?','她现在在教室。','Tā xiànzài zài jiàoshì.','教室','图书馆','校门口','Слушай слово после второго zài.'],
+ ['notebook-fix/s-dengta','Где ждёт бабушка?','她奶奶在校门口等她。','Tā nǎinai zài xiàoménkǒu děng tā.','校门口','教室','图书馆','Место названо перед 等她 — ждёт её.'],
+ ['notebook-fix/s-library','Куда ушла Сяоюй?','她现在不在教室，在图书馆。她奶奶还在校门口等她。','Tā xiànzài bú zài jiàoshì, zài túshūguǎn. Tā nǎinai hái zài xiàoménkǒu děng tā.','图书馆','校门口','教室','不在 отрицает первое место. Бабушка остаётся у ворот.']]
+}[s]
+const sceneKey=s+':listening-room:dec12'
+const getScene=()=>{const v=safeJSON(read(sceneKey));return Array.isArray(v.steps)&&v.steps.length===3?v:{steps:[{},{},{}],current:0}}
+const places={'教室':'класс','校门口':'школьные ворота','图书馆':'библиотека'}
+const titleOf=v=>places[v]||v
+function soundTrace(){
+ const a=getScene()
+ return '<section class="trace"><h2>Как '+name+' слушает китайский</h2><p>'+theme[1]+'</p>'+(!a.steps.some(v=>v.first)?'<p>Пока нет ответов в этом браузере. Попробуйте вместе на главной.</p>':'')+a.steps.map((v,i)=>!v.first?'':'<div><button data-replay="'+i+'" aria-label="Слушать задание '+(i+1)+'">'+icon('sound')+'</button><div><strong>'+scenes[i][1]+'</strong><p>'+nice(v.time)+'<br>Первый ответ — '+escape(titleOf(v.first))+(v.hintFirst?' с подсказкой':'')+'. '+(v.first===scenes[i][4]?'Верно.':v.ok?'После исправления — '+titleOf(scenes[i][4])+'.':'Пока в работе.')+(v.hint&&!v.hintFirst?' После ответа появилась подсказка.':'')+'</p></div></div>').join('')+'<a class="more" href="#home">Открыть разминку</a></section>'
+}
+function room(hero){
+ const schedule='<a class="appointment" href="#dates">'+(next?'<strong>'+fmt(date(next[0]))+'</strong> '+clock:'Расписание')+icon('right')+'</a>'
+ return '<div class="opening"><div><h1>Привет, '+name+'!</h1></div>'+schedule+'</div><div class="theatre">'+hero+'<div class="console"></div></div><div class="after"></div>'
+}
+function runScene(){
+ const shell=$('.theatre'),copy=$('.hero .copy'),dock=$('.console'),a=getScene()
+ const direct=copy.querySelector('a').cloneNode(true)
+ const taskTitle=copy.querySelector('h2').textContent
+ const short=copy.querySelector('.tag').textContent
+ const original=copy.innerHTML
+ const live=next&&Date.now()>=startOf(next[0])-900000
+ $('.after').innerHTML='<div><small>'+escape(short)+'</small><h2>'+escape(taskTitle)+'</h2></div>'
+ $('.after').append(direct)
+ const hwLink=document.createElement('a');hwLink.href='#homework';hwLink.className='checktask';hwLink.textContent='Отметить домашку'
+ $('.after div').append(hwLink)
+ let seq=0
+ const reveal=()=>requestAnimationFrame(()=>{if(dock.getBoundingClientRect().bottom>innerHeight-90)dock.scrollIntoView({block:'end'})})
+ const save=()=>{try{localStorage.setItem(sceneKey,JSON.stringify(a))}catch{$('.result').textContent='Браузер не сохраняет ответы. Можно продолжить здесь.'}}
+ function play(i,rate=1){
+ reveal();const id=++seq
+ audio.pause();audio.src='lessons/media/'+scenes[i][0]+'.mp3'
+ audio.playbackRate=rate
+ audio.onplaying=()=>{if(id===seq){shell.classList.add('onair')}}
+ audio.onended=()=>{shell.classList.remove('onair')}
+ audio.play().catch(()=>{if(id!==seq||!$('.result'))return;shell.classList.remove('onair');$('.result').textContent='Проверь звук или открой текст.'})
+ }
+ function display(){
+ const i=a.current,v=a.steps[i],q=scenes[i],finished=a.steps.every(k=>k.ok),choices=q.slice(4,7)
+ const active=a.started&&!finished
+ const done=a.steps.filter(k=>k.ok).length
+ const reel='<div class="reel">'+a.steps.map((k,j)=>'<button data-part="'+j+'" '+(k.ok?'':'disabled')+' class="'+(k.ok?'got':active&&i===j?'now':'')+'">'+(k.ok?escape(scenes[j][4]):s==='askarchinese'?'••':s==='katya'?['Кэ-кэ','Сяоюй','Обед'][j]:['Школа','Бабушка','Сяоюй'][j])+'</button>').join('')+'</div>'
+ const tag=finished?'Разминка пройдена':active?theme[6]+' '+(i+1)+' из 3':'Разминка на слух'
+ const text=finished?theme[4]:active?(v.ok?q[2]:s==='askarchinese'?'Введи цифры на клавиатуре телефона.':s==='katya'?'Меняй время по полчаса кнопками − и +.':'Послушай и выбери место.'):theme[1]
+ copy.innerHTML=live?original:'<span class="tag">'+tag+'</span><h2>'+(finished?theme[3]:active?q[1]:theme[0])+'</h2><p>'+escape(text)+'</p>'+(finished?'<a class="cta" href="#voice">Записать ответ</a>':'<button id="listenNow" class="cta">'+icon(active?'sound':'play')+(active?'Слушать ещё':theme[2])+'</button>')
+ if(live){$('.after').hidden=true;dock.innerHTML='<a class="more" href="#homework">К домашней работе</a>';return}
+ let controls=''
+ if(active&&!v.ok){
+ if(s==='askarchinese')controls='<div class="dial">'+[1,2,3,4,5,6,7,8,9,0].map(n=>'<button data-digit="'+n+'">'+n+'</button>').join('')+'<button id="erase" aria-label="Стереть цифру">⌫</button></div>'
+ else if(s==='katya')controls='<div class="clockwork"><button data-shift="-30" aria-label="Назад на полчаса">−</button><output></output><button data-shift="30" aria-label="Вперёд на полчаса">+</button><button id="verify">Проверить</button></div>'
+ else controls='<div class="building">'+['教室','图书馆','校门口'].map(x=>'<button data-place="'+x+'"><span lang="zh">'+x+'</span><small>'+places[x]+'</small></button>').join('')+'</div>'
+ }
+ dock.innerHTML='<div class="consoleTop">'+reel+(finished?'<button id="retry">Ещё раз</button>':active?'<div class="actions"><button id="slow">Медленно</button><button id="help">Подсказка</button></div>':'<span>3 шага</span>')+'</div>'+controls+'<div class="result" role="status"></div>'
+ const status=$('.result')
+ const note=()=>{status.textContent=q[2]+' '+q[3]+' '+q[7]}
+ if(active&&v.hint&&!v.ok)note()
+ if(active&&v.ok){status.innerHTML='<span>'+q[3]+'</span><button id="moreStep">Дальше</button>'}
+ if(finished)status.textContent='Нажми на любой из трёх ответов, чтобы переслушать его.'
+ if($('#listenNow'))$('#listenNow').onclick=()=>{if(!a.started){a.started=true;display();save();dock.scrollIntoView({block:'nearest'})}play(i)}
+ if($('#moreStep'))$('#moreStep').onclick=()=>{a.current++;display();save();play(a.current)}
+ if($('#slow'))$('#slow').onclick=()=>play(i,.74)
+ if($('#help'))$('#help').onclick=()=>{v.hint=true;note();save();reveal()}
+ if($('#retry'))$('#retry').onclick=()=>{if(confirm('Начать заново? В семейном обзоре останутся только ответы новой попытки.')){a.steps=[{},{},{}];a.current=0;display();save();play(0)}}
+ ui.querySelectorAll('[data-part]').forEach(b=>b.onclick=()=>play(+b.dataset.part))
+ function answer(x){
+ if(!v.first){v.first=x;v.time=Date.now();v.hintFirst=!!v.hint}
+ if(x===q[4]){
+ v.ok=true
+ if(i===2){celebrate(theme[3],true)}
+ display()
+ }else{status.textContent='Попробуй ещё раз. '+q[7];v.hint=true}
+ save();reveal()
+ }
+ let typed=''
+ const type=x=>{typed=x;$('.now').textContent=typed.padEnd(2,'•');if(typed.length===2){answer(typed);typed='';if(!v.ok)$('.now').textContent='••'}}
+ ui.querySelectorAll('[data-digit]').forEach(b=>b.onclick=()=>type(typed+b.dataset.digit))
+ if($('#erase'))$('#erase').onclick=()=>type(typed.slice(0,-1))
+ if($('#verify')){
+ let minutes=[390,540,720][i]
+ const update=()=>{$('.clockwork output').textContent=String(Math.floor(minutes/60)).padStart(2,'0')+':'+String(minutes%60).padStart(2,'0')}
+ update()
+ ui.querySelectorAll('[data-shift]').forEach(b=>b.onclick=()=>{minutes=(minutes+Number(b.dataset.shift)+1440)%1440;update()})
+ $('#verify').onclick=()=>answer($('.clockwork output').textContent)
+ }
+ ui.querySelectorAll('[data-place]').forEach(b=>b.onclick=()=>answer(b.dataset.place))
+ }
+ display()
+ cleanup=()=>{seq++;audio.onplaying=null;audio.onended=null;audio.pause()}
+}
+
 function render(){
  cleanup();cleanup=()=>{}
 
  audio.pause();audio.currentTime=0;audio.src=clip?'lessons/media/'+clip+'.mp3':assets+'listen.mp3'
  const page=Object.hasOwn(pageNames,location.hash)?pageNames[location.hash]:0
  const done=[...document.querySelectorAll('.task-check:not([data-optional=true])')].every(b=>b.checked),st=stats()
- ui.querySelectorAll('nav a').forEach((a,i)=>a.setAttribute('aria-current',i===page?'page':'false'))
+ ui.querySelectorAll('nav a').forEach((a,i)=>a.setAttribute('aria-current',a.hash===(['#home','#dates','#family','#family','#homework','#trainers','#progress','#voice'][page])?'page':'false'))
  const cal='<section class="cal"></section>',hero=heroView(done)
   const toolbox='<div class="row tools"><h2>'+(s==='askarchinese'?'Мой клуб':'Мои занятия')+'</h2><a href="'+base+'#trainers">Все материалы '+icon('right')+'</a></div><div class="cards">'+cards.map(([t,h,u],i)=>'<a href="'+base+u+'"><img width="92" height="84" src="'+assets+(i+1)+'.webp" alt=""><div><small>'+h+'</small><strong>'+t+'</strong></div>'+icon('right')+'</a>').join('')+'</div>'
   const family='<div class="pair"><article><small>Игорь, преподаватель / '+fmt(date(last[0]))+'</small><h2>Что получилось</h2><p>'+summary+'</p><h2>Как помочь дома</h2><p>'+tip+'</p><a class="more" href="'+base+'#parents">Полный отчёт и журнал '+icon('right')+'</a></article><article><h2>Абонемент №'+d.subscription+'</h2><div class="ring" style="--pct:'+count*10+'%"><div><b>'+count+' / 10</b>проведено</div></div><strong>Остаток по журналу — '+(10-count)+(plural(10-count))+'</strong><p>'+(next?'Ближайший урок '+fmt(date(next[0]))+'<br>'+clock:'Дата уточняется')+'</p></article></div>'
  const greet='<div class="row greeting"><h1>'+['Привет, '+name+'!','Расписание','Родителям'][page]+'</h1>'+(page===1?'<button id="nearest">К ближайшему уроку</button>':'<span>'+(page===2?name:fmt(now,{weekday:'long',day:'numeric',month:'long'}))+'</span>')+'</div>'
  const quick='<div class="quick"><a data-symbol="习" href="#homework">'+(done?'Домашка отмечена':'Моя домашка')+'</a><a data-symbol="说" href="#voice">Мой голос</a><a data-symbol="学" href="#progress">Мой прогресс</a><a data-symbol="书" href="#trainers">Материалы</a></div>'
- $('main').innerHTML=page>2?screen(page,done,st)+navigation:greet+(page===2?family+reportView()+brief(st,done)+familyGame()+chart(st):'<div class="pair">'+(page?'<article id="agenda"></article>':hero)+cal+'</div>'+(page?'<p class="note">Зелёные даты — проведённые уроки. Точки — план. Зачёркнутые даты — отмены и переносы.</p>'+meetings()+'':quick+toolbox+mapView()))
- if(page<2)calendar()
+ $('main').innerHTML=!page?room(hero)+toolbox+mapView():page>2?screen(page,done,st)+navigation:greet+(page===2?family+soundTrace()+reportView()+brief(st,done)+familyGame()+chart(st):'<div class="pair">'+(page?'<article id="agenda"></article>':hero)+cal+'</div>'+(page?'<p class="note">Зелёные даты — проведённые уроки. Точки — план. Зачёркнутые даты — отмены и переносы.</p>'+meetings()+'':quick+toolbox+mapView()))
+ if(page===1)calendar()
  if(page===1&&location.hash==='#dates'&&next&&!events.some(e=>e[0]===sel)){sel=next[0];month=date(sel);month.setDate(1);calendar()}
- if(page===2){wireGame();monthPanel(st)}
+ if(page===2){wireGame();monthPanel(st);ui.querySelectorAll('[data-replay]').forEach(b=>b.onclick=()=>{audio.src='lessons/media/'+scenes[+b.dataset.replay][0]+'.mp3';audio.playbackRate=1;audio.play().catch(()=>b.title='Повтори попытку')})}
  if(page===5)wireLibrary()
  if(page===3)$('nav a[href="#family"]').setAttribute('aria-current','page')
  if(page===6){bindMap();branches(st)}
@@ -516,9 +622,9 @@ function render(){
  $('.hero').insertAdjacentHTML('beforeend','<div class="weather" aria-hidden="true"></div>')
  weather()
  bindMap()
- const btn=$('#say')
- btn.onclick=()=>{audio.currentTime=0;audio.play().catch(()=>btn.title='Не удалось включить звук');btn.classList.add('speaking');btn.querySelector('span').textContent=py+' — '+ru}
- audio.onended=()=>btn.classList.remove('speaking')
+ runScene();const btn=$('#say')
+ btn.onclick=()=>{audio.pause();audio.src=clip?'lessons/media/'+clip+'.mp3':assets+'listen.mp3';audio.playbackRate=1;audio.currentTime=0;audio.play().catch(()=>btn.title='Не удалось включить звук');btn.classList.add('speaking');btn.querySelector('span').textContent=py+' — '+ru}
+ audio.onended=()=>{btn.classList.remove('speaking');$('.theatre')?.classList.remove('onair')}
  }
  observer?.disconnect()
  if(window.IntersectionObserver){
@@ -532,10 +638,18 @@ mode.textContent='body.fresh{display:block!important;background:#f5f6f8!importan
 mode.textContent+='student-desk #homework,student-desk #parents,student-desk #progress,student-desk #subscription-history{width:100%;max-width:100%;min-width:0;box-sizing:border-box;overflow-wrap:anywhere} student-desk .card{border-radius:22px;box-shadow:0 6px 26px #15273a09} student-desk #parents .legacy{max-width:100%;overflow:auto} student-desk .table-scroll{overflow:auto} student-desk .btn{white-space:normal} student-desk #homework{margin:0} student-desk .voice-settings select{max-width:100%}'
 document.head.append(mode)
 const css=document.createElement('link')
-css.rel='stylesheet';css.href=assets+'desk.css?v=15'
+css.rel='stylesheet';css.href=assets+'desk.css?v=16'
 const panel=document.createElement('div')
 panel.className='desk'
 panel.innerHTML='<a class="skipDesk" href="#content">К содержанию</a><header><div class="wrap"><a id="brand" href="#home"><b lang="zh">中</b>Мой китайский</a><nav><a href="#home">Главная</a><a href="#dates">Календарь</a><a href="#family">Родителям</a></nav><button id="avatar" aria-label="Подсказка от друга">'+companion()+'</button><div id="bubble" role="status" hidden></div></div></header><main id="content" class="wrap" tabindex="-1"></main><footer class="wrap"><a href="#trainers">Материалы</a><button id="motion"></button></footer>'
+const rails=[
+ ['home','Главная','Домой','M3 10L12 3L21 10V21H15V14H9V21H3Z'],
+ ['trainers','Материалы','Уроки','M3 4Q8 3 12 6Q16 3 21 4V20Q16 19 12 22Q8 19 3 20Z M12 6V22'],
+ ['voice','Мой голос','Голос','M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0Z M5 11a7 7 0 0 0 14 0 M12 18v4M9 22h6'],
+ ['progress','Мой прогресс','Путь','M4 20v-6M11 20V9M18 20V4'],
+ ['dates','Календарь','Даты','M3 5H21V21H3Z M7 3V7 M17 3V7 M3 11H21'],
+ ['family','Родителям','Семья','M12 21C-8 9 6 -1 12 7C18 -1 32 9 12 21Z']]
+panel.querySelector('nav').innerHTML=rails.map(([u,t,label,path])=>'<a data-short="'+label+'" aria-label="'+t+'" href="#'+u+'">'+icon('left').replace('M15 5l-7 7 7 7',path)+'<span>'+t+'</span></a>').join('')
 function route(scroll){
  const hash=location.hash
  render()
