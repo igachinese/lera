@@ -150,4 +150,55 @@
   "Какое время стоит перед 就晴了?"
  ],
  "missionAction": ""
-}</script><script src="winter.js"></script></body></html>
+}</script><script src="winter.js"></script><script data-speaking-cycle>
+(()=>{
+const [id,icon,label,first,last,stem,py,example,phon,answer,finpy,task,caption,a,b,c,more]=["rain", "🌦", "Когда увидимся?", "Предложи встречу у книжного в три.", "Пойдёт дождь. Перенеси встречу к аптеке на четыре.", "我们下午…点在…门口见吧。", "Wǒmen xiàwǔ … diǎn zài … ménkǒu jiàn ba.", "我们下午三点在书店门口见吧。", "Wǒmen xiàwǔ sān diǎn zài shūdiàn ménkǒu jiàn ba.", "要下雨了，我们下午四点在药店门口见吧。", "Yào xià yǔ le, wǒmen xiàwǔ sì diǎn zài yàodiàn ménkǒu jiàn ba.", "Один называет время, второй не успевает. Найдите общее решение.", "Когда ты свободна?", "15:30", "16:00", "16:30", "Почему раньше не получается?"]
+const kid=false,tint="#534592"
+const host=document.createElement('div'),root=host.attachShadow({mode:'open'})
+host.dataset.sayRound=id;host.style.cssText='display:block;width:100%;min-width:0;grid-column:1/-1;max-width:1080px;margin:12px auto'
+const css=`<style>*{box-sizing:border-box}section{font:500 17px/1.45 system-ui,sans-serif;color:#142d34;overflow-wrap:anywhere;position:relative;background:linear-gradient(112deg,#fff 40%,color-mix(in srgb,${tint} 9%,white));border:1px solid #163a3821;border-radius:22px;padding:clamp(16px,2.4vw,27px);box-shadow:0 6px 22px #122d3908}small{color:${tint};font-size:14px;font-weight:700}strong{font-size:clamp(21px,2vw,28px);line-height:1.22;letter-spacing:-.03em;display:block;margin:7px 0 12px}p{margin:8px 0}button,summary{font:inherit;font-weight:650;font-size:16px;cursor:pointer;color:${tint};background:white;border:1px solid color-mix(in srgb,${tint} 32%,white);padding:10px 15px;min-height:44px;border-radius:14px}button:hover,summary:hover{background:#f0f5f4}button[aria-pressed=true],.go{background:${tint};color:white}.go:hover{filter:brightness(.92);background:${tint}}button:focus-visible,summary:focus-visible{outline:3px solid #db8631}div{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}details{display:inline-block;vertical-align:top;max-width:100%;margin:4px 5px 4px 0}details[open]{display:block;background:white;padding:10px;border-radius:14px}span{font-size:24px;display:block;line-height:1.5}em{display:block;color:#405866;font-style:normal}.shut{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 18px;font-size:15px}.shut button{font-size:14px}.echo{padding:10px 0;border-top:1px solid #1232;margin-top:13px}button:disabled{opacity:.6;cursor:default}@media(max-width:540px){section{font-size:16px}button,summary{padding:10px;font-size:15px}}@media print{button,details{display:none}}</style>`
+let stage=-1,folded=false,startMark='',endMark='',picked='',before=false,endHelp=false
+const responses=['Целая фраза','Часть фразы','Пока слушаю']
+function draw(){
+ const mid=stage===1,end=stage===2,mark=end?endMark:startMark
+ const heading=mid?'Игра вдвоём':end?'Финал · новая деталь':'До подсказки'
+ if(folded){root.innerHTML=css+'<section class="shut"><b>'+icon+' '+(mid?'Игра вдвоём':mark||heading)+'</b><button>Открыть снова</button></section>';root.querySelector('button').onclick=()=>{folded=false;draw()};return}
+ const core={transfer:'要 yào · заказ', 'team-breakfast':'牛奶 niúnǎi · молоко','panda-clock':'点 diǎn · час',breakfast:'吃 chī · есть',puppet:'耳朵 ěrduo · уши',parade:'两只 liǎng zhī · два · перед названием животного','press-room':'会 huì · уметь','cinema-route':'到 dào · прибыть','cinema-outfit':'穿 chuān · надеть','weather-plan':'见 jiàn · встретиться',studio:'外套 wàitào · куртка',market:'一共 yígòng · всего',picnic:'带 dài · взять',rain:'门口 ménkǒu · у входа',map:'往左 wǎng zuǒ · налево',radio:'因为 yīnwèi · потому что',counter:'换 huàn · обменять',signal:'等 děng · ждать',notebook:'现在 xiànzài · сейчас'}[id]
+ const note=mid?task:end?last:first
+ const support=end?[answer,finpy]:[example,phon]
+ root.innerHTML=css+'<section><small>'+icon+'　'+heading+'　·　'+label+'</small><strong>'+note+'</strong>'+
+ (mid?'<p>'+caption+' · выбери, не показывая партнёру.</p><div>'+[a,b,c].map((x,i)=>'<button data-pick="'+i+'">'+x+'</button>').join('')+'</div><p aria-live="polite"></p>':
+ '<p>'+(kid?'Скажи по-китайски. Можно начать с одного слова.':'Скажи по-китайски своими словами. Сначала попробуй без текста.')+'</p>')+
+ (mid?'<p>'+core+'</p>':'')+'<details><summary>Начало фразы</summary><span lang="zh">'+stem+'</span><em>'+py+'</em></details>'+
+ (!mid?'<details><summary>Сверить после ответа</summary><span lang="zh">'+support[0]+'</span><em>'+support[1]+'</em><p>Другой ответ тоже подходит, если смысл тот же.</p></details>':'')+
+ (mid?'':(mark===responses[2]||mark===responses[1]?'<p class="echo">Попробуй с одним словом · '+core+'</p>':'')+'<p>Как получилось?</p><div>'+responses.map((x,i)=>'<button data-mark="'+i+'" aria-pressed="'+(x===mark)+'">'+x+'</button>').join('')+'</div>')+
+ (end&&endMark?'<p class="echo" role="status">'+(startMark?'В начале — '+startMark.toLowerCase()+(before?' с опорой':'')+'. ':'')+'Сейчас — '+endMark.toLowerCase()+(endHelp?' с опорой':'')+'.</p><p>'+(endMark===responses[0]?more:'Скажи ещё раз с началом фразы. Теперь закрой его и повтори.')+'</p>':'')+
+ '<div><button class="go">'+(mid?'Закончить игру':end?'К итогам':'К заданиям')+'</button>'+(end?'<button id="restart">Сначала</button>':'')+'</div></section>'
+ root.querySelectorAll('details').forEach(el=>el.ontoggle=()=>{if(el.open&&!mid){if(end&&!endMark)endHelp=true;if(!end&&!startMark)before=true}})
+ root.querySelectorAll('[data-mark]').forEach(el=>el.onclick=()=>{if(end){if(endMark&&endMark!==responses[0])endHelp=true;endMark=el.textContent}else {if(startMark&&startMark!==responses[0])before=true;startMark=el.textContent;}draw();root.querySelector('[data-mark="'+el.dataset.mark+'"]').focus({preventScroll:true})})
+ root.querySelectorAll('[data-pick]').forEach(el=>el.onclick=()=>{picked=el.textContent;const row=el.parentElement;row.innerHTML='<button class="go">Проверить секрет</button>';const msg=root.querySelector('[aria-live]');msg.textContent='Скажи свою реплику. Пусть партнёр угадает деталь.';row.firstChild.onclick=()=>{msg.textContent=picked+' · '+more;row.innerHTML='<button>Другой ход</button>';row.firstChild.onclick=draw}})
+ root.querySelector('.go').onclick=()=>{folded=true;draw()}
+ if(root.querySelector('#restart'))root.querySelector('#restart').onclick=()=>{endMark='';endHelp=false;draw()}
+}
+function attach(){
+ let slots=[...document.querySelectorAll('.lesson-block,.stage[id^="stage-"],section.spread')],at=slots.findIndex(el=>!el.hidden),total=slots.length,mount=slots[at]
+ if(document.querySelector('#lesson-data')){
+ const tabs=[...document.querySelectorAll('nav button')];total=tabs.length;at=tabs.findIndex(el=>el.hasAttribute('aria-current'));mount=document.querySelector('article')
+ }else if(id==='transfer'){
+ const parts=document.querySelector('#position')?.textContent.match(/\d+/g);if(!parts||parts.length<2)return
+ at=Number(parts[0])-1;total=Number(parts[1]);mount=document.querySelector('#mission')
+ }else if(id==='press-room'){
+ const tabs=[...document.querySelectorAll('[data-step]')];total=tabs.length;at=tabs.findIndex(el=>el.hasAttribute('aria-current'));mount=document.querySelector('#lesson-play')
+ }
+ if(!mount||total<3||at<0)return
+ const k=at===0?0:at===total-1?2:at===Math.floor(total/2)?1:-1
+ if(k<0){if(host.isConnected)host.remove();return}
+ host.dataset.phase=k;if(k!==stage){stage=k;folded=false;draw()}
+ if(!mount.contains(host))mount.prepend(host)
+}
+let scheduled=false
+new MutationObserver(()=>{if(!scheduled){scheduled=true;requestAnimationFrame(()=>{scheduled=false;attach()})}}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','aria-current']})
+window.addEventListener('load',attach);attach()
+})()
+</script>
+</body></html>
