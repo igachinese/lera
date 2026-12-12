@@ -80,7 +80,7 @@ function passport(done,st){
 function mapView(){
 
  const routes=Array.from({length:10},(_,i)=>i),y=[66,39,55,33,56,72,48,66,36,51]
- return '<section id="trip" class="reveal"><div class="row tools"><h2>Путешествие по Китаю</h2><a href="#dates">Календарь '+icon('right')+'</a></div><div class="land"><div class="pan"><img src="'+assets+'china.webp" alt="Панорама Китая" loading="lazy"><svg viewBox="0 0 1000 100" preserveAspectRatio="none"><polyline points="'+routes.map(i=>(50+i*100)+','+y[i]).join(' ')+'"/></svg>'+routes.map(i=>'<button data-stop="'+i+'" style="left:'+(5+10*i)+'%;top:'+y[i]+'%">'+(i+1)+'</button>').join('')+'</div></div><div class="stage"><div><strong id="place"></strong><p id="topic" aria-live="polite"></p></div><div id="trips"></div></div><small>Игровой маршрут по записям календаря. Один проведённый урок открывает одну остановку. Проведи по карте в сторону, чтобы увидеть весь путь.</small></section>'
+ return '<section id="trip" class="reveal"><div class="row tools"><h2>Путешествие по Китаю</h2><a href="#dates">Календарь '+icon('right')+'</a></div><div class="land"><div class="pan"><img width="2172" height="724" src="'+assets+'china.webp" alt="Панорама Китая" loading="lazy"><svg viewBox="0 0 1000 100" preserveAspectRatio="none"><polyline points="'+routes.map(i=>(50+i*100)+','+y[i]).join(' ')+'"/></svg>'+routes.map(i=>'<button data-stop="'+i+'" style="left:'+(5+10*i)+'%;top:'+y[i]+'%">'+(i+1)+'</button>').join('')+'</div></div><div class="stage"><div><strong id="place"></strong><p id="topic" aria-live="polite"></p></div><div id="trips"></div></div><small>Игровой маршрут по записям календаря. Один проведённый урок открывает одну остановку. Проведи по карте в сторону, чтобы увидеть весь путь.</small></section>'
 }
 function bindMap(){
  let current=Math.floor((completed.length-1)/10)
@@ -113,7 +113,7 @@ function heroView(done){
  if(done)[tag,h,p,u,b]=['Задание отмечено','Отличная работа!','Хочешь ещё раз пройти сложные слова?','trainer.html','Повторить слова']
  if(assigned&&next[0]===today&&!soon)[tag,h,p,u,b]=['Сегодня / '+d.duration+' минут',cards[0][0],clock,cards[0][2],'Открыть урок']
  if(soon)[tag,h,p,u,b]=['Встреча с Игорем','Пора на урок',clock,zoom||'#zoom-instructions',zoom?'Войти в Zoom':'Как подключиться']
- const art='<img class="art" src="'+(winter?assets+'winter.webp':'assets/dashboard-hero.webp')+'" alt="">'
+ const art='<img class="art" fetchpriority="high" width="1020" height="508" src="'+(winter?assets+'winter.webp':'assets/dashboard-hero.webp')+'" alt="">'
  return '<section class="hero">'+art+'<div class="copy"><span class="tag">'+tag+'</span><h2>'+escape(h)+'</h2><p>'+escape(p)+'</p><a class="cta" href="'+escape(u||'#homework')+'">'+icon('play')+b+'</a></div><button id="say" aria-label="Послушать '+word+'">'+icon('sound')+'<b lang="zh">'+word+'</b><span>'+py+'</span></button></section>'
 }
 const lessons={
@@ -180,7 +180,7 @@ for(const [url,item] of catalog){
 }
 const filters=['Все','Уроки','Домашки','Тренажёры',...([...catalog.values()].some(x=>x.type==='Справочники')?['Справочники']:[])]
 function library(){
- return '<div class="filter"><input type="search" id="find" aria-label="Поиск материалов" placeholder="Найти по названию"><div>'+filters.map((v,i)=>'<button data-type="'+i+'" aria-pressed="'+(!i)+'">'+v+'</button>').join('')+'</div></div><div class="shelf">'+[...catalog].map(([url,item])=>'<a class="resource" data-group="'+filters.indexOf(item.type)+'" href="'+escape(url)+'" '+(url.startsWith('https://')?'target="_blank" rel="noopener noreferrer"':'')+'><img loading="lazy" alt="" src="'+(covers[url]||'assets/dashboard-hero.webp')+'"><div><small>'+item.type+'</small><strong>'+escape(item.title)+'</strong></div>'+icon('right')+'</a>').join('')+'</div><p id="none" hidden>Ничего не найдено. Попробуй другое слово или выбери «Все».</p><slot name="extra"></slot>'
+ return '<div class="filter"><input type="search" id="find" name="materials" autocomplete="off" aria-label="Поиск материалов" placeholder="Например, слова…"><div>'+filters.map((v,i)=>'<button data-type="'+i+'" aria-pressed="'+(!i)+'">'+v+'</button>').join('')+'</div></div><div class="shelf">'+[...catalog].map(([url,item])=>'<a class="resource" data-group="'+filters.indexOf(item.type)+'" href="'+escape(url)+'" '+(url.startsWith('https://')?'target="_blank" rel="noopener noreferrer"':'')+'><img width="80" height="80" loading="lazy" alt="" src="'+(covers[url]||'assets/dashboard-hero.webp')+'"><div><small>'+item.type+'</small><strong>'+escape(item.title)+'</strong></div>'+icon('right')+'</a>').join('')+'</div><p id="none" hidden>Ничего не найдено. Попробуй другое слово или выбери «Все».</p><slot name="extra"></slot>'
 }
 function wireLibrary(){
  let group=0
@@ -211,15 +211,16 @@ function wireGame(){
  $('#again').onclick=()=>{idx=(idx+1)%pool.length;$('.flip').classList.remove('answer');$('#char').textContent='?';$('#meaning').textContent='';play()}
  $('#print').onclick=()=>window.print()
 }
-const pageNames={'#dates':1,'#schedule':1,'#zoom-instructions':1,'#family':2,'#parents':3,'#journal':3,'#subscription-history':3,'#homework':4,'#trainers':5,'#archive':5,'#progress':6,'#learning-results':6,'#kungfu':5}
-const tabs=['Главная','Календарь','Родителям','Отчёты и журнал','Домашняя работа','Все материалы','Мой прогресс']
+const pageNames={'#voice':7,'#dates':1,'#schedule':1,'#zoom-instructions':1,'#family':2,'#parents':3,'#journal':3,'#subscription-history':3,'#homework':4,'#trainers':5,'#archive':5,'#progress':6,'#learning-results':6,'#kungfu':5}
+const tabs=['Главная','Календарь','Родителям','Отчёты и журнал','Домашняя работа','Все материалы','Мой прогресс','Аудиопортфолио']
 const navigation='<div class="quick"><a href="#homework">Домашка</a><a href="#trainers">Материалы</a><a href="#progress">Мой прогресс</a><a href="#journal">Журнал</a></div>'
 function screen(page,done,st){
  const heading='<div class="row greeting"><h1>'+tabs[page]+'</h1><a class="more" href="#home">На главную</a></div>'
  if(page===3)return heading+'<a class="more" href="#family">Семейный обзор</a><slot name="reports"></slot><slot name="history"></slot>'
- if(page===4)return heading+'<div class="work"><slot name="tasks"></slot><aside><img src="'+assets+'1.webp" alt=""><h2>После задания</h2><p>Проверь отметку на этой странице. Если всё готово, можно повторить слова.</p><a class="more" href="life-stories.html">Китайский в жизни '+icon('right')+'</a></aside></div>'
+ if(page===4)return heading+'<div class="work"><slot name="tasks"></slot><aside><img width="560" height="380" src="'+assets+'1.webp" alt=""><h2>После задания</h2><p>Проверь отметку на этой странице. Если всё готово, можно повторить слова.</p><a class="more" href="life-stories.html">Китайский в жизни '+icon('right')+'</a></aside></div>'
  if(page===5)return heading+library()
- if(page===6)return heading+passport(done,st)+chart(st)+mapView()+'<slot name="record"></slot>'
+ if(page===7)return heading+studio()
+ if(page===6)return heading+tree()+passport(done,st)+chart(st)+mapView()+'<slot name="record"></slot>'
 }
 function meetings(){
  const meeting=get('.lesson-card a[href*="zoom.us/"]')
@@ -240,23 +241,263 @@ function weather(){
  layer.className='weather '+season
  layer.innerHTML=Array.from({length:42},(_,i)=>'<i style="left:'+((i*37)%101)+'%;animation-delay:-'+i*1.72+'s;animation-duration:'+(8+i%9)+'s;--size:'+(3+i%5)+'px"></i>').join('')
 }
+const journalKey=s+'-studio-v1'
+const todayMonth=today.slice(0,7)
+const localMonth=t=>new Date(t).toLocaleDateString('sv-SE',{timeZone:'Europe/Moscow'}).slice(0,7)
+const nice=t=>new Date(t).toLocaleString('ru',{dateStyle:'medium',timeStyle:'short'})
+const prompts={askarchinese:['球队','Назови любимого игрока и закажи для него напиток.','Панда радуется вместе с тобой!'],katya:['一天','Скажи, когда ты встаёшь и что делаешь потом.','Минмин даёт пять!'],lera:['学校','Расскажи, кого ждали у школы и где нашли рюкзак.','Журавль радуется вместе с тобой!']}[s]
+let cleanup=()=>{},recording=false,selectedMonth=todayMonth
+const spokenStore=()=>new Promise((resolve,reject)=>{
+ const req=indexedDB.open(journalKey,1)
+ req.onupgradeneeded=()=>req.result.createObjectStore('voice',{keyPath:'time'})
+ req.onsuccess=()=>resolve(req.result)
+ req.onerror=()=>reject(req.error)
+})
+async function voiceData(action='getAll',value){
+ const db=await spokenStore()
+ try{return await new Promise((ok,fail)=>{
+ const tx=db.transaction('voice',action==='getAll'?'readonly':'readwrite'),table=tx.objectStore('voice')
+ const req=value===undefined?table[action]():table[action](value)
+ tx.oncomplete=()=>ok(req.result)
+ tx.onabort=()=>fail(tx.error)
+ })}finally{db.close()}
+}
+const skillRows=[
+ ['Слушаю','listen tones','Различай слова и тоны на слух.','trainer.html#topics'],
+ ['Читаю','choice reverse traps sprint penalty balloons','Узнавай слова и выбирай перевод.','trainer.html#topics'],
+ ['Строю фразы','sentence gap life-context','Собирай предложения и отвечай в диалогах.','life-stories.html'],
+ ['Пишу','','Обведи иероглиф по порядку черт.','trainer.html#writing'],
+ ['Говорю','','Сравни две записи одной темы.','#voice']
+]
+function evidence(st,clips,m){
+ const data=safeJSON(read((s==='askarchinese'?'askar':s)+'.practice.v2'))
+ const include=t=>Number.isFinite(t)&&t>0&&t<=Date.now()&&(!m||localMonth(t)===m)
+ const r=st.rounds.filter(x=>include(x.time))
+ const n=m?(Array.isArray(data.penLog)?data.penLog.filter(include).length:0):Object.values(data.writing||{}).reduce((a,b)=>a+(Number.isInteger(b)&&b>0?b:0),0)
+ return skillRows.map(([,types],i)=>{
+ const samples=r.filter(x=>types.split(' ').includes(x.kind))
+ return i>2?[i===3?n:clips.filter(x=>include(x.time)).length]:[samples.reduce((a,x)=>a+x.correct,0),samples.reduce((a,x)=>a+x.total,0)]
+ })
+}
+function measure(row,i){
+ if(row.length===1)return row[0]?((i===3?'Прописей выполнено — ':'Записей — ')+row[0]):'Нет данных'
+ return row[1]?row[0]+' из '+row[1]+' верно':'Нет данных'
+}
+function tree(){
+ return '<section class="study"><h2>Дерево навыков</h2><p>Открой ветку, чтобы выбрать практику. Цветной лист означает, что есть результат.</p><div id="branches"></div></section>'
+}
+async function branches(st){
+ const el=$('#branches')
+ let clips
+ try{clips=await voiceData()}catch{}
+ if(!el?.isConnected)return
+ el.innerHTML=evidence(st,clips||[]).map((r,i)=>{
+ const [title,,desc,url]=skillRows[i]
+ return '<details class="'+(r.at(-1)?'grown':'')+'"><summary><span>'+title+'</span><small>'+(i===4&&!clips?'Хранилище недоступно':measure(r,i))+'</small></summary><p>'+desc+'</p><a class="more" href="'+url+'">Начать практику</a></details>'
+ }).join('')+'<p>По сохранённым раундам этого браузера. Прописи и записи показывают объём практики, без оценки качества.</p>'
+}
+function studio(){
+ return '<section class="study voice"><h2>Запись до одной минуты</h2><p>'+prompts[1]+'</p><p>Запись остаётся в этом браузере. Скачай важные записи до очистки данных.</p><label>Тема записи<input id="caption" name="caption" autocomplete="off" maxlength="70" value="'+({askarchinese:'Моя команда',katya:'Мой день',lera:'У школы'})[s]+'"></label><button class="cta" id="rec">Записать голос</button><span id="seconds"></span><p role="status" id="status"></p><div id="tracks"></div></section>'
+}
+function wireVoice(){
+ const button=$('#rec'),status=$('#status'),tracks=$('#tracks'),caption=$('#caption')
+ let stream,rec,timer,tick,closed=false,urls=[]
+ const free=()=>{urls.forEach(u=>URL.revokeObjectURL(u));urls=[]}
+ const release=()=>{stream?.getTracks().forEach(t=>t.stop());clearTimeout(timer);clearInterval(tick)}
+ async function list(){
+ const items=await voiceData()
+ if(closed)return
+ free()
+ tracks.innerHTML=items.length?'<h2>Слушай и сравнивай</h2>':'<p>Первая запись появится здесь.</p>'
+ for(const item of items.reverse()){
+ const url=URL.createObjectURL(item.blob);urls.push(url)
+ const box=document.createElement('div')
+ box.innerHTML='<strong>'+escape(item.title)+'</strong> <small>'+nice(item.time)+'</small><audio preload="none" controls aria-label="'+escape(item.title)+'" src="'+url+'"></audio><a download="mandarin-'+item.time+'.'+(item.blob.type.includes('mp4')?'m4a':'webm')+'" href="'+url+'">Скачать</a> <button>Удалить</button>'
+ box.querySelector('button').onclick=async()=>{if(confirm('Удалить эту запись из браузера?')){try{await voiceData('delete',item.time);await list()}catch{status.textContent='Не удалось удалить запись.'}}}
+ tracks.append(box)
+ }
+ }
+ list().catch(()=>{button.disabled=true;status.textContent='Хранилище недоступно. Разреши сайту хранить данные.'})
+ button.onclick=async()=>{
+ if(rec?.state==='recording'){button.disabled=true;rec.stop();return}
+ button.disabled=true;status.textContent='Разреши доступ к микрофону…'
+ try{
+ if(!window.MediaRecorder||!navigator.mediaDevices)throw Error()
+ stream=await navigator.mediaDevices.getUserMedia({audio:true})
+ if(closed){release();return}
+ const chunks=[],time=Date.now(),title=caption.value.trim()||'Устная практика'
+ rec=new MediaRecorder(stream)
+ rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)}
+ rec.onstop=async()=>{
+ release();recording=false
+ const blob=new Blob(chunks,{type:chunks[0]?.type||rec.mimeType})
+ try{
+ if(!blob.size)throw Error()
+ await voiceData('put',{time,title,blob})
+ if(!closed){status.textContent='Запись сохранена.';await list();celebrate('Голос сохранён',true)}
+ }catch{status.textContent='Не удалось сохранить запись. Проверь свободное место.'}
+ button.textContent='Записать ещё';button.disabled=false
+ }
+ rec.start();recording=true;button.disabled=false;button.textContent='Остановить и сохранить';status.textContent='Идёт запись.'
+ tick=setInterval(()=>{if(!closed)$('#seconds').textContent=' '+Math.floor((Date.now()-time)/1000)+' с'},500)
+ timer=setTimeout(()=>{if(rec.state==='recording')rec.stop()},60000)
+ }catch{release();button.disabled=false;status.textContent='Микрофон недоступен. Проверь разрешения и открой страницу в современном браузере.'}
+ }
+ cleanup=()=>{closed=true;if(rec?.state==='recording')rec.stop();release();free()}
+}
+window.addEventListener('beforeunload',e=>{if(recording){e.preventDefault();e.returnValue=''}})
+window.addEventListener('pagehide',()=>cleanup())
+function reportView(){
+ return '<section class="study" id="month"><h2>Отчёт за месяц</h2><label>Месяц <input type="month" autocomplete="off" name="month" id="period" max="'+todayMonth+'" value="'+selectedMonth+'"></label><div id="results" aria-live="polite"></div><button class="more" id="paper">Распечатать отчёт</button><details class="exchange"><summary>Передать результаты на другое устройство</summary><p>На устройстве ученика задай пароль от 12 символов и сохрани файл в общей папке. На другом устройстве открой этот кабинет и выбери файл с тем же паролем. Пароль передай отдельно. В файле только итоги за выбранный месяц без голоса и текстов.</p><label>Пароль для файла<input id="password" name="report-pass" type="password" autocomplete="new-password" minlength="12"></label><button id="sendFile">Сохранить файл</button><label>Открыть файл с другого устройства<input id="receive" type="file" name="report" accept=".mandarin"></label><div hidden id="folder"><h3>Общая папка</h3><p>На компьютере ученика выбери папку, которая синхронизируется с семьёй. Оставь этот отчёт открытым и занимайся в соседней вкладке. На компьютере родителя открой созданный файл для наблюдения. При выходе из раздела обмен остановится.</p><button id="publish">Создать файл в папке</button><button id="follow">Следить за файлом</button><button hidden id="disconnect">Остановить обмен</button><small id="filename"></small></div><p role="status" id="syncMsg"></p></details></section>'
+}
+function monthPanel(st){
+ let snapshot,version=0
+ const box=$('#results'),input=$('#period'),msg=$('#syncMsg'),send=$('#sendFile')
+ const show=(o,remote=false)=>{
+ const lessons=completed.filter(e=>e[0].startsWith(o.m))
+ box.innerHTML='<h3>'+escape(name)+' / '+fmt(date(o.m+'-01'),{month:'long',year:'numeric'})+'</h3><p>'+(remote?'Из файла от '+nice(o.time):'На этом устройстве')+'</p><p>Проведено уроков по журналу — '+lessons.length+'</p>'+lessons.map(e=>'<div>'+fmt(date(e[0]))+' — '+e[1]+'</div>').join('')+o.rows.map((r,i)=>'<div class="line"><b>'+skillRows[i][0]+'</b><span>'+(r===null?'Недоступно':measure(r,i))+'</span></div>').join('')+'<small>Только сохранённые раунды с проверкой, включая ответы с подсказками. История тренажёра ограничена 100 раундами. Прописи без даты исключены. Записи учитываются по количеству, пока они сохранены.</small>'+(remote?'<button id="local">Вернуться к своим данным</button>':'')
+ if(remote)$('#local').onclick=refresh
+ }
+ async function refresh(){
+ const n=++version,m=input.value
+ send.disabled=true;msg.textContent='';snapshot=null
+ if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(m)||m>todayMonth){box.textContent='Выбери текущий или прошедший месяц.';return}
+ selectedMonth=m
+ let clips
+ try{clips=await voiceData()}catch{}
+ if(n!==version||!box.isConnected)return
+ const rows=evidence(st,clips||[],m);if(!clips)rows[4]=null
+ snapshot={s,m,rows,time:Date.now()};show(snapshot);send.disabled=false
+ }
+ input.onchange=refresh;refresh()
+ $('#paper').onclick=()=>{host.classList.add('monthOnly');window.print()}
+ const bytes=new TextEncoder()
+ async function secret(salt){
+ const pass=$('#password').value
+ if(pass.length<12){$('#password').focus();throw Error('short')}
+ const raw=await crypto.subtle.importKey('raw',bytes.encode(pass),'PBKDF2',false,['deriveKey'])
+ return crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt,iterations:600000},raw,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])
+ }
+ const fail=e=>msg.textContent=e.message==='short'?'Введи не менее 12 символов.':'Проверь пароль, файл и кабинет ученика.'
+ send.onclick=async()=>{
+ const data=snapshot
+ if(!data)return
+ send.disabled=true
+ try{
+ const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12))
+ const buf=await crypto.subtle.encrypt({name:'AES-GCM',iv},await secret(salt),bytes.encode(JSON.stringify(data)))
+ const a=document.createElement('a');a.download=data.m+'.mandarin';a.href=URL.createObjectURL(new Blob([salt,iv,buf]));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000)
+ msg.textContent='Файл подготовлен. Повтори передачу после новых занятий.'
+ }catch(e){fail(e)}finally{send.disabled=false}
+ }
+ $('#receive').onchange=async e=>{
+ const file=e.target.files[0];e.target.value=''
+ if(file)await receiveFile(file)
+ }
+ async function receiveFile(file){
+ try{
+ if(file.size>4096)throw Error()
+ const a=new Uint8Array(await file.arrayBuffer())
+ const data=await crypto.subtle.decrypt({name:'AES-GCM',iv:a.slice(16,28)},await secret(a.slice(0,16)),a.slice(28))
+ const o=JSON.parse(new TextDecoder().decode(data))
+ if(o.s!==s||typeof o.m!=='string'||!/^\d{4}-(0[1-9]|1[0-2])$/.test(o.m)||!Number.isFinite(o.time)||!Array.isArray(o.rows)||o.rows.length!==5||!o.rows.every((r,i)=>i===4&&r===null||Array.isArray(r)&&r.length===(i<3?2:1)&&r.every(x=>Number.isSafeInteger(x)&&x>=0)&&(i>=3||r[0]<=r[1])))throw Error()
+ version++;input.value=o.m;send.disabled=true;show(o,true);msg.textContent='Открыто для просмотра. Местные результаты сохранены отдельно.'
+  }catch(e){fail(e);if(!stopped)throw e}
+ }
+ const folder=$('#folder')
+ let handle,mode,busy=false,previous='',timer,stopped=true
+ function stop(){
+ stopped=true;clearInterval(timer);handle=null;previous=''
+ input.disabled=false;$('#password').disabled=false
+ $('#receive').disabled=false;send.disabled=!snapshot
+ folder.querySelectorAll('button').forEach(b=>b.hidden=b.id==='disconnect')
+ }
+ cleanup=stop
+ async function tick(){
+ if(busy||stopped||!folder.isConnected)return
+ busy=true
+ try{
+ if(mode==='publish'){
+ const clips=await voiceData()
+ const rows=evidence(stats(),clips,input.value)
+ if(JSON.stringify(rows)===previous)return
+ const o={s,m:input.value,time:Date.now(),rows}
+ const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12))
+ const buf=await crypto.subtle.encrypt({name:'AES-GCM',iv},await secret(salt),bytes.encode(JSON.stringify(o)))
+ if(stopped)return
+ const out=await handle.createWritable()
+ await out.write(new Blob([salt,iv,buf]));await out.close()
+ snapshot=o;previous=JSON.stringify(rows);show(o)
+ }else{
+ const file=await handle.getFile()
+ if(previous===file.lastModified)return
+ if(stopped)return
+ await receiveFile(file)
+ if(!$('#local'))throw Error()
+ $('#local').hidden=true
+ previous=file.lastModified
+ }
+ msg.textContent='Синхронизация включена. Обновлено в '+new Date().toLocaleTimeString('ru')
+ }catch(e){stop();msg.textContent='Проверь доступ к общей папке, пароль и файл. Затем подключись заново.'}
+ finally{busy=false}
+ }
+ folder.hidden=!(window.showDirectoryPicker&&window.showOpenFilePicker)
+ folder.querySelectorAll('button').forEach(b=>b.onclick=async()=>{
+ if(b.id==='disconnect'){stop();msg.textContent='Синхронизация остановлена.';return}
+ if($('#password').value.length<12){fail(Error('short'));return}
+ try{
+ mode=b.id
+ if(mode==='publish'){
+ if(!snapshot||$('#local')){msg.textContent='Сначала выбери месяц со своими данными.';return}
+ const dir=await window.showDirectoryPicker({mode:'readwrite'})
+ const filename='study-'+crypto.randomUUID()+'.mandarin'
+ handle=await dir.getFileHandle(filename,{create:true})
+ }else{
+ ;[handle]=await window.showOpenFilePicker({multiple:false,types:[{description:'Отчёт',accept:{'application/octet-stream':['.mandarin']}}]})
+ }
+ if(!folder.isConnected)return
+ $('#filename').textContent=handle.name
+ stopped=false
+ input.disabled=true;$('#password').disabled=true;$('#receive').disabled=true;send.disabled=true
+ folder.querySelectorAll('button').forEach(x=>x.hidden=x.id!=='disconnect')
+ timer=setInterval(tick,15000);await tick()
+ }catch(e){stop();if(e.name!=='AbortError')fail(e)}
+ })
+
+}
+window.addEventListener('afterprint',()=>host.classList.remove('monthOnly'))
+function celebrate(reason,force=false){
+ const key=journalKey+':'+d.revision+':'+reason
+ if(!force&&read(key))return
+ try{localStorage.setItem(key,'1')}catch{}
+ const avatar=$('#avatar'),notice=$('#bubble')
+ avatar.classList.remove('happy')
+ notice.hidden=false;notice.textContent=reason+'. '+prompts[2]
+ requestAnimationFrame(()=>avatar.classList.add('happy'))
+ clearTimeout(celebrate.timer)
+ celebrate.timer=setTimeout(()=>{notice.hidden=true},4800)
+}
+
 function render(){
+ cleanup();cleanup=()=>{}
+
  audio.pause();audio.currentTime=0;audio.src=clip?'lessons/media/'+clip+'.mp3':assets+'listen.mp3'
- const page=pageNames[location.hash]||0
+ const page=Object.hasOwn(pageNames,location.hash)?pageNames[location.hash]:0
  const done=[...document.querySelectorAll('.task-check:not([data-optional=true])')].every(b=>b.checked),st=stats()
  ui.querySelectorAll('nav a').forEach((a,i)=>a.setAttribute('aria-current',i===page?'page':'false'))
  const cal='<section class="cal"></section>',hero=heroView(done)
-  const toolbox='<div class="row tools"><h2>'+(s==='askarchinese'?'Мой клуб':'Мои занятия')+'</h2><a href="'+base+'#trainers">Все материалы '+icon('right')+'</a></div><div class="cards">'+cards.map(([t,h,u],i)=>'<a href="'+base+u+'"><img src="'+assets+(i+1)+'.webp" alt=""><div><small>'+h+'</small><strong>'+t+'</strong></div>'+icon('right')+'</a>').join('')+'</div>'
+  const toolbox='<div class="row tools"><h2>'+(s==='askarchinese'?'Мой клуб':'Мои занятия')+'</h2><a href="'+base+'#trainers">Все материалы '+icon('right')+'</a></div><div class="cards">'+cards.map(([t,h,u],i)=>'<a href="'+base+u+'"><img width="92" height="84" src="'+assets+(i+1)+'.webp" alt=""><div><small>'+h+'</small><strong>'+t+'</strong></div>'+icon('right')+'</a>').join('')+'</div>'
   const family='<div class="pair"><article><small>Игорь, преподаватель / '+fmt(date(last[0]))+'</small><h2>Что получилось</h2><p>'+summary+'</p><h2>Как помочь дома</h2><p>'+tip+'</p><a class="more" href="'+base+'#parents">Полный отчёт и журнал '+icon('right')+'</a></article><article><h2>Абонемент №'+d.subscription+'</h2><div class="ring" style="--pct:'+count*10+'%"><div><b>'+count+' / 10</b>проведено</div></div><strong>Остаток по журналу — '+(10-count)+(plural(10-count))+'</strong><p>'+(next?'Ближайший урок '+fmt(date(next[0]))+'<br>'+clock:'Дата уточняется')+'</p></article></div>'
  const greet='<div class="row greeting"><h1>'+['Привет, '+name+'!','Расписание','Родителям'][page]+'</h1>'+(page===1?'<button id="nearest">К ближайшему уроку</button>':'<span>'+(page===2?name:fmt(now,{weekday:'long',day:'numeric',month:'long'}))+'</span>')+'</div>'
- const quick='<div class="quick"><a href="#homework">'+(done?'Домашка отмечена':'Моя домашка')+'</a><a href="#journal">Журнал</a><a href="#progress">Мой прогресс</a><a href="#trainers">Материалы</a></div>'
- $('main').innerHTML=page>2?screen(page,done,st)+navigation:greet+(page===2?family+brief(st,done)+familyGame()+chart(st):'<div class="pair">'+(page?'<article id="agenda"></article>':hero)+cal+'</div>'+(page?'<p class="note">Зелёные даты — проведённые уроки. Точки — план. Зачёркнутые даты — отмены и переносы.</p>'+meetings()+'':quick+toolbox+mapView()+passport(done,st)+chart(st)))
+ const quick='<div class="quick"><a data-symbol="习" href="#homework">'+(done?'Домашка отмечена':'Моя домашка')+'</a><a data-symbol="说" href="#voice">Мой голос</a><a data-symbol="学" href="#progress">Мой прогресс</a><a data-symbol="书" href="#trainers">Материалы</a></div>'
+ $('main').innerHTML=page>2?screen(page,done,st)+navigation:greet+(page===2?family+reportView()+brief(st,done)+familyGame()+chart(st):'<div class="pair">'+(page?'<article id="agenda"></article>':hero)+cal+'</div>'+(page?'<p class="note">Зелёные даты — проведённые уроки. Точки — план. Зачёркнутые даты — отмены и переносы.</p>'+meetings()+'':quick+toolbox+mapView()))
  if(page<2)calendar()
  if(page===1&&location.hash==='#dates'&&next&&!events.some(e=>e[0]===sel)){sel=next[0];month=date(sel);month.setDate(1);calendar()}
- if(page===2)wireGame()
+ if(page===2){wireGame();monthPanel(st)}
  if(page===5)wireLibrary()
  if(page===3)$('nav a[href="#family"]').setAttribute('aria-current','page')
- if(page===6)bindMap()
+ if(page===6){bindMap();branches(st)}
+ if(page===7)wireVoice()
  if(page===3&&location.hash==='#journal')get('#journal').open=true
  if(page===3&&location.hash==='#subscription-history')get('#subscription-history details')?.setAttribute('open','')
  ui.querySelectorAll('.quick a').forEach(a=>{if(a.hash===location.hash)a.setAttribute('aria-current','page')})
@@ -264,8 +505,16 @@ function render(){
  const avatar=$('#avatar')
  avatar.onclick=()=>{const t=$('#bubble');t.hidden=!t.hidden;t.textContent=done?'Задание отмечено. Отличная работа!':page?'Нажми «Мой китайский», чтобы вернуться на главную.':'Нажми на '+word+' на картинке и повтори за мной!'}
  $('#bubble').hidden=true
- avatar.classList.toggle('happy',done)
+ avatar.classList.remove('happy')
+ if(!page||page===6){
+ const marks=[...ui.querySelectorAll('.earned[data-why]')]
+ marks.forEach(b=>b.onclick=()=>{$('.explain').textContent=b.dataset.why;celebrate('Печать «'+b.lastChild.textContent+'»',true)})
+ if(done)celebrate('Домашка отмечена. '+name,false)
+ }
+
  if(!page){
+ $('.hero').insertAdjacentHTML('beforeend','<div class="weather" aria-hidden="true"></div>')
+ weather()
  bindMap()
  const btn=$('#say')
  btn.onclick=()=>{audio.currentTime=0;audio.play().catch(()=>btn.title='Не удалось включить звук');btn.classList.add('speaking');btn.querySelector('span').textContent=py+' — '+ru}
@@ -283,15 +532,16 @@ mode.textContent='body.fresh{display:block!important;background:#f5f6f8!importan
 mode.textContent+='student-desk #homework,student-desk #parents,student-desk #progress,student-desk #subscription-history{width:100%;max-width:100%;min-width:0;box-sizing:border-box;overflow-wrap:anywhere} student-desk .card{border-radius:22px;box-shadow:0 6px 26px #15273a09} student-desk #parents .legacy{max-width:100%;overflow:auto} student-desk .table-scroll{overflow:auto} student-desk .btn{white-space:normal} student-desk #homework{margin:0} student-desk .voice-settings select{max-width:100%}'
 document.head.append(mode)
 const css=document.createElement('link')
-css.rel='stylesheet';css.href=assets+'desk.css?v=14'
+css.rel='stylesheet';css.href=assets+'desk.css?v=15'
 const panel=document.createElement('div')
 panel.className='desk'
-panel.innerHTML='<header><div class="wrap"><a id="brand" href="#home"><b lang="zh">中</b>Мой китайский</a><nav><a href="#home">Главная</a><a href="#dates">Календарь</a><a href="#family">Родителям</a></nav><button id="avatar" aria-label="Подсказка от друга">'+companion()+'</button><div id="bubble" hidden></div></div></header><main class="wrap"></main><footer class="wrap"><a href="#trainers">Материалы</a><button id="motion"></button></footer><div class="weather" aria-hidden="true"></div>'
+panel.innerHTML='<a class="skipDesk" href="#content">К содержанию</a><header><div class="wrap"><a id="brand" href="#home"><b lang="zh">中</b>Мой китайский</a><nav><a href="#home">Главная</a><a href="#dates">Календарь</a><a href="#family">Родителям</a></nav><button id="avatar" aria-label="Подсказка от друга">'+companion()+'</button><div id="bubble" role="status" hidden></div></div></header><main id="content" class="wrap" tabindex="-1"></main><footer class="wrap"><a href="#trainers">Материалы</a><button id="motion"></button></footer>'
 function route(scroll){
  const hash=location.hash
  render()
  document.body.classList.add('fresh')
  document.documentElement.classList.remove('opening-desk')
+ if(scroll)$('main').focus({preventScroll:true})
  if(scroll)window.scrollTo({top:0,behavior:'instant'})
  if(['#journal','#subscription-history','#zoom-instructions'].includes(hash))requestAnimationFrame(()=>{const target=hash==='#zoom-instructions'?$('.block'):document.getElementById(hash.slice(1));if(target){if(target.tagName==='DETAILS')target.open;target.scrollIntoView({behavior:'instant'})}else if(hash==='#archive')window.scrollTo(0,0)})
 }
@@ -299,7 +549,7 @@ css.onload=()=>{
  for(const [query,slot] of Object.entries({'#homework':'tasks','#parents':'reports','#subscription-history':'history','#progress':'record','.extra-card':'extra'})){
  const node=get(query);if(node){node.slot=slot;host.append(node)}
  }
- weather();route(false)
+ route(false)
  const teacher=get('a[href="console.html"]')
  if(teacher){
  const a=document.createElement('a');a.href='console.html';a.textContent='Преподавателю';$('footer').append(a)
@@ -307,7 +557,7 @@ css.onload=()=>{
 
  window.addEventListener('hashchange',()=>route(true))
  window.addEventListener('pageshow',e=>{if(e.persisted)route(false)})
- window.addEventListener('storage',()=>setTimeout(()=>route(false),40))
+ window.addEventListener('storage',()=>setTimeout(()=>{if(![2,5,7].includes(pageNames[location.hash]))route(false)},40))
  function sync(){
  const el=get('#task-notebook-fix')
  if(el){
@@ -322,8 +572,9 @@ css.onload=()=>{
  let busy=false
  window.addEventListener('scroll',()=>{if(busy||!animated||panel.hidden)return;busy=true;requestAnimationFrame(()=>{busy=false;host.style.setProperty('--shift',Math.min(14,scrollY*.045)+'px')})},{passive:true})
  let initial=Date.now()
- setInterval(()=>{if(new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Moscow'})!==today||next&&initial<+startOf(next[0])+d.duration*60000&&Date.now()>=+startOf(next[0])+d.duration*60000){if(!panel.hidden)location.reload()}else if(next&&initial<startOf(next[0])-900000&&Date.now()>=startOf(next[0])-900000&&!panel.hidden){initial=Date.now();render()}},30000)
+ setInterval(()=>{if(new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Moscow'})!==today||next&&initial<+startOf(next[0])+d.duration*60000&&Date.now()>=+startOf(next[0])+d.duration*60000){if(!recording&&!panel.hidden&&![2,7].includes(pageNames[location.hash]))location.reload()}else if(next&&initial<startOf(next[0])-900000&&Date.now()>=startOf(next[0])-900000&&!panel.hidden){initial=Date.now();if($('.hero'))render()}},30000)
 }
 ui.append(css,panel)
+$('.skipDesk').onclick=e=>{e.preventDefault();$('main').focus()}
 host.style.display='none';css.addEventListener('load',()=>host.style.removeProperty('display'));document.body.prepend(host)
 })()

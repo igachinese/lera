@@ -308,7 +308,7 @@
   $('writing-quiz').onclick=()=>{
     if(!writer||writingBusy)return;const epoch=writingEpoch,char=writingChar;strokeCursor=0;writer.cancelQuiz();
     $('writing-status').textContent='Обведи '+char+' по порядку. Подсказка появится после двух попыток.';
-    writer.quiz({showHintAfterMisses:2,acceptBackwardsStrokes:false,onCorrectStroke:d=>{if(epoch!==writingEpoch)return;$('writing-status').textContent='Отлично! Осталось черт: '+d.strokesRemaining+'.'},onMistake:()=>{if(epoch===writingEpoch)$('writing-status').textContent='Попробуй ещё раз: посмотри, где начинается и куда идёт черта.'},onComplete:d=>{if(epoch!==writingEpoch)return;progress.writing[char]=(progress.writing[char]||0)+1;if(!progress.days.includes(day()))progress.days.push(day());save();$('writing-status').textContent='Получилось! '+char+' написан по порядку. Попробуй ещё раз или выбери следующий иероглиф.'}});
+    writer.quiz({showHintAfterMisses:2,acceptBackwardsStrokes:false,onCorrectStroke:d=>{if(epoch!==writingEpoch)return;$('writing-status').textContent='Отлично! Осталось черт: '+d.strokesRemaining+'.'},onMistake:()=>{if(epoch===writingEpoch)$('writing-status').textContent='Попробуй ещё раз: посмотри, где начинается и куда идёт черта.'},onComplete:d=>{if(epoch!==writingEpoch)return;progress.writing[char]=(progress.writing[char]||0)+1;progress.penLog=[...(progress.penLog||[]),Date.now()];if(!progress.days.includes(day()))progress.days.push(day());save();$('writing-status').textContent='Получилось! '+char+' написан по порядку. Попробуй ещё раз или выбери следующий иероглиф.'}});
   };
   $('writing-speak').onclick=()=>writingWord&&Speech.speak(writingWord.hz);
   $('writing-word').onchange=e=>chooseWritingWord(e.target.value);
