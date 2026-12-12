@@ -156,6 +156,7 @@ const listeningTargets = {
   radio:[0,1,2], counter:[1,2,2], signal:[0,1,2]
 };
 function sourcesFor(id) {
+  if (id.startsWith("game") && window.openBooth) return ["cue"+id.slice(4)];
   if (id.startsWith("warm")) return ["q"+id.slice(4)];
   if (id.startsWith("more")) return [id];
   if (id.startsWith("hear")) return ["s"+listeningTargets[lesson.id][Number(id.slice(4))],"conversation"];
@@ -282,6 +283,7 @@ function scene() {
   });
 }
 function gamePage() {
+  if(window.openBooth)return window.openBooth();
   intro(headings[2], lesson.gameIntro);
   const card = box(panel, "", "game " + game.kind);
   add(card, "span", "badge", game.scene);
@@ -740,15 +742,15 @@ const sequence = {
 }[lesson.id];
 const gameNames = {
   breakfast: "Кафе",
-  puppet: "Куклы",
+  puppet: "Слонёнок",
   parade: "Парад",
   studio: "Фотолента",
-  market: "Касса",
+  market: "Рынок",
   picnic: "Приглашение",
   rain: "Прогноз",
   map: "Маршрут",
   radio: "Монтаж",
-  counter: "Обмен",
+  counter: "Мастерская",
   signal: "Улики",
 };
 const studyViews = [
@@ -808,9 +810,11 @@ function render() {
       activeTab.offsetWidth / 2,
   );
 }
+const focusBooth=()=>panel.querySelector('.booth')?.scrollIntoView({block:'center',behavior:'instant'})
 const requested = Number(location.hash.match(/^#step-([1-7])$/)?.[1]);
 if (requested) state.page = requested - 1;
 if (!Number.isInteger(state.page) || !views[state.page]) state.page = 0;
 document.getElementById("prev").onclick = () => jump(state.page - 1);
 document.getElementById("next").onclick = () => jump(state.page + 1);
 render();
+if(window.openBooth&&requested===sequence.indexOf(3)+1)requestAnimationFrame(focusBooth);

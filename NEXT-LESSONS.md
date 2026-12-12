@@ -17,3 +17,7 @@
 [Скачать комплект для просмотра](https://github.com/igachinese/lera/raw/refs/heads/drafts/winter-studios/teacher-preview/lessons.zip). Распакуйте и откройте index.html в браузере. Страница, картинки и аудио работают с диска. В GitHub ссылка в таблице открывает исходник.
 
 Для отдельного выпуска перенесите в main выбранную страницу, одноимённую по сюжету папку медиа из lessons/winter и файлы lessons/winter/winter.css и lessons/winter/winter.js этой версии. Добавьте ссылку на страницу в кабинет после решения преподавателя. Общие файлы поддерживают все 11 сюжетов.
+
+## Интерактивная сцена
+
+[Сразу к игре](lessons/winter/2026-12-16-counter.html#step-5). Для выпуска перенести HTML, winter.js, winter.css и всю папку counter вместе с scene.js и медиа. Для работы без сети распаковать teacher-preview/lessons.zip целиком. Сцену запускает нажатие. Первые ответы и номер раунда сохраняются локально.

@@ -153,7 +153,7 @@
   "Раздели сумму, уплаченную вчера, и сегодняшнюю доплату."
  ],
  "missionAction": ""
-}</script><script src="winter.js"></script><script data-speaking-cycle>
+}</script><script src="counter/scene.js"></script><script src="winter.js"></script><script data-speaking-cycle>
 (()=>{
 const [id,icon,label,first,last,stem,py,example,phon,answer,finpy,task,caption,a,b,c,more]=["counter", "🧾", "Обмен в магазине", "Ты купила синюю тетрадь. Попроси красную взамен.", "Красная тетрадь испорчена. Попроси синюю и узнай доплату.", "我买的…坏了。我想换…", "Wǒ mǎi de … huài le. Wǒ xiǎng huàn…", "我买了蓝色的本子，想换一本红的。", "Wǒ mǎi le lánsè de běnzi, xiǎng huàn yì běn hóng de.", "我买的红本子坏了。我想换一本蓝的。还要付多少钱？", "Wǒ mǎi de hóng běnzi huài le. Wǒ xiǎng huàn yì běn lán de. Hái yào fù duōshao qián?", "Синяя стоит 8, красная 6. Покупатель просит обмен, продавец объясняет расчёт. Поменяйтесь.", "Твой чек", "синяя → красная", "красная → синяя", "синяя → две красных", "Продавец ошибся на два юаня. Возрази."]
 const kid=false,tint="#534592"
@@ -196,8 +196,8 @@ function attach(){
  if(!mount||total<3||at<0)return
  const k=at===0?0:at===total-1?2:at===Math.floor(total/2)?1:-1
  if(k<0){if(host.isConnected)host.remove();return}
- host.dataset.phase=k;if(k!==stage){stage=k;folded=false;draw()}
- if(!mount.contains(host))mount.prepend(host)
+ host.dataset.phase=k;if(k!==stage){stage=k;folded=!!mount.querySelector('.booth');draw()}
+ if(!mount.contains(host)){if(mount.querySelector('.booth'))mount.append(host);else mount.prepend(host)}
 }
 let scheduled=false
 new MutationObserver(()=>{if(!scheduled){scheduled=true;requestAnimationFrame(()=>{scheduled=false;attach()})}}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','aria-current']})

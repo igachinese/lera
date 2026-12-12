@@ -604,3 +604,6 @@ details p {
     height: 100px;
   }
 }
+
+article:has(> .booth){padding:0;border:0;background:transparent;min-height:auto}article:has(> .booth) [data-say-round]{margin:12px auto!important} @media(max-width:600px){main:has(.booth){padding-inline:7px}main:has(.booth) nav{margin:8px 0}}
+article:fullscreen{background:#1b1721;display:grid;align-content:safe center;padding:0;overflow:auto}article:fullscreen>.booth{width:min(100%,max(620px,calc((100dvh - 200px)*1.77)));margin:auto}article:fullscreen>:not(.booth){display:none!important}
