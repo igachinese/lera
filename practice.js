@@ -273,7 +273,7 @@
   $('show-pinyin').addEventListener('change',e=>$('exercise-arena').classList.toggle('no-pinyin',!e.target.checked));
   document.addEventListener('visibilitychange',()=>{const s=session;if(s?.mode==='sprint'&&s.timer&&!s.done){if(document.hidden){s.remaining=Math.max(0,s.deadline-Date.now());s.paused=true;Speech.stop()}else{s.deadline=Date.now()+s.remaining;s.paused=false;tickSprint()}}});
 
-  async function loadStrokes(){if(!strokePromise)strokePromise=fetch('data/hanzi-strokes.json').then(r=>{if(!r.ok)throw Error('stroke load');return r.json()}).catch(e=>{strokePromise=null;throw e});return strokePromise}
+  async function loadStrokes(){if(!strokePromise)strokePromise=fetch('data/hanzi-strokes.json?v=6').then(r=>{if(!r.ok)throw Error('stroke load');return r.json()}).catch(e=>{strokePromise=null;throw e});return strokePromise}
   async function renderWriting(){
     setView('writing-view');$('breadcrumb-current').textContent='Пишем иероглифы';topicOptions($('writing-topic'));
     const topic=getTopic(selectedTopic);$('writing-word').replaceChildren();topic.words.forEach(w=>$('writing-word').add(new Option(w.hz+' · '+w.py+' — '+w.ru,w.hz)));
