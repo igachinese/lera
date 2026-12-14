@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Где встретимся? | Домашняя работа Леры</title>
+<style>
+:root{font:17px/1.5 "Segoe UI",system-ui,sans-serif;color:#193832;background:#f4f2eb;--green:#235e53}
+*{box-sizing:border-box}
+body{margin:0}
+main{width:min(760px,94%);margin:24px auto}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+a{color:var(--green)}
+article{background:#fffefa;border:1px solid #ccd8cf;border-radius:20px;overflow:hidden;margin:16px 0}
+.cover{background:linear-gradient(90deg,#153f38f5,#153f38c9 49%,#153f381a),url(winter/rain/scene.webp) center 52%/cover;color:white;padding:28px}
+h1,h2,p{margin:0 0 12px}
+h1{font-size:clamp(26px,5vw,36px)}
+.cover p{max-width:28ch;margin:0}
+section{padding:clamp(16px,4vw,32px)}
+progress{width:100%;accent-color:var(--green);height:10px}
+h2{font-size:1.2rem;margin-top:16px}
+.zh,[lang=zh]{font-family:"Microsoft YaHei","PingFang SC",sans-serif}
+.zh{font-size:clamp(23px,5vw,32px);line-height:1.7;background:#eff5ef;border-radius:12px;padding:16px;margin:16px 0;overflow-wrap:anywhere}
+button{border:1px solid #93afa4;background:white;border-radius:10px;color:var(--green);padding:10px 16px;min-height:46px;font:inherit;cursor:pointer}
+button:hover{background:#e5f1e9}
+button:focus-visible,a:focus-visible{outline:3px solid #ac5a20;outline-offset:3px}
+button:disabled{cursor:default}
+.primary,.right,.primary:hover,.right:hover{color:white;background:var(--green)}
+.wrong,.wrong:hover{background:#fce6de;color:#862f1e;border-color:#bc644d}
+#choices{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}
+#choices button{flex:1 1 auto;font-size:1.18rem}
+#feedback{margin-top:16px;color:#24564b}
+#feedback:empty{margin:0}
+small,footer{font-size:.87rem;color:#48625b}
+[hidden]{display:none!important}
+</style>
+<main>
+<header><a href="../index.html#homework">В кабинет Леры</a><small>К среде, 16 декабря</small></header>
+<article>
+<div class="cover"><h1>Где встретимся?</h1><p>Помоги подруге найти вещи и выбрать место встречи. 8–10 минут.</p></div>
+<section id="work">
+<div class="row"><strong id="stage"></strong><small id="count"></small></div>
+<progress id="bar" max="12" value="0" aria-label="Выполнено"></progress>
+<h2 id="prompt"></h2>
+<p class="zh" id="line" lang="zh"></p>
+<div id="choices"></div>
+<div class="row"><button id="hint">Подсказка</button><button id="listen" hidden>Послушать</button><button id="next" class="primary" hidden>Дальше</button></div>
+<div id="feedback" role="status"></div>
+</section>
+</article>
+<footer><span id="save">Ответы сохраняются на этом устройстве.</span><button id="reset">Пройти заново</button></footer>
+</main>
+<script>
+const questions = [
+  ['Учебник лежит внутри рюкзака. Вставь слово.', '数学书在书包___。', ['外面','里面','旁边'],1,'Представь, что рюкзак застегнули. Где книга?', '里面 (lǐmiàn) означает «внутри».'],
+  ['Ты у двери, но ещё не вошла в класс. Где ты?', '我在教室___。', ['里面','外面'],1,'Ты видишь дверь со стороны коридора.', '外面 (wàimiàn) означает «снаружи».'],
+  ['Рюкзак стоит рядом со стулом.', '书包在椅子___。', ['旁边','里面','上面'],0,'Рюкзак на полу сбоку от стула.', '旁边 (pángbiān) означает «рядом». Послушай, где рюкзак и учебник.', 'notebook'],
+  ['Ты зовёшь подругу к себе. Выбери «сюда».', '来___吧！', ['那边','这边'],1,'Ты показываешь на место возле себя.', '这边 (zhèbiān) означает «здесь, в этой стороне».'],
+  ['Ты показываешь на книжный магазин через дорогу. Он вон там.', '书店在___。', ['那边','这边'],0,'Магазин на другой стороне улицы.', '那边 (nàbiān) означает «там, в той стороне».'],
+  ['Утром всё небо в облаках. Какой знак нужен в прогнозе?', '上午：___', ['晴','雪','阴'],2,'Вспомни знак с 月 справа.', '阴 (yīn) означает «пасмурно».',0],
+  ['К четырём часам вышло солнце. Что теперь в прогнозе?', '下午四点：___', ['晴','阴','雪'],0,'Найди солнце 日 слева.', '晴 (qíng) означает «ясно, солнечно».',1],
+  ['За окном летят снежинки. Закончи фразу.', '外面在下___。', ['雨','雪'],1,'Вспомни, как сказать «идёт снег».', '雪 (xuě) означает «снег». 外面在下雪。 На улице идёт снег.',2],
+  ['Снег идёт днём. Ночью снега нет.', '今天___下雪，晚上不下雪。', ['晚上','白天'],1,'Как сказать «в светлое время суток»?', '白天 (báitiān) означает «днём».',3],
+  ['Подруга прислала прогноз. Когда лучше гулять, если хочется солнца?', '上午阴，下午三点晴，晚上下雪。', ['Утром','В три часа дня','Вечером'],1,'Найди 晴 и прочитай время перед ним.', '下午三点晴。 В три часа дня будет ясно.'],
+  ['Скажи по-китайски, где лежат вещи. Потом сравни с образцом.', 'Рюкзак рядом со стулом. Учебник математики внутри рюкзака.', null,null,'Начни с предмета, затем добавь 在 и место.', '书包在椅子旁边，数学书在书包里面。','notebook'],
+  ['Скажи подруге, что днём идёт снег, и предложи ждать внутри школы.', 'Днём идёт снег. Давай подождём внутри школы.',null,null,'Вспомни 白天, 下雪 и 学校里面. Для предложения подойдёт 吧.', '白天下雪。我们在学校里面等吧。 Можно сказать и по-другому.']
+];
+const el = id => document.getElementById(id);
+const key = 'lera-meeting-dec16-v1';
+const dashboard = 'chinese-dashboard:lera:2026-12-16-meeting:task-meeting';
+let state = {index:0, first:[], done:false};
+try { state = JSON.parse(localStorage.getItem(key)) || state; } catch {}
+let audio;
+function save(){
+  try {
+    localStorage.setItem(key,JSON.stringify(state));
+    localStorage.setItem(dashboard,String(state.index===questions.length));
+  } catch { el('save').textContent='Ответы доступны до закрытия страницы.'; }
+}
+function speak(source){
+  audio?.pause();
+  const path = source==='notebook' ? 'media/notebook-fix/s-backpack.mp3' : 'winter/rain/w'+source+'.mp3';
+  audio = new Audio(path);
+  audio.play().catch(error=>{if(error.name!=='AbortError') el('save').textContent='Запись не загрузилась. Попробуй ещё раз.';});
+}
+function button(label,action){
+  const b=document.createElement('button');
+  b.textContent=label;
+  b.onclick=action;
+  el('choices').append(b);
+  return b;
+}
+function render(){
+  audio?.pause();
+  const i=state.index;
+  const total=questions.length;
+  el('bar').max=total;
+  el('bar').value=i+Number(state.done);
+  el('choices').replaceChildren();
+  el('feedback').textContent='';
+  el('next').hidden=el('listen').hidden=el('hint').hidden=true;
+  if(i===total){
+    el('stage').textContent='Домашка выполнена';
+    el('count').textContent='12 из 12';
+    el('prompt').textContent='С первой попытки без подсказок — '+state.first.slice(0,10).filter(Boolean).length+' из 10';
+    const review=state.first.slice(0,10).flatMap((ok,j)=>ok?[]:[questions[j][2][questions[j][3]]]);
+    el('line').textContent=review.length?'Повтори перед уроком: '+review.join(', '):'太好了！';
+    el('feedback').textContent='Две фразы проверены самостоятельно. Пришли Игорю скриншот результата и одно голосовое с обоими ответами.';
+    return;
+  }
+  const [prompt,line,options,correct,hint,answer,source]=questions[i];
+  el('stage').textContent=i<5?'Где это?':i<10?'Прогноз погоды':'Голосовое подруге';
+  el('count').textContent='Задание '+(i+1)+' из '+total;
+  el('prompt').textContent=prompt;
+  el('line').textContent=line;
+  el('line').lang=options?'zh':'ru';
+  el('hint').hidden=state.done;
+  el('hint').onclick=()=>{
+    state.first[i]=false;
+    el('feedback').textContent=hint;
+    save();
+  };
+  function finish(){
+    state.done=true;
+    save();
+    el('hint').hidden=true;
+    el('feedback').textContent=answer;
+    for(const b of el('choices').children) b.disabled=true;
+    el('next').hidden=false;
+    el('next').textContent=i===total-1?'Показать итог':'Дальше';
+    if(source!==undefined){
+      el('listen').hidden=false;
+      el('listen').onclick=()=>speak(source);
+    }
+    if(options){
+      el('choices').children[correct].className='right';
+      el('line').textContent=line.replace('___',options[correct]);
+    }
+  }
+  if(options) options.forEach((value,j)=>{
+    const b=button(value,()=>{
+      state.first[i]??=j===correct;
+      if(j===correct) finish();
+      else {
+        b.className='wrong';
+        el('feedback').textContent='Попробуй ещё раз. '+hint;
+        save();
+      }
+    });
+  });
+  else button('Сказала вслух. Сравнить',finish);
+  if(state.done) finish();
+}
+el('next').onclick=()=>{
+  state.index++;
+  state.done=false;
+  save();
+  render();
+  window.scrollTo(0,0);
+};
+el('reset').onclick=()=>{
+  if(!confirm('Стереть ответы и начать сначала?')) return;
+  state={index:0,first:[],done:false};
+  save();
+  render();
+};
+render();
+</script>
+</html>
