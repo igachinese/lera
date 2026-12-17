@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ответ Сяоюй | Лера</title>
+<style>
+:root{font:17px/1.5 "Segoe UI",system-ui,sans-serif;color:#193832;background:#f4f2eb}
+*{box-sizing:border-box}
+main{width:min(680px,96%);margin:24px auto}
+header, .row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+a{color:#235e53}
+article{background:#fffefa;border:1px solid #ccd8cf;border-radius:20px;overflow:hidden;margin:16px 0}
+.cover{background:linear-gradient(90deg,#153f38f5,#153f3880 65%,transparent),url(winter/rain/frame-2.webp) center 45%/cover;color:white;padding:28px}
+h1,h2,p{margin:0 0 10px}
+h1{font-size:clamp(26px,5vw,36px)}
+.cover p{max-width:23ch}
+section{padding:clamp(16px,4vw,26px)}
+section+section{border-top:1px solid #ccd8cf}
+h2{font-size:1.2rem}
+audio{width:100%;margin:12px 0}
+button,.btn{border:1px solid #93afa4;background:white;border-radius:10px;color:#235e53;padding:10px 14px;min-height:44px;font:inherit;cursor:pointer;display:inline-block;text-decoration:none}
+.btn,button[aria-pressed=true]{background:#235e53;color:white}
+li{margin:8px 0}
+label{display:flex;gap:10px;align-items:center;cursor:pointer;font-weight:600}
+input{width:22px;height:22px;accent-color:#235e53}
+small{color:#48625b}
+</style>
+<main>
+<header><a href="../index.html#homework">В кабинет Леры</a><small>К пятнице, 18 декабря</small></header>
+<article>
+<div class="cover"><h1>Ответ Сяоюй</h1><p>Подруги договорились о встрече. Узнай, когда и где.</p></div>
+<section>
+<h2>1. Заполни лист</h2>
+<p>Переведи восемь слов и вставь пропуски в двух фразах. Если принтера нет, запиши ответы в тетрадь.</p>
+<a class="btn" href="media/lera-dec18.pdf" target="_blank" rel="noopener">Открыть лист A4</a>
+</section>
+<section>
+<h2>2. Послушай третье сообщение</h2>
+<p>Сначала слушай время, потом место. Можно включать запись несколько раз.</p>
+<audio controls preload="metadata" src="winter/rain/s2.mp3" aria-label="Третье сообщение Сяоюй"></audio>
+<div class="row"><button id="slow" aria-pressed="false">Медленнее · 0,75×</button><a href="winter/rain/s2.mp3">Открыть MP3</a></div>
+<ol><li>Во сколько встретятся подруги?</li><li>Где именно они встретятся?</li></ol>
+<p>Впиши ответы внизу листа по-русски или по-китайски. Отправь Игорю одно фото всей работы.</p>
+<label><input type="checkbox" id="sent">Я отправила фото</label>
+<small id="status" role="status">Галочка сохранится в этом браузере.</small>
+</section>
+</article>
+</main>
+<script>
+const audio = document.querySelector('audio');
+const slow = document.querySelector('#slow');
+slow.onclick = () => {
+  const enabled = slow.getAttribute('aria-pressed') !== 'true';
+  audio.playbackRate = enabled ? 0.75 : 1;
+  slow.setAttribute('aria-pressed',String(enabled));
+  slow.textContent = enabled ? 'Вернуть обычную скорость' : 'Медленнее · 0,75×';
+};
+const sent = document.querySelector('#sent');
+const key = 'chinese-dashboard:lera:2026-12-18-reply:task-reply';
+const statusLine = document.querySelector('#status');
+function sync(write){
+  try {
+    if(write) localStorage.setItem(key,String(sent.checked));
+    sent.checked = localStorage.getItem(key)==='true';
+    statusLine.textContent = sent.checked ? 'Готово! Отметка появилась в кабинете.' : 'Галочка сохранится в этом браузере.';
+  } catch { statusLine.textContent='Браузер не разрешил сохранить отметку.'; }
+}
+sent.onchange=()=>sync(true);
+window.addEventListener('pageshow',()=>sync(false));
+</script>
+</html>
