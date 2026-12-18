@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>До встречи у книжного | Лера</title>
+<style>
+:root{--pine:#2a665d;--paper:#faf8f5;--amber:#c98a1c;--line:#d5ded6;font:17px/1.5 "Segoe UI",sans-serif;color:#203e38;background:var(--paper)}
+*{box-sizing:border-box}
+body,h1,h2,p{margin:0}
+main{width:min(760px,94%);margin:18px auto 48px}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+a{color:var(--pine);text-underline-offset:4px}
+button,.pdf{cursor:pointer;font:inherit;border:1px solid #8aafa4;background:white;border-radius:12px;padding:10px 15px;min-height:46px;color:var(--pine);text-decoration:none}
+button:focus-visible,a:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
+button:hover:enabled{border-color:var(--pine);background:#edf5ee}
+button.primary,button.primary:hover:enabled,.correct{color:white;background:var(--pine)}
+button:disabled{cursor:default}
+button.wrong{background:#ffede1;color:#913a25}
+article{background:white;border:1px solid var(--line);border-radius:20px;overflow:hidden;margin:16px 0}
+.scene,.weather{background:url(media/weather23.webp?v=23a) center top/100% auto no-repeat;aspect-ratio:2.25}
+.weather{aspect-ratio:5.7;background-position:center 95%}
+section{padding:clamp(16px,4vw,30px)}
+h1{font-size:clamp(24px,4vw,32px)}
+h2{font-size:1.13rem;margin:14px 0 8px}
+small,footer{font-size:15px;color:#49645b}
+progress{width:100%;height:10px;accent-color:var(--pine)}
+[lang=zh]{font-family:"Microsoft YaHei","PingFang SC",sans-serif}
+#question{font-size:clamp(24px,4vw,36px);line-height:1.55;margin:10px 0}
+#options{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+#options button{flex:1 1 120px;font-size:18px}
+#reply{margin:12px 0;font-weight:600;color:var(--pine)}
+.dialog p{padding:8px 0;border-bottom:1px solid var(--line);font-size:21px}
+.dialog b{display:block;color:var(--pine);font:600 14px "Segoe UI"}
+.cells{display:flex;gap:4px;margin:12px 0;align-items:center}
+.cells span{width:min(13%,60px);aspect-ratio:1;border:1px solid #85a797;display:grid;place-items:center;background:linear-gradient(90deg,transparent 49%,#d1ddd6 49% 51%,transparent 51%),linear-gradient(transparent 49%,#d1ddd6 49% 51%,transparent 51%);font-size:clamp(25px,6vw,42px)}
+.cells span:first-child{border:0;background:none}
+#paper,[hidden]{display:none!important}
+@page{size:A4;margin:14mm 16mm}
+@media print{
+ :root{background:white}
+ main{display:none}
+ #paper{display:block!important}
+ body{background:white;font:13pt/1.4 Arial;color:#183b34;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ .sheet{break-after:page}
+ .sheet:last-child{break-after:auto}
+ .scene{width:128mm;margin:4mm auto}
+ h1{font-size:22pt}
+ h2{margin:5mm 0 2mm;font-size:16pt}
+ .pairs{display:grid;grid-template-columns:1fr 1fr;gap:3mm 8mm;margin:4mm 0}
+ .pairs div,.sentence{border-bottom:1px solid #91aca4;font-size:16pt;padding:1mm 0}
+ .sentence{margin:4mm 0;border:0}
+ .cells{gap:2mm}
+ .cells span{width:24mm;font-size:36pt;background:none;position:relative}
+ .cells span:not(:first-child)::before,.cells span:not(:first-child)::after{content:"";position:absolute;inset:50% 0 0;border-top:1px dashed #afc5ba}
+ .cells span:not(:first-child)::after{inset:0 0 0 50%;border:0;border-left:1px dashed #afc5ba}
+ .answer{border-bottom:1px solid #81a49a;padding:3mm 0 6mm}
+ .dialog p{font-size:16pt;padding:1mm 0}
+ .dialog b{display:inline-block;width:25mm}
+}
+</style>
+<main>
+<header><a href="../index.html?v=23a#homework">В кабинет Леры</a><a class="pdf" href="media/weather23.pdf?v=23a" target="_blank" rel="noopener">Печатный лист · PDF</a></header>
+<article>
+<div class="scene" role="img" aria-label="Сяоюй и Ниннин у книжного магазина"></div>
+<section>
+<div class="row"><h1>До встречи у книжного</h1><small>К 23 декабря · 10–15 минут</small></div>
+<small>Выбери один вариант — здесь или на бумаге. Пропись выполни от руки.</small>
+<progress id="progress" max="18" value="0" aria-label="Выполнено"></progress>
+<div class="row"><strong id="stage"></strong><small id="count"></small></div>
+<div id="story"></div>
+<h2 id="prompt"></h2>
+<div id="question" lang="zh"></div>
+<div id="options"></div>
+<div id="reply" role="status"></div>
+<div class="row"><button id="back">Назад</button><button class="primary" id="next">Дальше</button></div>
+</section>
+</article>
+<footer><span id="saved">Прогресс сохраняется на этом устройстве.</span><button id="reset">Начать заново</button></footer>
+</main>
+<div id="paper"></div>
+<script>
+const words=[
+ ['天气预报','tiānqì yùbào','прогноз погоды','ясная погода','сильный ветер'],
+ ['阴天','yīntiān','пасмурный день','зимний день','солнечный день'],
+ ['晴','qíng','ясно','пасмурно','тепло'],
+ ['大风','dàfēng','сильный ветер','сильный дождь','сильный снег'],
+ ['冬天','dōngtiān','зима','днём','воскресенье'],
+ ['暖和','nuǎnhuo','тепло','холодно','ясно'],
+ ['以前','yǐqián','до, раньше','после, потом','иногда'],
+ ['到不了','dào bu liǎo','не смогу добраться','уже пришла','не хочу идти'],
+ ['走回去','zǒu huíqù','пойти обратно пешком','поехать обратно','дойти до школы'],
+ ['周日','zhōurì','воскресенье','среда','пятница']
+];
+const gaps=[
+ ['三点半以前我___。','到不了','吃不了','下雪','До половины четвёртого я не успею добраться.'],
+ ['太多了，我___。','吃不了','到不了','晴','Слишком много, я не смогу всё съесть.'],
+ ['今天___很暖和。','白天','以前','走回去','Сегодня днём очень тепло.'],
+ ['天气预报说四点就___了。','晴','大风','冬天','По прогнозу к четырём уже прояснится.'],
+ ['我们一起___吧！','走回去','以前','暖和','Давай вместе пойдём обратно пешком!']
+];
+const dialogue='<div class="dialog"><p><b>Ниннин</b>我得先去药店帮奶奶买药。</p><p><b>Сяоюй</b>那我们四点在书店门口见，好吗？</p><p><b>Ниннин</b>好啊！我们一起走回去吧！</p></div>';
+const drama=[
+ ['Во сколько встретятся подруги?','В 16:00','В 15:30','В 14:00','四点 означает «в четыре».'],
+ ['Куда Ниннин нужно зайти сначала?','В аптеку','В школу','В кафе','先去药店 означает «сначала зайти в аптеку».']
+];
+const grids=['晴','风'].map(z=>'<div class="cells" lang="zh"><span>'+z+'</span>'+'<span></span>'.repeat(5)+'</div>').join('');
+const $=id=>document.getElementById(id);
+$('paper').innerHTML=`<div class="sheet"><div class="row"><h1>До встречи у книжного</h1>Лера / 23 декабря / 1 из 2</div>
+<h2>1. Прочитай и напиши перевод</h2>Сначала попробуй вспомнить слова без подсказок.
+<div class="pairs">${words.map(w=>'<div lang="zh">'+w[0]+'</div>').join('')}</div>
+<div class="weather"></div>
+<h2>2. Вставь слова</h2>Используй каждый вариант один раз. Вспомни, что «не смогу» передаётся сочетанием глагола с 不了.
+<p lang="zh" style="font-size:17pt;margin:4mm 0">白天　走回去　吃不了　晴　到不了</p>
+${gaps.map(g=>'<div class="sentence" lang="zh">'+g[0].replace('___','________')+'</div>').join('')}</div>
+<div class="sheet"><div class="row"><h1>Стоп-кадр из дорамы</h1>Лера / 23 декабря / 2 из 2</div>
+<div class="scene"></div><h2>3. Прочитай диалог и ответь на вопросы</h2>${dialogue}
+${drama.map(q=>'<p class="answer">'+q[0]+'</p>').join('')}
+<h2>4. Напиши каждый знак пять раз</h2>晴 означает «ясно», 风 означает «ветер».${grids}</div>`;
+const key='lera-weather23-v1';
+const dashboard='chinese-dashboard:lera:2026-12-18-rain-done:task-dec23-weather';
+let state={at:0,answers:[]};
+try{state=JSON.parse(localStorage.getItem(key))||state}catch{}
+function save(){
+ try{
+  localStorage.setItem(key,JSON.stringify(state));
+  localStorage.setItem(dashboard,String(state.answers[17]===true));
+ }catch{$('saved').textContent='Браузер не смог сохранить прогресс.'}
+}
+function draw(){
+ const i=state.at;
+ const done=state.answers[i]===true;
+ $('stage').textContent=i<10?'1. Прочитай глазами':i<15?'2. Вставь слово':i<17?'3. Стоп-кадр из дорамы':i===17?'4. Пропись':'Готово, Лера!';
+ $('count').textContent=i<10?(i+1)+' из 10':i<15?(i-9)+' из 5':i<17?(i-14)+' из 2':'';
+ $('progress').value=state.answers.filter(Boolean).length;
+ $('options').replaceChildren();
+ $('reply').textContent='';
+ $('story').innerHTML=i===10?'<div class="weather" role="img" aria-label="Ясно, пасмурно, дождь, снег и ветер"></div>':i>=15&&i<17?dialogue:'';
+ $('question').textContent='';
+ $('back').disabled=i===0;
+ $('next').hidden=!done;
+ $('next').textContent='Дальше';
+ if(i>=17){
+  $('prompt').textContent=i===17?'Напиши каждый знак пять раз на листе или в тетради.':'Пришли Игорю фото прописи и скриншот итога.';
+  if(i===17){
+   $('question').innerHTML=grids;
+   $('reply').textContent='晴 — ясно. Слева напиши 日.  风 — ветер. Оставь место для перекрестия внутри.';
+   $('next').hidden=false;
+   $('next').textContent='Я написала оба знака';
+  }else{
+   $('reply').textContent='Пройдено 10 слов, 5 предложений и 2 вопроса по диалогу. Пропись отмечена. Если работала на бумаге, пришли фото двух страниц.';
+  }
+  return;
+ }
+ const reading=i<10;
+ const data=reading?words[i]:i<15?gaps[i-10]:drama[i-15];
+ const choices=reading?data.slice(2):data.slice(1,4);
+ $('prompt').textContent=reading?'Выбери перевод':i<15?'Какое слово подходит?':data[0];
+ if(i<15)$('question').textContent=done?data[0].replace('___',choices[0]):data[0];
+ const order=[[1,0,2],[2,1,0],[0,2,1],[1,2,0],[0,1,2]][i%5];
+ for(const j of order){
+  const button=document.createElement('button');
+  button.textContent=choices[j];
+  button.disabled=done;
+  if(done&&j===0)button.className='correct';
+  button.onclick=()=>{
+   if(j!==0){
+    button.className='wrong';
+    $('reply').textContent='Попробуй ещё раз.';
+    return;
+   }
+   state.answers[i]=true;
+   save();
+   draw();
+   $('next').focus({preventScroll:true});
+  };
+  $('options').append(button);
+ }
+ if(done)$('reply').textContent=reading?data[1]+' · '+data[2]:data[4];
+}
+$('next').onclick=()=>{
+ if(state.at===17)state.answers[17]=true;
+ state.at++;
+ save();
+ draw();
+ $('stage').scrollIntoView({block:'nearest'});
+};
+$('back').onclick=()=>{state.at--;save();draw()};
+$('reset').onclick=()=>{
+ if(confirm('Удалить ответы и начать сначала?')){
+  state={at:0,answers:[]};
+  save();
+  draw();
+ }
+};
+draw();
+</script>
+</html>
