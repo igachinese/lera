@@ -77,7 +77,7 @@ function player(page,dub){
  page.className='theater';
  page.innerHTML='<div class="screen"><video playsinline preload="auto" poster="'+folder+'street.webp" aria-label="Звезда между страницами"></video><div class="caption" hidden></div><div class="overlay" hidden></div></div><div class="tools"></div>';
  const v=$('video'),tools=$('.tools'),cap=$('.caption'),overlay=$('.overlay');
- sound=v;v.src=folder+(dub?'role':'star')+'.mp4';
+ sound=v;v.src=folder+(dub?'role':'star')+'.mp4?v=2';
  let ended=false,bad=false;
  const toggle=btn(tools,'Пауза',()=>{if(v.paused)start();else v.pause()});
  btn(overlay,'Смотреть',start,'cta');
@@ -94,6 +94,9 @@ function player(page,dub){
   v.play().catch(()=>{if(!bad)overlay.hidden=false})
  }
  v.onclick=toggle.onclick;
+ v.onwaiting=()=>{time.textContent='Загружаем…'};
+ v.onplaying=()=>{time.textContent=''};
+ v.onstalled=()=>{if(v.readyState<3)time.textContent='Загружаем…'};
  v.onplay=()=>{if(!v.isConnected)return;overlay.hidden=true;toggle.textContent='Пауза';$('.screen').classList.add('playing')};
  v.onpause=()=>{toggle.textContent='Продолжить';page.firstChild.classList.remove('playing')};
  v.onended=()=>{
@@ -106,7 +109,7 @@ function player(page,dub){
  };
  function sync(){
   if(!v.isConnected)return;
-  const t=v.currentTime;time.textContent='0:'+String(Math.floor(t)).padStart(2,'0')+' / 0:19';
+  const t=v.currentTime;if(v.readyState>=3||v.ended)time.textContent='0:'+String(Math.floor(t)).padStart(2,'0')+' / 0:19';
   if(dub){
    const line=script.find(([a,b])=>t>=a-.76&&t<b+.12);
    cap.hidden=!line;
@@ -135,7 +138,7 @@ function listen(b,src,onDone,from=0,to=Infinity){
 function studio(page){
  page.className='rehearsal';
  page.innerHTML='<div class="kicker">Студия озвучки</div><h2>Ты играешь Сяоюй</h2><p>Выбери реплику. Фильм остановится, чтобы ты успела её повторить.</p><div class="reel"><video playsinline preload="auto" poster="'+folder+'3.webp" aria-label="Репетиция по фразам"></video><div class="transcript"></div></div><div class="row"><small>В следующем показе говори за Сяоюй вслух. Ниннин ответит сама.</small></div>';
- const v=$('video');sound=v;v.src=folder+'star.mp4';v.playbackRate=.85;
+ const v=$('video');sound=v;v.src=folder+'star.mp4?v=2';v.playbackRate=.85;
  let active=0, fallback;
  v.onloadedmetadata=()=>{if(v.paused)v.currentTime=script[active][0]};
  const rows=script.map(([a,b,zh,py,ru,mine],k)=>{
