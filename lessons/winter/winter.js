@@ -106,6 +106,7 @@ function sound(parent, file, label = "Слушать") {
     parent,
     "▷ " + label,
     async () => {
+      panel.querySelector('.forecastMovie video')?.pause();
       if (active === b) {
         stop();
         return;
@@ -283,6 +284,7 @@ function scene() {
 }
 function gamePage() {
   intro(headings[2], lesson.gameIntro);
+  if (game.kind === "forecast" && typeof forecastFilm === "function") forecastFilm(panel);
   const card = box(panel, "", "game " + game.kind);
   add(card, "span", "badge", game.scene);
   if (state.round >= 3) {
@@ -786,6 +788,7 @@ function jump(i) {
   panel.focus({ preventScroll: true });
 }
 function render() {
+  panel.querySelector('.forecastMovie video')?.pause();
   stop();
   panel.replaceChildren();
   nav.replaceChildren();
