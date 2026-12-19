@@ -8,7 +8,7 @@
   const worker = new URL('quest-sw.js?v=' + revision, base);
   const prefix = 'lera:' + scope.pathname + ':';
   const cacheName = prefix + 'media:' + revision;
-  const shellName = prefix + 'shell:' + revision;
+  const shellName = prefix + 'shell:2';
   const path = (i, ext) => 'media/day/' + i + '.' + ext;
   const files = Array.from({length:5}, (_, i) => [path(i, 'webp'), path(i, 'mp4')]).flat();
   const loaded = new Map();

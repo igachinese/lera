@@ -4,7 +4,7 @@ const revision = new URL(self.location.href).searchParams.get('v') || '1';
 const base = new URL('./', self.location.href);
 const page = new URL('day-quest.html', base);
 const prefix = 'lera:' + page.pathname + ':';
-const shellName = prefix + 'shell:' + revision;
+const shellName = prefix + 'shell:2';
 const mediaName = prefix + 'media:' + revision;
 const shell = new Set([
   'day-quest.html', 'quest.css', 'quest.js', 'quest-data.js',

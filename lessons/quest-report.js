@@ -62,7 +62,7 @@
       });
       el(row, 'strong', 'fr-total', matches.length);
     });
-    el(chart, 'p', 'fr-caption', 'В строке — задания по одному навыку. Цвет показывает, какая помощь понадобилась. Для речи и письма учитывается оценка на уроке.');
+    el(chart, 'p', 'fr-caption', 'Проверяли пройденные темы. Цвет показывает, какая помощь понадобилась. Речь и письмо оценивали вместе с учителем. По этим заданиям нельзя предсказать балл HSK.');
   }
 
   function handwriting(parent, ink) {
@@ -111,6 +111,7 @@
     const first = el(group, 'section', 'fr-note');
     const headings = ['Получилось самостоятельно', 'Получилось после повтора', 'Получилось с опорой'];
     el(first, 'h3', '', headings[wins[0]?.level] || 'Наблюдения');
+    if (list.length) el(first, 'p', 'fr-caption', 'Примеры из заданий');
     if (!list.length) el(first, 'p', '', wins[0]?.topic || 'Для вывода о сильных сторонах нужно ещё несколько ответов.');
     list.forEach(r => {
       const entry = el(first, 'div', 'fr-observation');

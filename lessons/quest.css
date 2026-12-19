@@ -200,3 +200,82 @@ details p{padding:6px 0}
 
 
 @media(min-width:901px){.backdrop img{object-position:center;transform-origin:20% center;margin-left:17%;mask-image:linear-gradient(to right,transparent 0%,var(--ink) 32%)}}
+
+/* Large classroom controls double as touch targets during screen sharing. */
+.solo{width:min(90%,1120px)}
+.solo,.sheet,.activity,.after,.options{grid-template-columns:minmax(0,1fr)}
+.opt,.piece,.choice{font-size:clamp(19px,1.48vw,28px);min-height:clamp(62px,8.4vh,92px);padding:12px 24px}
+.opt{gap:20px}
+.opt:before{width:1.75em;height:1.75em;font:500 1.08rem var(--body)}
+.opt[lang],.piece[lang]{font-size:clamp(28px,2.4vw,44px)}
+.opt:hover:enabled,.piece:hover:enabled,.speech button:hover:enabled,.choice:hover:enabled{background:var(--soft);border-color:var(--pine)}
+.options,.bank,.sequence{gap:14px}
+.solo .after{font-size:1.12rem}
+.solo .after [lang],.sheet .after [lang]{font-size:clamp(28px,2.35vw,46px)}
+.talk{width:min(89%,1376px);gap:clamp(12px,2vh,28px)}
+.scene{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:center;gap:4%;width:100%}
+.scene img{width:100%;height:100%;max-height:min(41vh,460px);min-height:280px;object-fit:cover;border-radius:26px}
+.brief h2{font-size:clamp(40px,3.55vw,68px);margin-top:16px}
+.brief ol{list-style:none;padding:0;display:grid;gap:clamp(12px,1.95vh,24px);margin:clamp(20px,3.5vh,40px) 0 0;counter-reset:step}
+.brief li{display:flex;align-items:center;gap:16px;counter-increment:step;font-size:clamp(20px,1.46vw,28px);line-height:1.36}
+.brief li:before{content:counter(step);display:grid;place-items:center;flex:none;width:1.7em;height:1.7em;font:500 .9em var(--serif);border-radius:var(--circle);background:var(--soft);color:var(--pine)}
+.talk .activity{gap:clamp(12px,1.8vh,22px)}
+.talk .model{padding-bottom:clamp(16px,2.6vh,32px);border-bottom:1px solid var(--rule)}
+.talk summary{font-size:clamp(17px,1.2vw,22px);width:fit-content}
+.model .verse{font-size:clamp(28px,2.35vw,44px);border-bottom:0}
+.model .pinyin,.solo .after .pinyin{font-size:clamp(18px,1.32vw,26px)}
+.assessment{display:flex;align-items:center;gap:14px;justify-content:space-between;width:100%;flex-wrap:wrap}
+.assessment h3{font-size:clamp(26px,2vw,36px)}
+.assessment details{width:auto}
+.assessment details[open]{width:100%}
+.assessment summary{color:var(--sub)}
+.speech{display:grid;width:100%;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,1vw,20px)}
+.speech button{display:flex;align-items:center;justify-content:center;gap:12px;font-size:clamp(19px,1.45vw,28px);font-weight:550;min-height:clamp(74px,9.6vh,112px);padding:12px;line-height:1.24}
+.speech button svg{height:1.14em;width:1.14em;color:var(--pine);stroke-width:1.9}
+.speech button:disabled{background:var(--linen);color:var(--sub);cursor:not-allowed;text-decoration:line-through}
+.speech button:disabled svg{color:var(--sub)}
+.writing .row{width:100%;display:grid;grid-template-columns:56px minmax(0,1fr)}
+.writing .row [lang]{font-size:2rem}
+.writing .speech button{min-height:60px;font-size:clamp(18px,1.3vw,24px)}
+.speech .chosen:hover:enabled{background:var(--ink)}
+.solo .options:has(.opt[lang]){grid-template-columns:repeat(3,minmax(0,1fr))}
+.solo .options .opt[lang]{flex-wrap:wrap;justify-content:center;min-height:100px}
+.solo .options .opt[lang] small{font-size:1.1rem}
+@media(min-width:901px){
+ .sheet{max-width:920px}
+ .sheet .stepper button{min-width:56px;min-height:56px}
+ .amount,.stepper output{font-size:1.22em}
+ .sheet .dial svg{width:min(46%,270px)}
+ .art img{object-position:center}
+}
+@media(max-width:1050px){
+ .speech button{gap:8px;font-size:18px}
+ .brief h2{font-size:36px}
+ .brief li{font-size:19px;gap:12px}
+ .scene img{min-height:240px}
+ .solo .options .opt[lang]{padding:10px;gap:12px}
+}
+@media(max-width:760px){
+ .talk,.solo{width:90%;padding:20px 0}
+ .scene{display:flex;flex-direction:column-reverse;gap:18px}
+ .brief{width:100%}
+ .scene img{height:clamp(120px,21svh,200px);min-height:0;border-radius:18px;object-position:50% 38%}
+ .brief h2{font-size:32px;margin-top:8px}
+ .brief ol{margin-top:16px;gap:10px}
+ .brief li{font-size:18px}
+ .speech{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .speech button,.writing .speech button{font-size:17px;min-height:62px;padding:8px}
+ .writing .row{grid-template-columns:34px minmax(0,1fr);gap:8px}
+ .model summary{padding:8px 0}
+ .talk .model{padding-bottom:8px}
+ .opt,.piece,.choice{min-height:58px;font-size:18px;padding:10px 14px;gap:12px}
+ .options,.bank,.sequence{gap:10px}
+ .piece[lang],.opt[lang]{font-size:25px}
+ .solo .options .opt[lang]{display:grid;justify-items:center;gap:4px;padding:8px}
+ .solo .options .opt[lang]:before{font-size:.86rem}
+}
+@media(max-width:380px){
+ .speech button{font-size:16px;gap:5px}
+ .speech button svg{height:16px;width:16px}
+ .writing .speech button{font-size:15px}
+}

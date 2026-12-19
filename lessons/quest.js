@@ -103,7 +103,7 @@ function cinema(d,dub){
  v.onerror=()=>{
   if(!v.isConnected)return;
   bad=true;overlay.hidden=false;showMsg('');overlay.querySelector('p').textContent='Видео не загрузилось. Проверь соединение или открой текст.';play.textContent='Попробовать снова';
-  if(!overlay.querySelector('.fallback'))btn(overlay,'Читать вместо видео',()=>{s.help[i+'-0']=true;jump(dub?1:0)},'fallback')
+  if(!overlay.querySelector('.fallback'))btn(overlay,'Читать вместо видео',()=>{if(!dub){s.help[i+'-0']=true;s.draft[i+'-0text']=true;s.draft[i+'-0silent']=true}jump(dub?1:0)},'fallback')
  };
  function sync(){
   if(!v.isConnected)return;
@@ -158,6 +158,7 @@ function tokens(box,task,id,r){
  const phrase=document.createElement('div');phrase.className='verse';phrase.lang='zh';box.append(phrase);
  list.forEach((w,n)=>{
   const blank=w==='＿';
+  if(r&&w==='不'&&list[n+1]==='＿'&&task.options[task.answer]==='卖')py[n]='bú';
   const word=btn(phrase,blank&&r?task.options[task.answer]:w,()=>{
    if(!r){s.help[id]=true;save()}
    word.classList.toggle('open');word.querySelector('small').hidden=!word.classList.contains('open')
@@ -185,10 +186,11 @@ function question(d,k){
   const match=a=>JSON.stringify(a)===JSON.stringify(pick);
   const correct=match(t.answer)||t.also?.some(match);
   const level=teacher??(!correct?3:supported()?2:isFilm&&s.plays[c]>1?1:0);
-  s.answers[id]={level,pick};save();render()
+  s.answers[id]={level:isFilm&&s.draft[id+'silent']?4:level,pick,correct};save();render()
  }
  if(isFilm){
   const v=video($('.art'),c);v.hidden=true;
+  if(s.draft[id+'silent'])area.insertAdjacentHTML('beforeend','<small>Тренировка по тексту. Аудирование без оценки.</small>');
   const play=btn($('.art'),'Повторить голосовое',()=>{if(!r){s.plays[c]=(s.plays[c]||1)+1;save()}replay(v,play,1.98)},'tool','audio');
   if(!r){
    const hints=document.createElement('div');hints.className='row';area.append(hints);
@@ -220,12 +222,23 @@ function question(d,k){
  if(t.type!=='say'){
   const explain=t.example||d.lines[t.line]?.[0];
   let your='';
-  if(r.level===3&&!t.options)your=t.pieces?r.pick.map(n=>t.pieces[n]).join(' '):t.type==='place'?['Слева','Между книгами','Справа'][r.pick]:t.type==='counter'?r.pick[0]+' шт. по '+r.pick[1]+' ¥':r.pick;
-  after.innerHTML='<strong>'+(r.level===3?'Разберём вместе':'Верно')+'</strong>'+(your?'<small>Твой ответ — '+your+'</small>':'')+'<p lang="zh">'+explain+'</p><p>'+t.why+'</p>';
+  if((r.level===3||r.correct===false)&&!t.options)your=t.pieces?r.pick.map(n=>t.pieces[n]).join(' '):t.type==='place'?['Слева','Между книгами','Справа'][r.pick]:t.type==='counter'?r.pick[0]+' шт. по '+r.pick[1]+' ¥':r.pick;
+  after.innerHTML='<strong>'+(r.level===3||r.correct===false?'Разберём вместе':'Верно')+'</strong>'+(your?'<small>Твой ответ — '+your+'</small>':'')+'<p lang="zh">'+explain+'</p><p>'+t.why+'</p>';
   if(isFilm&&(c===2||c===3))bonus(after,c)
- }else after.innerHTML='<p>'+status[r.level]+'</p><small>Один из вариантов</small><p lang="zh">'+t.example+'</p><span class="pinyin">'+t.py+'</span>';
+ }else{
+  page.classList.add('talk','marked');
+  after.innerHTML='<div class="assessment"><strong>'+status[r.level]+'</strong></div><small>Один из вариантов</small><p lang="zh">'+t.example+'</p><span class="pinyin">'+t.py+'</span>';
+  if(!r.locked)btn(after.querySelector('.assessment'),'Изменить отметку',()=>{
+   const head=after.querySelector('.assessment');
+   head.replaceChildren();
+   rate(head,n=>{r.level=n;save();render()});
+   head.querySelectorAll('button').forEach((el,j)=>{
+    el.disabled=!j&&!!s.help[id];el.classList.toggle('chosen',el.textContent===status[r.level])
+   })
+  },'minor')
+ }
  btn(after,isFilm?'Разобрать реплики':k===3?'Забрать звезду':'Дальше',()=>{
-  if(k===3){if(!s.marks.includes(c))s.marks.push(c);jump('complete')}
+  if(k===3){r.locked=true;if(!s.marks.includes(c))s.marks.push(c);jump('complete')}
   else jump(isFilm?'review':k+1)
  },'btn','next')
 }
@@ -294,12 +307,29 @@ function rate(area,fn){
  [0,2,3,4].forEach(n=>btn(row,status[n],()=>fn(n)))
 }
 function say(area,t,id,record){
- area.innerHTML='<p>'+t.prompt+'</p><details><summary>Посмотреть пример с пиньинем</summary><p lang="zh" class="verse">'+t.example+'</p><p class="pinyin">'+t.py+'</p></details><small>Вместе с учителем</small><p>'+t.criteria+'</p>';
- const det=area.querySelector('details');det.ontoggle=()=>{if(det.open){s.help[id]=true;save()}};
- rate(area,n=>record(null,n===0&&(s.help[id]||det.open)?2:n))
+ page.classList.add('talk');
+ const lead=document.createElement('div');lead.className='brief';
+ lead.append(page.querySelector('small'),page.querySelector('h2'));
+ lead.insertAdjacentHTML('beforeend','<ol>'+t.steps.map(step=>'<li>'+step+'</li>').join('')+'</ol>');
+ const visual=document.createElement('img');visual.src=media.url(s.c,'webp');visual.alt='';
+ const top=document.createElement('div');top.className='scene';top.append(lead,visual);page.prepend(top);
+ area.innerHTML='<details class="model"><summary>Посмотреть пример с пиньинем</summary><p lang="zh" class="verse">'+t.example+'</p><p class="pinyin">'+t.py+'</p></details><div class="assessment"><h3>Как получилось?</h3><details><summary>Учителю</summary><p>'+t.criteria+'</p></details></div>';
+ const det=area.querySelector('.model');
+ rate(area,n=>record(null,n===0&&(s.help[id]||det.open)?2:n));
+ const row=area.querySelector('.speech');
+ const signs=['M4 12l5 5L20 6','M12 6Q7 3 2 6V19Q7 16 12 19Q17 16 22 19V6Q17 3 12 6V19','M4 11a8 8 0 1 1 2 7M4 5v6h6','M5 12h14'];
+ row.querySelectorAll('button').forEach((b,j)=>{
+  b.insertAdjacentHTML('afterbegin','<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+signs[j]+'"/></svg>');
+ });
+ function support(){
+  if(det.open){s.help[id]=true;save()}
+  row.firstChild.disabled=!!s.help[id];
+  if(s.help[id])det.querySelector('summary').textContent='Пример с пиньинем (с опорой)';
+ }
+ support();det.ontoggle=support;
 }
 function writing(){
- page.className='solo';page.style.animation='none';
+ page.className='solo writing';page.style.animation='none';
  page.innerHTML='<h2>Два слова по памяти</h2><p>Напиши пальцем или в тетради. Затем вместе с учителем сверь написание.</p><div class="pads"></div>';
  ['Покупать','Ждать'].forEach((word,j)=>{
   const wrap=document.createElement('div');$('.pads').append(wrap);
@@ -323,7 +353,7 @@ function writing(){
  if(!s.compare)btn(page,'Показать образец',()=>{s.compare=true;save();render()},'btn');
  else{
   for(const [j,label] of ['买','等'].entries()){
-   const row=document.createElement('div');row.className='row';row.append(label);page.append(row);
+   const row=document.createElement('div');row.className='row';row.insertAdjacentHTML('afterbegin','<span lang="zh">'+label+'</span>');page.append(row);
    rate(row,n=>{s.answers['w'+j]={level:n};save();render()});
    if(s.answers['w'+j])row.querySelectorAll('button').forEach(b=>b.classList.toggle('chosen',b.textContent===status[s.answers['w'+j].level]))
   }
