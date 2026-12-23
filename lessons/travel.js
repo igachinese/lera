@@ -1,7 +1,13 @@
 (() => {
-  const hint = (cn,py) => '<details><summary>Посмотреть пример</summary>'+zh(cn,py)+'</details>';
+  const hint = (cn,py) => {
+    const ru=cn.startsWith('不好')?'Извини, до четырёх я не успею. Давай встретимся в полпятого! 到不了 — не получится добраться.':
+      cn.startsWith('我想买')?'Хочу купить два билета на '+(cn.includes('半')?'16:30':cn.includes('五点')?'17:00':'16:00')+'. Сколько всего? Для билетов используй 张 (zhāng).':
+      'Хочу посмотреть этот фильм, потому что мне нравится эта история. После кино давай поедим лапши! 因为 — потому что, 看完 — досмотреть.'
+    return '<details><summary>Пример с пиньинем и переводом</summary><div class="zh">'+cn+'</div>'+py+'<p>'+ru+'</p></details>'
+  }
   function zh(cn,py){
-    return '<button class="tv-word" type="button" lang="zh" aria-expanded="false" title="Показать пиньинь">'+cn+'<small hidden>'+py+'</small></button>';
+    const ru=({'小猫回家':'Котёнок идёт домой','去月球':'На Луну','我的同学':'Мои одноклассники'})[cn]||'Успеем до четырёх? 以前 — до указанного времени.'
+    return '<button class="tv-word" type="button" aria-expanded="false" title="Пиньинь и перевод">'+cn+'<small hidden>'+py+'<br>'+ru+'</small></button>'
   }
   function stage(root){
     root.innerHTML='<section class="tv-scene"></section>';

@@ -19,7 +19,7 @@ window.market = function(root,done){
  const btn=(a,t,c='',label='')=>`<button type="button" class="${c}" data-mk="${a}" ${label?'aria-label="'+label+'"':''}>${t}</button>`;
  const total=()=>cart.reduce((a,b,i)=>a+b*products[i][3],0);
  const coin=v=>btn('v'+v,v+' 元','mkcash');
- const hints=(zh,py)=>`<details><summary>Подсказка</summary><span lang="zh">${zh}</span><small>${py}</small></details>`;
+ const hints=(zh,py,ru="")=>`<details><summary>Подсказка</summary><span lang="zh">${zh}</span><small>${py}</small>${ru}</details>`;
  const play=i=>{line=i;heard=true;window.speak(lines[i][0])};
  function render(){
  const seller=s>=4,shop=s===1||s===5, voice=[2,5,6].includes(s);
@@ -34,10 +34,10 @@ window.market = function(root,done){
  root.innerHTML=`<section class="mk">
  <div class="mkart"><div class="mkcap">${seller?'Продавец · 卖家':'Покупатель · 买家'}　${s+1} / 8</div>
  <div class="mklisten" ${[4,7].includes(s)?'hidden':''}>${btn('l','▷ '+(seller?'Покупатель':'Продавец'),'mkplay')}
- ${hints(...lines[line])}</div></div>
+ ${hints(...lines[line],window.lineMeaning(line))}</div></div>
  <div class="mkpanel"><h2>${steps[s][0]}</h2><p>${steps[s][1]}</p>
  ${task}
- ${s===0?hints('买 · покупать　卖 · продавать','mǎi · mài'):s===4?hints('买 · покупать　卖 · продавать','mǎi · mài'):s===1?hints('一共多少钱？','Yígòng duōshao qián?'):s===5?hints('一共 ___ 块钱。','Yígòng ___ kuài qián.'):''}
+ ${s===0?hints('买 mǎi · покупать','卖 mài · продавать'):s===4?hints('买 mǎi · покупать','卖 mài · продавать'):s===1?hints('一共多少钱？','Yígòng duōshao qián?','Сколько всего? 一共 — за всё вместе.'):s===5?hints('一共 ___ 块钱。','Yígòng ___ kuài qián.','Всего ___ юаней. Вставь сумму перед 块钱.'):''}
  <div class="mkfeedback" role="status"></div>
  ${shop||s===7?btn('next',s===7?'Продолжить путь →':seller?'Передать заказ →':'К оплате →','mknext'):''}
  </div></section>`;
@@ -47,7 +47,7 @@ window.market = function(root,done){
  const [action,...digits]=b.dataset.mk,n=Number(digits.join(''));
  const warn=t=>msg.textContent=t;
  if(action==='l'){play(s===2?4:s===5?5:s===6?6:line);return}
- if(action==='p'){window.speak(products[n][4]);warn(lines[n+1].join(" · "));return}
+ if(action==='p'){window.speak(products[n][4]);warn(lines[n+1].join(" · ")+" · "+window.lineMeaning(n+1));return}
  if(action==='a'||action==='d'){
  if(action==='a'&&total()+products[n][3]>20)return warn('В кошельке всего 20 юаней. Убери лишнее.');
  cart[n]=Math.max(0,cart[n]+(action==='a'?1:-1));let item=b.closest('.mkitem');item.classList.toggle('mkin',!!cart[n]);item.querySelector('strong').textContent=cart[n];warn('');return
