@@ -1,0 +1,30 @@
+.tv-scene{max-width:980px;width:100%;margin:auto;text-align:center;color:#193831;padding:12px 0;font:clamp(17px,1.4vw,22px)/1.44 'Segoe UI',sans-serif}
+.tv-scene h2{font:normal clamp(30px,3.8vw,60px)/1.08 Georgia,serif;letter-spacing:-.03em;outline:none;margin:0 auto 16px}
+.tv-scene p{max-width:740px;margin:12px auto}
+.tv-scene button{background:#fffefa;border:1px solid #d8dace;color:#193831;padding:14px 22px;cursor:pointer;border-radius:16px;font:inherit;transition:background .2s,transform .2s}
+.tv-scene button:hover:not(:disabled){background:#e2eee7;transform:translateY(-2px)}
+.tv-scene button:disabled{opacity:.42;cursor:default}
+.tv-actions,.tv-controls,.tv-ride,.tv-ticket{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}
+.tv-actions{margin-top:22px}
+.tv-actions:empty{margin:0}
+.tv-actions button{flex:1 1 175px;max-width:440px;font-weight:600;min-height:64px}
+.tv-scene .tv-next,.tv-scene .tv-next:hover:not(:disabled){background:#236256;color:white}
+.tv-feedback{color:#884318;margin-top:12px}
+.tv-scene .tv-word{font:clamp(22px,2.1vw,32px)/1.55 KaiTi,'Microsoft Yahei',sans-serif;color:#22594e;background:none;border:none;text-decoration:underline dotted #c6b790;text-underline-offset:6px;padding:8px;max-width:100%}
+.tv-word small:not([hidden]){display:block;color:#82571b;font:18px/1.5 'Segoe UI',sans-serif;margin-top:6px}
+.tv-scene summary{cursor:pointer;color:#285d50;margin:20px auto}
+.tv-ride{gap:5vw;margin:22px auto}
+.tv-clock{width:clamp(160px,24vmin,255px);font:17px Georgia;filter:drop-shadow(0 8px 8px #55382013)}
+.tv-digits{font:clamp(48px,6vw,84px) Georgia;font-variant-numeric:tabular-nums;margin-bottom:12px}
+.tv-track{position:relative;margin:46px 8% 0;border-bottom:3px dashed #bb9654}
+.tv-track svg{position:absolute;bottom:0;transform:translateX(-50%);transition:left .38s}
+.tv-stops{display:flex;justify-content:space-between;margin:6px 3%}
+.tv-films{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(5px,2vw,24px);max-width:min(850px,66vh);margin:22px auto 0}
+.tv-films .tv-poster{width:100%;padding:0 0 10px;overflow:hidden;font-weight:600;box-shadow:0 9px 22px #55382011}
+.tv-poster span{display:block;width:100%;overflow:hidden;margin-bottom:10px}.tv-poster span img{display:block;width:300%;max-width:none;height:auto}
+.tv-ticket{background:#f9edd4;border:1px solid #dbcaa7;max-width:640px;margin:26px auto;border-radius:18px;padding:18px;justify-content:space-evenly}
+.tv-ticket>strong,.tv-ticket>.tv-controls{padding:18px;border-left:2px dashed #b39458}
+@media(max-width:620px){.tv-scene .tv-word{font-size:20px;padding:6px 1px}.tv-films .tv-poster{font-size:15px}.tv-poster span{height:auto}.tv-ticket>.tv-controls,.tv-ticket>strong{padding:10px;border:none}.tv-ride{gap:10px}.tv-controls button{padding:12px}.tv-films small{font-size:14px}}
+@media(prefers-reduced-motion:reduce){.tv-scene button,.tv-track svg{transition:none}}
+
+
