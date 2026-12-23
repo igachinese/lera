@@ -128,6 +128,7 @@ function add(url,title,type){
  catalog.set(url,{title:title.trim(),type})
 }
 add(cards[0][2],cards[0][0],'Уроки')
+add('report-6.html','Итоги абонемента №6. Ноябрь и декабрь 2026','Отчёты')
 add(get('#homework a')?.getAttribute('href'),get('#homework label')?.textContent||'Задание','Домашки')
 add('trainer.html','Слова, аудирование и прописи','Тренажёры')
 add('life-stories.html','Китайский в жизни','Тренажёры')
@@ -143,6 +144,7 @@ document.querySelectorAll('#trainers a[href],#new-student-lesson a[href],.hero a
  add(url,title,/homework/.test(url)?'Домашки':lessonFor('2026-11-22')===url||/^lessons\/2026|^lessons\/riddle|^hsk2-(backpack|tickets)/.test(url)?'Уроки':'Тренажёры')
 })
 const covers={
+ 'report-6.html':'lessons/media/day/0.webp',
  'life-stories.html':'assets/life-stories/scenes.webp',
  'trainer.html':'assets/practice-hero.webp',
  'lessons/chess-talk.html':'assets/topics/chess.webp',
@@ -178,7 +180,7 @@ for(const [url,item] of catalog){
  if(url==='lessons/2026-12-11-notebook-fix.html')item.title='Следы в школе. Разбор ошибок'
  if(url==='askar-fc.html#stars')item.title='Кубок звёзд'
 }
-const filters=['Все','Уроки','Домашки','Тренажёры',...([...catalog.values()].some(x=>x.type==='Справочники')?['Справочники']:[])]
+const filters=['Все','Уроки','Домашки','Тренажёры','Отчёты',...([...catalog.values()].some(x=>x.type==='Справочники')?['Справочники']:[])]
 function library(){
  return '<div class="filter"><input type="search" id="find" name="materials" autocomplete="off" aria-label="Поиск материалов" placeholder="Например, слова…"><div>'+filters.map((v,i)=>'<button data-type="'+i+'" aria-pressed="'+(!i)+'">'+v+'</button>').join('')+'</div></div><div class="shelf">'+[...catalog].map(([url,item])=>'<a class="resource" data-group="'+filters.indexOf(item.type)+'" href="'+escape(url)+'" '+(url.startsWith('https://')?'target="_blank" rel="noopener noreferrer"':'')+'><img width="80" height="80" loading="lazy" alt="" src="'+(covers[url]||'assets/dashboard-hero.webp')+'"><div><small>'+item.type+'</small><strong>'+escape(item.title)+'</strong></div>'+icon('right')+'</a>').join('')+'</div><p id="none" hidden>Ничего не найдено. Попробуй другое слово или выбери «Все».</p><slot name="extra"></slot>'
 }
@@ -767,6 +769,17 @@ function familyUI(){
  box.className='review'
  const nav=['Урок','Вместе','Результаты','Расписание']
  box.innerHTML='<div class="switcher">'+nav.map(t=>'<button>'+t+'</button>').join('')+'</div><div class="spread"><div class="letter"><small>Игорь · '+fmt(date(last[0]))+'</small><h2>'+(current?topics[0]:last[1])+'</h2><p>'+summary+'</p><strong>На повторение дома</strong><p>'+topics[1]+'.</p><button class="cta" id="tryIt">Попробовать вместе '+icon('go')+'</button></div><div class="sample"><small>Пример из разминки</small><div lang="zh">'+q[2]+'</div><p>'+q[3]+'</p><button data-sample>'+icon('sound')+' Слушать</button></div></div><div class="joint"><small>Семейная практика · 1 минута</small><h2>'+topics[1]+'</h2><p>'+topics[2]+'</p><button class="cta" data-sample>'+icon('sound')+' Включить запись</button><details><summary>Посмотреть ответ и объяснение</summary><p>'+q[2]+'<br>'+q[3]+'</p><b>'+titleOf(q[4])+'</b><p>'+topics[3]+'</p></details><a href="#home" class="more">Пройти разминку</a></div><div class="proof"></div><div class="familyDates"></div>'
+ if(last[0]==='2026-12-23'){
+  const letter=box.querySelector('.letter')
+  letter.querySelector('h2').textContent='Лера завершила шестой абонемент'
+  letter.querySelector('p').textContent='За 10 занятий в словаре появилось 86 новых записей. В итоговом квесте Лера рассказала о своём утре и нашла учебник по подсказкам на китайском.'
+  letter.querySelector('strong').remove()
+  letter.querySelector('p:last-of-type').remove()
+  letter.querySelector('#tryIt').hidden=true
+  letter.insertAdjacentHTML('beforeend','<a class="cta" href="report-6.html">Читать итоговый отчёт '+icon('go')+'</a>')
+  box.querySelector('.sample').style.backgroundImage='none'
+  box.querySelector('.sample').innerHTML='<img alt="Утро Сяоюй" src="lessons/media/day/0.webp" style="width:100%;height:auto;border-radius:16px"><a class="more" href="#subscription-history">Архив всех абонементов</a>'
+ }
  const panes=[...box.children].slice(1),buttons=[...box.querySelectorAll('.switcher button')]
  const old=[...main.children].filter(x=>x!==pair&&x!==g)
  panes[2].append(...old)
@@ -778,7 +791,9 @@ function familyUI(){
  buttons.forEach((b,j)=>b.onclick=()=>select(j))
  box.querySelector('#tryIt').onclick=()=>select(1)
  box.querySelectorAll('[data-sample]').forEach(b=>b.onclick=()=>{audio.src='lessons/media/'+q[0]+'.mp3';audio.playbackRate=1;audio.play().catch(()=>b.textContent='Запись недоступна')})
- familyExtras(panes);select(0)
+ familyExtras(panes)
+ panes[2].insertAdjacentHTML('afterbegin','<a class="more" href="report-6.html">Итоги абонемента №6 · 20 ноября — 23 декабря 2026</a>')
+ select(0)
 }
 
 function route(scroll){
