@@ -11,7 +11,8 @@ state.route=2
 function save(){try{localStorage.setItem(key,JSON.stringify(state))}catch{$('#station').title='Сохранение недоступно'}}
 window.asset ||= p=>p
 const url=p=>bank[p]||asset(p),mp=i=>'media/stall/'+i+'.mp3',day=i=>'media/day/'+i
-window.speak=t=>{audio.pause();audio.src=url(mp(sounds.indexOf(t)));audio.play().catch(e=>{if(e.name!=='AbortError')$('#station').textContent='Звук недоступен · нажми ещё раз'})}
+root.addEventListener('play',()=>audio.pause(),true)
+window.speak=t=>{root.querySelector('video')?.pause();audio.pause();audio.src=url(mp(sounds.indexOf(t)));audio.play().catch(e=>{if(e.name!=='AbortError')$('#station').textContent='Звук недоступен · нажми ещё раз'})}
 const btn=(t,action='next',c='go')=>'<button class="'+c+'" data-act="'+action+'">'+t+'</button>'
 const story=(body)=>'<article class="story"><img alt="Лавка на зимней улице" src="'+url('market.webp')+'"><section>'+body+'</section></article>'
 const notes=[
@@ -41,13 +42,16 @@ function challenge(n){
 }
 function drama(choice){
  const reply=choice===13?15:16
- root.innerHTML='<article class="drama"><div class="still"><small>特别篇　 ·　 Спецвыпуск</small><h2>Пока чай горячий</h2></div><section>'+(choice?'<p>Ты отправила сообщение. Что ответила Ниннин?</p>'+btn('▷　Ответ Ниннин','s'+reply,'')+help('Разобрать диалог',12,choice,reply)+'<p>А теперь озвучь свою версию. Ты будешь через две минуты. Что скажешь?</p><div class="flex">'+btn('Другой финал','again','')+btn('Снова на рынок →')+'</div>':'<p>Представь другой финал. Автобус задержался. Ниннин прислала голосовое. Где она сейчас?</p>'+btn('▷　Слушать Ниннин','s12','')+help('Субтитры и разбор',12)+'<p>Выбери реплику и озвучь её за Сяоюй.</p><div class="stack">'+btn(sounds[13],'inside','zh')+btn(sounds[14],'wait','zh')+'</div>'+help('Пиньинь и перевод ответов',13,14))+'</section></article>'
- scrollTo(0,0);audio.pause();if(choice)speak(sounds[reply])
+ audio.pause();root.querySelector('video')?.pause()
+ const id=choice===13?'tea1':choice===14?'tea2':'tea0'
+ root.innerHTML='<article class="film episode"><small>特别篇　 ·　 Пока чай горячий</small><p>'+(choice?'Сяоюй отвечает из автобуса. Что говорит Ниннин в ответ?':'Автобус задержался. Где Ниннин ждёт Сяоюй?')+'</p><div class="picture"></div><div class="flex">'+btn('↻　Ещё раз','play','')+btn('0,8×','slow','')+(choice?btn('Другой финал','again','')+btn('Снова на рынок →'):'')+'</div>'+(choice?help('Разобрать диалог',12,choice,reply)+'<p>А теперь озвучь свою версию. Ты будешь через две минуты. Что скажешь?</p>':help('Субтитры и разбор',12)+'<p>Выбери реплику и озвучь её за Сяоюй.</p><div class="stack">'+btn(sounds[13],'inside','zh')+btn(sounds[14],'wait','zh')+'</div>'+help('Пиньинь и перевод ответов',13,14))+'</article>'
+ screenFilm($('.picture'),id,url('media/stall/'+id+'.mp4'),url('drama.webp'))
+ scrollTo(0,0)
 }
 function film(k){
  let j=journey[k]
- root.innerHTML='<article class="film"><small>'+j.name+'</small><p>'+j.mission+'</p><video controls playsinline preload="auto" poster="'+url(day(k)+'.webp')+'" src="'+url(day(k)+'.mp4')+'"></video><div class="flex">'+btn('↻　Ещё раз','play','')+btn(['К прилавку →','Сверить часы →','Выбрать фильм →'][k-2])+'</div><details><summary>Разобрать реплики после просмотра</summary>'+j.lines.map(([a,b,c])=>'<details><summary class="zh">'+a+'</summary>'+b+'<br>'+c+'</details>').join('')+'</details></article>'
- const v=$('video');v.play().catch(()=>{})
+ root.innerHTML='<article class="film"><small>'+j.name+'</small><p>'+j.mission+'</p><div class="picture"></div><div class="flex">'+btn('↻　Ещё раз','play','')+btn('0,8×','slow','')+btn(['К прилавку →','Сверить часы →','Выбрать фильм →'][k-2])+'</div><details><summary>Разобрать реплики после просмотра</summary>'+j.lines.map(([a,b,c])=>'<details><summary class="zh">'+a+'</summary>'+b+'<br>'+c+'</details>').join('')+'</details></article>'
+ screenFilm($('.picture'),k,url(day(k)+'.mp4'),url(day(k)+'.webp'))
 }
 function transfer(){
  root.innerHTML=story('<small>Последний поворот</small><h2>Яблоки закончились</h2><p>Закажи один банан и стакан чая. Ответь продавцу, узнай сумму и расплатись двадцаткой.</p><div class="stack">'+btn('▷　Вопрос продавца','s7','')+btn('▷　Послушать сумму','s8','')+'</div><details><summary>Как поменять заказ?</summary><b>我要一根香蕉和一杯茶。</b><br>Wǒ yào yì gēn xiāngjiāo hé yì bēi chá.<p>Мне один банан и стакан чая. Для длинных предметов, например бананов, подходит 根 (gēn).</p></details>'+help('Разобрать разговор',7,10,8,11)+btn('Мои фразы →'))
@@ -68,8 +72,9 @@ function lesson(){
 }
 root.addEventListener('click',e=>{
  const a=e.target.closest('[data-act]')?.dataset.act;if(!a)return
- if(a[0]==='s')speak(sounds[+a.slice(1)])
+ if(/^s[0-9]+$/.test(a))speak(sounds[+a.slice(1)])
  else if(a==='inside'||a==='wait'||a==='again')drama({inside:13,wait:14}[a])
+ else if(a==='slow'){let v=$('video');v.playbackRate=v.playbackRate===1?.8:1;e.target.textContent=v.playbackRate===1?'0,8×':'1×';if(v.paused)v.play().catch(()=>{})}
  else if(a==='play'){$('video').currentTime=0;$('video').play()}
 
  else go(a==='next'?state.i+1:+a)
@@ -81,7 +86,8 @@ $('#reset').onclick=()=>{menu.close();go(0)}
 $('#full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.()
 if(!document.documentElement.requestFullscreen)$('#full').hidden=true
 go(state.i)
-const files=[2,3,4].map(i=>day(i)+'.mp4').concat(sounds.map((_,i)=>mp(i)))
+const files=[2,3,4].map(i=>day(i)+'.mp4').concat([0,1,2].map(n=>'media/stall/tea'+n+'.mp4')).concat(sounds.map((_,i)=>mp(i)))
 let ready=0
 Promise.allSettled(files.map(async p=>{if(!asset(p).startsWith('data:')){let r=await fetch(p);if(!r.ok)throw Error();bank[p]=URL.createObjectURL(await r.blob())}$('#cache').textContent='Загружено '+(++ready)+' из '+files.length})).then(()=>$('#cache').textContent=ready===files.length?'Все видео и реплики загружены':'Часть записей загрузится при открытии сцены')
 })()
+
