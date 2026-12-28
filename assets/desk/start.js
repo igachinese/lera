@@ -1,7 +1,7 @@
 (()=>{
 'use strict'
 const get=q=>document.querySelector(q),d=JSON.parse(get('#dashboard-data').textContent),s=d.student,assets='assets/desk/',base=''
-const [name,headline,sub,cta,hw,firstWord,firstPy,firstRu,,,report,advice,cards]=['Лера','Следы в школе','Открой тетрадь и разберись с четырьмя сложными местами из рабочего листа.','Открыть разбор','lessons/2026-12-11-notebook-fix.html','药店','yàodiàn','аптека','19:00 МСК',6,'Лера повторила десять слов из темы «В аптеке», разобрала разницу между 买 и 卖 и начала историю «Окно между дождями».','Закройте пиньинь. Попросите Леру показать, где написано «купить», а где «продать».',[['Окно между дождями · часть 2','Продолжение урока','lessons/winter/2026-12-04-rain.html'],['Кого ждут у школы?','Повторение','lessons/2026-12-02-school-mystery.html#pharmacy'],['Пробный HSK 2','Проверка знаний','lessons/hsk2-diagnostic.html']]]
+const [name,headline,sub,cta,hw,firstWord,firstPy,firstRu,,,report,advice,cards]=['Лера','Следы в школе','Открой тетрадь и разберись с четырьмя сложными местами из рабочего листа.','Открыть разбор','lessons/2026-12-11-notebook-fix.html','药店','yàodiàn','аптека','19:00 МСК',6,'Лера повторила десять слов из темы «В аптеке», разобрала разницу между 买 и 卖 и начала историю «Окно между дождями».','Закройте пиньинь. Попросите Леру показать, где написано «купить», а где «продать».',[['Окно между дождями · часть 2','Продолжение урока','lessons/winter/2026-12-04-rain.html'],['Зимний рынок','28 декабря','lessons/market-day.html?v=3'],['До сеанса','23 декабря','lessons/day-quest.html?v=2']]]
 const host=document.createElement('student-desk'),ui=host.attachShadow({mode:'open'}),$=q=>ui.querySelector(q)
 host.className=s
 const escape=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
@@ -20,6 +20,7 @@ function fmtTime(t,timeZone){return t.toLocaleTimeString('ru',{hour:'2-digit',mi
 const clock=next?timeFor(next[0]):'',count=Number(get('.balance-caption').textContent.match(/(\d+) из 10/)[1])
 const plural=n=>n===1?' урок':n>=2&&n<=4?' урока':' уроков'
 const assigned=next?.[0]===d.lesson_date.slice(0,10)
+const noHomework=!get('#homework .task-check')
 const link=get('#new-student-lesson a')?.getAttribute('href')
 if(link&&link!==cards[0][2])cards[0]=[get('#new-student-lesson h2')?.textContent||'Материалы','Урок',link]
 const current=last[0]===({katya:'2026-12-06',lera:'2026-12-09',askarchinese:'2026-12-07'})[s]
@@ -74,7 +75,7 @@ function chart({rounds,weak,strong}){
  '<div class="words"><div><b>Два верных ответа подряд или больше</b><p>'+row(strong)+'</p></div><div><b>Стоит повторить</b><p>'+row(weak)+'</p></div></div><a class="more" href="trainer.html">Открыть тренажёр '+icon('right')+'</a></section>'
 }
 function passport(done,st){
- const marks=[['学','Первый шаг',completed.length>0,'Проведён первый урок в календаре'],['五','Пять встреч',completed.length>=5,'Пять проведённых занятий в календаре'],['家','Домашка',done,'Текущее задание отмечено в кабинете'],['练','Практика',st.rounds.length>0,'Есть раунд с проверкой на устройстве'],['字','Знаток слов',st.strong.length>=5,'Пять слов с двумя верными ответами подряд']]
+ const marks=[['学','Первый шаг',completed.length>0,'Проведён первый урок в календаре'],['五','Пять встреч',completed.length>=5,'Пять проведённых занятий в календаре'],...(noHomework?[]:[['家','Домашка',done,'Текущее задание отмечено в кабинете']]),['练','Практика',st.rounds.length>0,'Есть раунд с проверкой на устройстве'],['字','Знаток слов',st.strong.length>=5,'Пять слов с двумя верными ответами подряд']]
  return '<section class="block reveal"><h2>Паспорт достижений</h2><p>Цветные печати уже твои. Нажми на печать и узнай условие.</p><div class="stamps">'+marks.map(([c,t,ok,why])=>'<button class="'+(ok?'earned':'locked')+'" data-why="'+(ok?'Получено. ':'Как получить? ')+why+'." aria-label="'+t+(ok?', получено':', пока закрыто')+'"><b lang="zh">'+c+'</b>'+t+'</button>').join('')+'</div><div class="explain" aria-live="polite"></div></section>'
 }
 function mapView(){
@@ -110,8 +111,9 @@ function heroView(done){
  const soon=next&&Date.now()>=startOf(next[0])-15*60000
  const zoom=get('.lesson-card a[href^="https://"][href*="zoom"]')?.getAttribute('href')
  let [tag,h,p,u,b]=fresh?[s==='lera'?'Тетрадь / 10–12 мин':s==='katya'?'Домашка / 8–10 мин':'Домашняя игра / 8–12 мин',headline,sub,url,cta]:['Домашняя работа','Пора заниматься','Посмотри, что нужно сделать к уроку.','#homework','К заданиям']
+ if(noHomework)[tag,h,p,u,b]=['Прошлый урок',last[1].split(' · ').at(-1),'',lessonFor(last[0])||'#trainers','Вспомнить урок']
  if(done)[tag,h,p,u,b]=['Задание отмечено','Отличная работа!','Хочешь ещё раз пройти сложные слова?','trainer.html','Повторить слова']
- if(assigned&&next[0]===today&&!soon)[tag,h,p,u,b]=['Сегодня / '+d.duration+' минут',cards[0][0],clock,cards[0][2],'Открыть урок']
+ if(!noHomework&&assigned&&next[0]===today&&!soon)[tag,h,p,u,b]=['Сегодня / '+d.duration+' минут',cards[0][0],clock,cards[0][2],'Открыть урок']
  if(soon)[tag,h,p,u,b]=['Встреча с Игорем','Пора на урок',clock,zoom||'#zoom-instructions',zoom?'Войти в Zoom':'Как подключиться']
  const art='<img class="art" fetchpriority="high" width="1020" height="508" src="'+(winter?assets+'winter.webp':'assets/dashboard-hero.webp')+'" alt="">'
  return '<section class="hero">'+art+'<div class="copy"><span class="tag">'+tag+'</span><h2>'+escape(h)+'</h2><p>'+escape(p)+'</p><a class="cta" href="'+escape(u||'#homework')+'">'+icon('play')+b+'</a></div><button id="say" aria-label="Послушать '+word+'">'+icon('sound')+'<b lang="zh">'+word+'</b><span>'+py+'</span></button></section>'
@@ -119,7 +121,7 @@ function heroView(done){
 const lessons={
  askarchinese:{'11-01':'professii-askar.html','11-15':'askar-fc.html','11-22':'lessons/2026-11-22-press-room.html','11-29':'lessons/riddle-fair.html','12-07':'lessons/2026-12-06-team-snack.html'},
  katya:{'10-18':'time-trainer.html','10-25':'time-trainer.html','11-22':'lessons/2026-11-22-daily-routine.html','12-06':'lessons/two-days.html'},
- lera:{'12-13':'lessons/winter/2026-12-04-rain.html','11-18':'hsk2-backpack.html','11-20':'hsk2-tickets.html','11-25':'lessons/2026-11-25-platform-change.html','11-27':'lessons/rail-time.html','12-02':'lessons/2026-12-02-school-mystery.html','12-04':'lessons/2026-12-02-school-mystery.html#pharmacy','12-09':'lessons/winter/2026-12-04-rain.html'}
+ lera:{'12-30':'lessons/lanterns.html?v=1','12-28':'lessons/market-day.html?v=3','12-23':'lessons/day-quest.html?v=2','12-18':'lessons/winter/2026-12-04-rain.html','12-16':'lessons/winter/2026-12-04-rain.html','12-13':'lessons/winter/2026-12-04-rain.html','11-18':'hsk2-backpack.html','11-20':'hsk2-tickets.html','11-25':'lessons/2026-11-25-platform-change.html','11-27':'lessons/rail-time.html','12-02':'lessons/2026-12-02-school-mystery.html','12-04':'lessons/2026-12-02-school-mystery.html#pharmacy','12-09':'lessons/winter/2026-12-04-rain.html'}
 }[s]
 const lessonFor=x=>x?.startsWith('2026-')&&lessons[x.slice(5)]
 const catalog=new Map()
@@ -128,6 +130,17 @@ function add(url,title,type){
  catalog.set(url,{title:title.trim(),type})
 }
 add(cards[0][2],cards[0][0],'Уроки')
+add('lessons/market-day.html?v=3','До сеанса. Зимний рынок','Уроки')
+add('lessons/day-quest.html?v=2','До сеанса. Первая часть','Уроки')
+add('wrapped-2026.html','Итоги 2026 года','Отчёты')
+add('lessons/homework-dec23-weather.html?v=23a','Погода и встреча у книжного','Домашки')
+add('lessons/media/weather23.pdf?v=23a','Погода и встреча у книжного. PDF','Домашки')
+add('lessons/homework-reply.html?v=23a','Ответ Сяоюй','Домашки')
+add('lessons/homework-meeting.html','Где встретимся?','Домашки')
+add('lessons/2026-12-11-notebook-fix.html','Следы в школе. Разбор ошибок','Уроки')
+add('lessons/winter/2026-12-04-rain.html','Окно между дождями','Уроки')
+add('lessons/winter/2026-12-09-map.html','Поворот у книжного','Уроки')
+add('hsk2-december.html','План HSK 2 на декабрь','Справочники')
 add('report-6.html','Итоги абонемента №6. Ноябрь и декабрь 2026','Отчёты')
 add(get('#homework a')?.getAttribute('href'),get('#homework label')?.textContent||'Задание','Домашки')
 add('trainer.html','Слова, аудирование и прописи','Тренажёры')
@@ -144,6 +157,12 @@ document.querySelectorAll('#trainers a[href],#new-student-lesson a[href],.hero a
  add(url,title,/homework/.test(url)?'Домашки':lessonFor('2026-11-22')===url||/^lessons\/2026|^lessons\/riddle|^hsk2-(backpack|tickets)/.test(url)?'Уроки':'Тренажёры')
 })
 const covers={
+ 'lessons/lanterns.html?v=1':'lessons/media/lanterns/street.webp',
+ 'lessons/market-day.html?v=3':'lessons/market.webp',
+ 'lessons/day-quest.html?v=2':'lessons/media/day/0.webp',
+ 'wrapped-2026.html':'assets/desk/new-year.webp',
+ 'lessons/homework-dec23-weather.html?v=23a':'lessons/media/weather23.webp',
+ 'lessons/media/weather23.pdf?v=23a':'lessons/media/weather23.webp',
  'report-6.html':'lessons/media/day/0.webp',
  'life-stories.html':'assets/life-stories/scenes.webp',
  'trainer.html':'assets/practice-hero.webp',
@@ -198,7 +217,7 @@ function wireLibrary(){
 function brief(st,done){
  const recent=st.rounds.filter(r=>r.time>=Date.now()-7*86400000&&r.time<=Date.now())
  const total=recent.reduce((n,r)=>n+Number(r.total),0),correct=recent.reduce((n,r)=>n+r.correct,0)
- const cells=[['Уроков за 30 дней',completed.filter(e=>date(e[0])>now-30*86400000&&e[0]<=today).length],['Домашняя работа',done?'Отмечена':'Без отметки'],['Верно за 7 дней',total?correct+' из '+total:'Нет данных']]
+ const cells=[['Уроков за 30 дней',completed.filter(e=>date(e[0])>now-30*86400000&&e[0]<=today).length],['Домашняя работа',noHomework?'Не задана':done?'Отмечена':'Без отметки'],['Верно за 7 дней',total?correct+' из '+total:'Нет данных']]
 
  return '<section class="brief"><h2>Семейный обзор</h2><div class="numbers">'+cells.map(([k,v])=>'<div><small>'+k+'</small><strong>'+v+'</strong></div>').join('')+'</div><p>Занятия взяты из журнала. Отметка и ответы в тренажёре видны только в этом браузере.</p></section>'
 }
@@ -219,6 +238,7 @@ const navigation='<div class="quick"><a href="#homework">Домашка</a><a hr
 function screen(page,done,st){
  const heading='<div class="row greeting"><h1>'+tabs[page]+'</h1><a class="more" href="#home">На главную</a></div>'
  if(page===3)return heading+'<a class="more" href="#family">Семейный обзор</a><slot name="reports"></slot><slot name="history"></slot>'
+ if(page===4&&noHomework)return heading+'<slot name="tasks"></slot>'
  if(page===4)return heading+'<div class="work"><slot name="tasks"></slot><aside><img width="560" height="380" src="'+assets+'1.webp" alt=""><h2>После задания</h2><p>Проверь отметку на этой странице. Если всё готово, можно повторить слова.</p><a class="more" href="life-stories.html">Китайский в жизни '+icon('right')+'</a></aside></div>'
  if(page===5)return heading+library()
  if(page===7)return heading+studio()
@@ -509,9 +529,14 @@ function soundTrace(){
  const a=getScene()
  return '<section class="trace"><h2>Как '+name+' слушает китайский</h2><p>'+theme[1]+'</p>'+(!a.steps.some(v=>v.first)?'<p>Пока нет ответов в этом браузере. Попробуйте вместе на главной.</p>':'')+a.steps.map((v,i)=>!v.first?'':'<div><button data-replay="'+i+'" aria-label="Слушать задание '+(i+1)+'">'+icon('sound')+'</button><div><strong>'+scenes[i][1]+'</strong><p>'+nice(v.time)+'<br>Первый ответ — '+escape(titleOf(v.first))+(v.hintFirst?' с подсказкой':'')+'. '+(v.first===scenes[i][4]?'Верно.':v.ok?'После исправления — '+titleOf(scenes[i][4])+'.':'Пока в работе.')+(v.hint&&!v.hintFirst?' После ответа появилась подсказка.':'')+'</p></div></div>').join('')+'<a class="more" href="#home">Открыть разминку</a></section>'
 }
+function highlights(){
+ const greeting='<a class="yearLink" href="wrapped-2026.html"><span><span lang="zh-CN">新年快乐</span> Лера, с Новым годом!</span><strong>Итоги 2026 года '+icon('go')+'</strong></a>'
+ const lesson=link?'<a class="lanternLink" href="'+escape(cards[0][2])+'"><div><span>'+escape(get('#new-student-lesson .new-lesson-label').textContent)+'</span><strong>'+escape(cards[0][0])+'</strong><p>Помоги Сяоюй найти дорогу к книжному.</p><b>Открыть урок '+icon('go')+'</b></div></a>':''
+ return '<div class="highlights">'+greeting+lesson+'</div>'
+}
 function room(hero){
  const schedule='<a class="appointment" href="#dates">'+(next?'<strong>'+fmt(date(next[0]))+'</strong> '+clock:'Расписание')+icon('right')+'</a>'
- return '<div class="opening"><div><h1>Привет, '+name+'!</h1></div>'+schedule+'</div><div class="theatre">'+hero+'<div class="console"></div></div><div class="after"></div>'
+ return '<div class="opening"><div><h1>'+(noHomework?'Домашнего задания нет':'Привет, '+name+'!')+'</h1></div>'+schedule+'</div><div class="theatre">'+hero+'<div class="console"></div></div><div class="after"></div>'
 }
 function runScene(){
  const shell=$('.theatre'),copy=$('.hero .copy'),dock=$('.console'),a=getScene()
@@ -523,7 +548,7 @@ function runScene(){
  $('.after').innerHTML='<div><small>'+escape(short)+'</small><h2>'+escape(taskTitle)+'</h2></div>'
  $('.after').append(direct)
  const hwLink=document.createElement('a');hwLink.href='#homework';hwLink.className='checktask';hwLink.textContent='Отметить домашку'
- $('.after div').append(hwLink)
+ if(!noHomework)$('.after div').append(hwLink)
  let seq=0
  const reveal=()=>requestAnimationFrame(()=>{if(dock.getBoundingClientRect().bottom>innerHeight-90)dock.scrollIntoView({block:'end'})})
  const save=()=>{try{localStorage.setItem(sceneKey,JSON.stringify(a))}catch{$('.result').textContent='Браузер не сохраняет ответы. Можно продолжить здесь.'}}
@@ -543,7 +568,7 @@ function runScene(){
  const tag=finished?'Разминка пройдена':active?theme[6]+' '+(i+1)+' из 3':'Разминка на слух'
  const text=finished?theme[4]:active?(v.ok?q[2]:s==='askarchinese'?'Введи цифры на клавиатуре телефона.':s==='katya'?'Меняй время по полчаса кнопками − и +.':'Послушай и выбери место.'):theme[1]
  copy.innerHTML=live?original:'<span class="tag">'+tag+'</span><h2>'+(finished?theme[3]:active?q[1]:theme[0])+'</h2><p>'+escape(text)+'</p>'+(finished?'<a class="cta" href="#voice">Записать ответ</a>':'<button id="listenNow" class="cta">'+icon(active?'sound':'play')+(active?'Слушать ещё':theme[2])+'</button>')
- if(live){$('.after').hidden=true;dock.innerHTML='<a class="more" href="#homework">К домашней работе</a>';return}
+ if(live){$('.after').hidden=true;dock.innerHTML=noHomework?'<a class="more" href="'+escape(cards[0][2])+'">Открыть материал урока</a>':'<a class="more" href="#homework">К домашней работе</a>';return}
  let controls=''
  if(active&&!v.ok){
  if(s==='askarchinese')controls='<div class="dial">'+[1,2,3,4,5,6,7,8,9,0].map(n=>'<button data-digit="'+n+'">'+n+'</button>').join('')+'<button id="erase" aria-label="Стереть цифру">⌫</button></div>'
@@ -596,13 +621,15 @@ function render(){
  const required=[...document.querySelectorAll('.task-check:not([data-optional=true])')],done=required.length>0&&required.every(b=>b.checked),st=stats()
  ui.querySelectorAll('nav a').forEach((a,i)=>a.setAttribute('aria-current',a.hash===(['#home','#dates','#family','#family','#homework','#trainers','#progress','#voice'][page])?'page':'false'))
  const cal='<section class="cal"></section>',hero=heroView(done)
-  const toolbox='<div class="row tools"><h2>'+(s==='askarchinese'?'Мой клуб':'Мои занятия')+'</h2><a href="'+base+'#trainers">Все материалы '+icon('right')+'</a></div><div class="cards">'+cards.map(([t,h,u],i)=>'<a href="'+base+u+'"><img width="92" height="84" src="'+assets+(i+1)+'.webp" alt=""><div><small>'+h+'</small><strong>'+t+'</strong></div>'+icon('right')+'</a>').join('')+'</div>'
+  const toolbox='<div class="row tools"><h2>'+(s==='askarchinese'?'Мой клуб':'Мои занятия')+'</h2><a href="'+base+'#trainers">Все материалы '+icon('right')+'</a></div><div class="cards">'+cards.map(([t,h,u],i)=>'<a href="'+base+u+'"><img width="92" height="84" src="'+(covers[u]||assets+(i+1)+'.webp')+'" alt=""><div><small>'+h+'</small><strong>'+t+'</strong></div>'+icon('right')+'</a>').join('')+'</div>'
   const family='<div class="pair"><article><small>Игорь, преподаватель / '+fmt(date(last[0]))+'</small><h2>Что получилось</h2><p>'+summary+'</p><h2>Как помочь дома</h2><p>'+tip+'</p><a class="more" href="'+base+'#parents">Полный отчёт и журнал '+icon('right')+'</a></article><article><h2>Абонемент №'+d.subscription+'</h2><div class="ring" style="--pct:'+count*10+'%"><div><b>'+count+' / 10</b>проведено</div></div><strong>Остаток по журналу — '+(10-count)+(plural(10-count))+'</strong><p>'+(next?'Ближайший урок '+fmt(date(next[0]))+'<br>'+clock:'Дата уточняется')+'</p></article></div>'
  const greet='<div class="row greeting"><h1>'+['Привет, '+name+'!','Расписание','Родителям'][page]+'</h1>'+(page===1?'<button id="nearest">К ближайшему уроку</button>':'<span>'+(page===2?name:fmt(now,{weekday:'long',day:'numeric',month:'long'}))+'</span>')+'</div>'
  const quick='<div class="quick"><a data-symbol="习" href="#homework">'+(done?'Домашка отмечена':'Моя домашка')+'</a><a data-symbol="说" href="#voice">Мой голос</a><a data-symbol="学" href="#progress">Мой прогресс</a><a data-symbol="书" href="#trainers">Материалы</a></div>'
- $('main').innerHTML=!page?room(hero)+toolbox+mapView():page>2?screen(page,done,st)+navigation:greet+(page===2?family+soundTrace()+reportView()+brief(st,done)+familyGame()+chart(st):'<div class="pair">'+(page?'<article id="agenda"></article>':hero)+cal+'</div>'+(page?'<p class="note">Зелёные даты — проведённые уроки. Точки — план. Зачёркнутые даты — отмены и переносы.</p>'+meetings()+'':quick+toolbox+mapView()))
- if(page===1)calendar()
- if(page===1&&location.hash==='#dates'&&next&&!events.some(e=>e[0]===sel)){sel=next[0];month=date(sel);month.setDate(1);calendar()}
+ $('main').innerHTML=!page?highlights()+room(hero)+toolbox+mapView():page>2?screen(page,done,st)+navigation:greet+(page===2?family+soundTrace()+reportView()+brief(st,done)+familyGame()+chart(st):'<div class="pair">'+(page?'<article id="agenda"></article>':hero)+cal+'</div>'+(page?'<p class="note">Зелёные даты — проведённые уроки. Точки — план. Зачёркнутые даты — отмены и переносы.</p>'+meetings()+'':quick+toolbox+mapView()))
+ if(page===1){
+  if(location.hash==='#dates'&&next){sel=next[0];month=date(sel);month.setDate(1)}
+  calendar()
+ }
  if(page===2){wireGame();monthPanel(st);familyUI();ui.querySelectorAll('[data-replay]').forEach(b=>b.onclick=()=>{audio.src='lessons/media/'+scenes[+b.dataset.replay][0]+'.mp3';audio.playbackRate=1;audio.play().catch(()=>b.title='Повтори попытку')})}
  if(page===5)wireLibrary()
  if(page===3)$('nav a[href="#family"]').setAttribute('aria-current','page')
@@ -642,7 +669,7 @@ mode.textContent='body.fresh{display:block!important;background:#f5f6f8!importan
 mode.textContent+='student-desk #homework,student-desk #parents,student-desk #progress,student-desk #subscription-history{width:100%;max-width:100%;min-width:0;box-sizing:border-box;overflow-wrap:anywhere} student-desk .card{border-radius:22px;box-shadow:0 6px 26px #15273a09} student-desk #parents .legacy{max-width:100%;overflow:auto} student-desk .table-scroll{overflow:auto} student-desk .btn{white-space:normal} student-desk #homework{margin:0} student-desk .voice-settings select{max-width:100%}'
 document.head.append(mode)
 const css=document.createElement('link')
-css.rel='stylesheet';css.href=assets+'desk.css?v=17'
+css.rel='stylesheet';css.href=assets+'desk.css?v=18'
 const panel=document.createElement('div')
 panel.className='desk'
 panel.innerHTML='<a class="skipDesk" href="#content">К содержанию</a><header><div class="wrap"><div id="brand"><b lang="zh">中</b><a href="#home">Мой китайский</a></div><nav><a href="#home">Главная</a><a href="#dates">Календарь</a><a href="#family">Родителям</a></nav><button id="avatar" aria-label="Подсказка от друга">'+companion()+'</button><div id="bubble" role="status" hidden></div></div></header><main id="content" class="wrap" tabindex="-1"></main><footer class="wrap"><a href="#trainers">Материалы</a><button id="motion"></button></footer>'
@@ -705,7 +732,7 @@ function familyExtras(panes){
  const assignments={
  askarchinese:{'2026-11-29':'lessons/homework-worksheet-nov29.html','2026-12-07':'lessons/homework-dec13-detective.html'},
  katya:{'2026-12-06':'lessons/homework-dec06-diaries.html'},
- lera:{'2026-11-20':'hsk2-tickets-homework.html','2026-12-02':'lessons/media/school-mystery/worksheet-2026-12-02.pdf','2026-12-04':'lessons/homework-pharmacy.html','2026-12-09':'lessons/2026-12-11-notebook-fix.html'}
+ lera:{'2026-12-18':'lessons/homework-dec23-weather.html?v=23a','2026-12-16':'lessons/homework-reply.html?v=23a','2026-12-13':'lessons/homework-meeting.html','2026-11-20':'hsk2-tickets-homework.html','2026-12-02':'lessons/media/school-mystery/worksheet-2026-12-02.pdf','2026-12-04':'lessons/homework-pharmacy.html','2026-12-09':'lessons/2026-12-11-notebook-fix.html'}
  }[s]
  const journal=document.createElement('div')
  journal.innerHTML=completed.slice().reverse().map(e=>'<div class="past"><small>'+fmt(date(e[0]),{day:'numeric',month:'long',year:'numeric'})+'</small><b>'+e[1]+'</b>'+(lessonFor(e[0])?'<a class="more" href="'+lessonFor(e[0])+'">Материал →</a>':'')+(assignments[e[0]]?'<a class="more" href="'+assignments[e[0]]+'">Задание →</a>':'')+'</div>').join('')
@@ -779,6 +806,16 @@ function familyUI(){
   letter.insertAdjacentHTML('beforeend','<a class="cta" href="report-6.html">Читать итоговый отчёт '+icon('go')+'</a>')
   box.querySelector('.sample').style.backgroundImage='none'
   box.querySelector('.sample').innerHTML='<img alt="Утро Сяоюй" src="lessons/media/day/0.webp" style="width:100%;height:auto;border-radius:16px"><a class="more" href="#subscription-history">Архив всех абонементов</a>'
+ }
+ if(last[0]==='2026-12-28'){
+  const letter=box.querySelector('.letter')
+  letter.querySelector('p').textContent='Лера повторила знакомые фразы на зимнем рынке и выучила слово 香蕉 (xiāngjiāo) — банан.'
+  letter.querySelector('strong').textContent='Абонемент №'+d.subscription+' оплачен'
+  letter.querySelector('p:last-of-type').textContent='Проведено '+count+' из 10 занятий. Осталось '+(10-count)+plural(10-count)+'. К среде домашнего задания нет.'
+  letter.querySelector('#tryIt').hidden=true
+  letter.insertAdjacentHTML('beforeend','<a class="cta" href="wrapped-2026.html">Итоги 2026 года '+icon('go')+'</a>')
+  box.querySelector('.sample').style.backgroundImage='none'
+  box.querySelector('.sample').innerHTML='<img alt="Зимний рынок" src="lessons/market.webp" style="width:100%;height:auto;border-radius:16px"><a class="more" href="lessons/market-day.html?v=3">Вернуться на рынок</a><a class="more" href="#journal">Баланс и журнал</a>'
  }
  const panes=[...box.children].slice(1),buttons=[...box.querySelectorAll('.switcher button')]
  const old=[...main.children].filter(x=>x!==pair&&x!==g)
