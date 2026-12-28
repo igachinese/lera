@@ -49,8 +49,8 @@ const rows=[
 ['我 在 公园 门口 等 你。','Wǒ zài gōngyuán ménkǒu děng nǐ','Я жду тебя у входа в парк.','Назови место перед 等你.'],
 ['我 在 书店 里面 等 你。','Wǒ zài shūdiàn lǐmiàn děng nǐ','Я жду тебя внутри книжного.','里面 — внутри. Здесь нужно войти в магазин.']
 ];
-const assets=['street','school','selfie','friend','library','shop','park','bag','phone','tea','craft','paper','bakery','stone'].map(x=>x+'.webp').concat(["lane.mp3","walk.mp4"],rows.map((_,i)=>i+'.mp3'),filmCues.flatMap((_,i)=>['scene'+i+'.mp4','scene'+i+'-dub.mp4']));
-const bank={},path=f=>'media/lanterns/'+f, url=f=>window.lanternData?.[f]||bank[f]||path(f);
+const assets=['street','school','selfie','friend','library','shop','park','bag','phone','tea','craft','paper','bakery','stone','pine','walnut','books','brick'].map(x=>x+'.webp').concat(["lane.mp3","walk.mp4"],rows.map((_,i)=>i+'.mp3'),filmCues.flatMap((_,i)=>['scene'+i+'.mp4','scene'+i+'-dub.mp4']));
+const bank={},path=f=>'media/lanterns/'+f+(f==='walk.mp4'?'?v=3':''), url=f=>window.lanternData?.[f]||bank[f]||path(f);
 let preparing=false, prepared=!!window.lanternData, label=prepared?'Все сцены на устройстве':'Загрузить все сцены', s={}, frame=0, toastID, clip=new Audio(), loadedItem, temp={}, session;
 try{s=JSON.parse(localStorage.getItem(key))||{}}catch{}
 if(!chapters[s.i]) s.i=0;
