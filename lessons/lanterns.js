@@ -77,7 +77,7 @@ async function prepare(){
  await Promise.all([load(),load(),load(),load()]);
  preparing=false;prepared=assets.every(f=>bank[f]);
  loadLabel(prepared?'Все сцены загружены':'Догрузить оставшиеся сцены');
- notify(prepared?'Можно заниматься без сети в этой вкладке.':'Проверь соединение и повтори загрузку.');
+ if(!prepared||(!session&&!s.i))notify(prepared?'Можно заниматься без сети в этой вкладке.':'Проверь соединение и повтори загрузку.');
 }
 const icons={play:'M7 4L20 12 7 20Z',pause:'M8 5V19M16 5V19',next:'M4 12H20M13 5L20 12 13 19',back:'M20 12H4M11 5L4 12 11 19',sound:'M3 9H7L12 5V19L7 15H3ZM16 8Q20 12 16 16M19 5Q26 12 19 19',reset:'M4 10A8.3 8.3 0 1 1 5 17M4 4V10H10',left:'M17 21V12Q17 7 12 7H4M9 2L4 7 9 12',right:'M7 21V12Q7 7 12 7H20M15 2L20 7 15 12',up:'M12 21V3M5 10L12 3 19 10',check:'M4 12L9 17 20 6',download:'M12 3V16M7 11L12 16 17 11M4 18V21H20V18'};
 function icon(k){return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+icons[k]+'"/></svg>'}
@@ -235,6 +235,7 @@ function previewWalk(park=false,flat=false){
  closeWalk();stop();
  const local=session={fresh:true};document.body.classList.add('city');
  fill('<article class="walk cinema"><video id="ride" playsinline preload="auto" poster="'+url('street.webp')+'"></video><div id="spoken" class="withPy"></div><section class="viewTop">'+btn('Субтитры','rideSub','','aria-pressed="true"')+btn('Пиньинь','ridePy','','aria-pressed="true"')+btn('0,8×','rideSlow')+'</section><section id="controls"><div class="row">'+btn(icon('pause')+'Пауза','ridePlay')+btn('Пройти самой','rideGame','primary')+'</div></section></article>');
+ $('.cinema').style.setProperty('--atmosphere','url("'+url('street.webp')+'")');
  const vid=$('#ride'),sub=$('#spoken'),ctrl=$('[data-go="ridePlay"]');
  let last=-1,show=true,pinyin=true,slow=false;
  const update=()=>{
@@ -374,7 +375,7 @@ function postcard(){
  if(s.tag!=null)$('.wish').textContent=hz([9,22,10][s.tag])
 }
 function go(i){
- if(!chapters[i])return;
+ if(!chapters[i])return;clearTimeout(toastID);$('#toast').textContent='';
  stop();closeWalk();if(dialog.open)dialog.close();s.i=i;save();temp={};
  $('#progress div').style.transform='scaleX('+((i+1)/chapters.length)+')';
  $('#where').textContent=i?i+' / 14　'+chapters[i]:'Лера 莉拉';
@@ -430,7 +431,12 @@ document.addEventListener('visibilitychange',()=>{
  if(document.hidden){stop();ambient.pause();routeVoice.pause()}
  else if(session&&!dialog.open&&!session.fresh&&ambient.src){ambient.play().catch(()=>{});if(routeVoice.src&&!routeVoice.ended)routeVoice.play().catch(()=>{})}
 });
-go(location.hash==='#walk'?7:s.i);
-if(location.hash==='#walk'&&location.protocol!=='file:')history.replaceState(null,'',location.pathname+location.search);
+function openLink(){
+ if(location.hash!=='#walk')return;
+ go(7);
+ if(location.protocol!=='file:')history.replaceState(null,'',location.pathname+location.search);
+}
+window.addEventListener('hashchange',openLink);
+if(location.hash==='#walk')openLink();else go(s.i);
 })();
 

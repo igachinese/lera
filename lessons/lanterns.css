@@ -210,3 +210,10 @@ dialog ol{padding-left:1.5em}dialog li{margin-bottom:.82em}
 
 
 
+
+#toast{pointer-events:none}
+@media (orientation:portrait){
+ .cinema:before{content:'';position:absolute;inset:-12%;z-index:-1;background:linear-gradient(var(--screen),var(--dark),var(--screen)),var(--atmosphere) center/cover;filter:blur(19px)}
+ .cinema .viewTop{top:7%}
+ .cinema #controls{bottom:6%}
+}
