@@ -1,7 +1,7 @@
 (()=>{
 'use strict'
 const get=q=>document.querySelector(q),d=JSON.parse(get('#dashboard-data').textContent),s=d.student,assets='assets/desk/',base=''
-const [name,headline,sub,cta,hw,firstWord,firstPy,firstRu,,,report,advice,cards]=['Лера','Следы в школе','Открой тетрадь и разберись с четырьмя сложными местами из рабочего листа.','Открыть разбор','lessons/2026-12-11-notebook-fix.html','药店','yàodiàn','аптека','19:00 МСК',6,'Лера повторила десять слов из темы «В аптеке», разобрала разницу между 买 и 卖 и начала историю «Окно между дождями».','Закройте пиньинь. Попросите Леру показать, где написано «купить», а где «продать».',[['Окно между дождями · часть 2','Продолжение урока','lessons/winter/2026-12-04-rain.html'],['Зимний рынок','28 декабря','lessons/market-day.html?v=3'],['До сеанса','23 декабря','lessons/day-quest.html?v=2']]]
+const [name,headline,sub,cta,hw,firstWord,firstPy,firstRu,,,report,advice,cards]=['Лера','Следы в школе','Открой тетрадь и разберись с четырьмя сложными местами из рабочего листа.','Открыть разбор','lessons/2026-12-11-notebook-fix.html','药店','yàodiàn','аптека','19:00 МСК',6,'Лера повторила десять слов из темы «В аптеке», разобрала разницу между 买 и 卖 и начала историю «Окно между дождями».','Закройте пиньинь. Попросите Леру показать, где написано «купить», а где «продать».',[['Окно между дождями · часть 2','Продолжение урока','lessons/winter/2026-12-04-rain.html'],['Под фонарями','30 декабря','lessons/lanterns.html?v=1'],['Зимний рынок','28 декабря','lessons/market-day.html?v=3']]]
 const host=document.createElement('student-desk'),ui=host.attachShadow({mode:'open'}),$=q=>ui.querySelector(q)
 host.className=s
 const escape=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
@@ -34,7 +34,7 @@ lera:[['女孩','nǚhái','девочка','school-mystery/word-girl'],['奶奶'
 }
 const pool=[[firstWord,firstPy,firstRu],...sets[s]]
 const [word,py,ru,clip]=pool[Math.abs(Math.round((Date.parse(today)-Date.parse('2026-12-12'))/86400000))%pool.length]
-const label=e=>e[2]==='done'?'Проведено':e[2]==='postponed'?'Перенос':e[2]==='cancelled'?'Отмена или перенос':(+startOf(e[0])+d.duration*60000<Date.now())?'Статус уточняется':'По плану'
+const label=e=>e[2]==='done'?'Проведено':e[2]==='postponed'?'Перенос':e[2]==='cancelled'?'Урок отменён':(+startOf(e[0])+d.duration*60000<Date.now())?'Статус уточняется':'По плану'
 const audio=new Audio(assets+'listen.mp3')
 function calendar(){
  let start=(month.getDay()+6)%7,days=new Date(month.getFullYear(),month.getMonth()+1,0).getDate(),out=''
@@ -50,8 +50,9 @@ function calendar(){
  if(box)box.innerHTML='<h2>'+fmt(date(sel),{weekday:'long',day:'numeric',month:'long'})+'</h2><h3>'+(e?e[1].replace(' · ',' — '):'День без урока')+'</h3><p>'+(e?label(e):'Можно повторить слова в своём темпе.')+'</p>'+(e&&e[2]==='planned'&&+startOf(sel)+d.duration*60000>Date.now()?'<p>'+timeFor(sel)+'<br>'+d.duration+' минут</p>':'')+'<a class="cta" href="'+(e&&e===next&&assigned?base+cards[0][2]:base+'#schedule')+'">'+(e&&e===next&&assigned?'Открыть урок':'Расписание в кабинете')+icon('go')+'</a>'
  if(box&&!(e&&e===next&&assigned)){
  const a=box.querySelector('a')
- a.href=e?.[2]==='done'&&lessonFor(sel)||'#trainers'
- a.textContent=lessonFor(sel)&&e?.[2]==='done'?'Вспомнить урок':'Выбрать материал'
+ const past=e?.[2]==='done'&&lessonFor(sel)
+ a.href=past||'hsk2-spring.html'
+ a.textContent=past?'Вспомнить урок':'Посмотреть план HSK 2'
  }
  if(box&&e?.[2]==='planned'&&startOf(sel)>Date.now()){
  const start=startOf(sel),stamp=x=>x.toISOString().replace(/[-:]/g,'').slice(0,15)+'Z'
@@ -121,15 +122,17 @@ function heroView(done){
 const lessons={
  askarchinese:{'11-01':'professii-askar.html','11-15':'askar-fc.html','11-22':'lessons/2026-11-22-press-room.html','11-29':'lessons/riddle-fair.html','12-07':'lessons/2026-12-06-team-snack.html'},
  katya:{'10-18':'time-trainer.html','10-25':'time-trainer.html','11-22':'lessons/2026-11-22-daily-routine.html','12-06':'lessons/two-days.html'},
- lera:{'12-30':'lessons/lanterns.html?v=1','12-28':'lessons/market-day.html?v=3','12-23':'lessons/day-quest.html?v=2','12-18':'lessons/winter/2026-12-04-rain.html','12-16':'lessons/winter/2026-12-04-rain.html','12-13':'lessons/winter/2026-12-04-rain.html','11-18':'hsk2-backpack.html','11-20':'hsk2-tickets.html','11-25':'lessons/2026-11-25-platform-change.html','11-27':'lessons/rail-time.html','12-02':'lessons/2026-12-02-school-mystery.html','12-04':'lessons/2026-12-02-school-mystery.html#pharmacy','12-09':'lessons/winter/2026-12-04-rain.html'}
+ lera:{'2027-01-06':'lessons/mitten.html?v=1','12-30':'lessons/lanterns.html?v=1','12-28':'lessons/market-day.html?v=3','12-23':'lessons/day-quest.html?v=2','12-18':'lessons/winter/2026-12-04-rain.html','12-16':'lessons/winter/2026-12-04-rain.html','12-13':'lessons/winter/2026-12-04-rain.html','11-18':'hsk2-backpack.html','11-20':'hsk2-tickets.html','11-25':'lessons/2026-11-25-platform-change.html','11-27':'lessons/rail-time.html','12-02':'lessons/2026-12-02-school-mystery.html','12-04':'lessons/2026-12-02-school-mystery.html#pharmacy','12-09':'lessons/winter/2026-12-04-rain.html'}
 }[s]
-const lessonFor=x=>x?.startsWith('2026-')&&lessons[x.slice(5)]
+const lessonFor=x=>lessons[x]||(x?.startsWith('2026-')&&lessons[x.slice(5)])
 const catalog=new Map()
 function add(url,title,type){
  if(!url||url.startsWith('#')||catalog.has(url)||url==='console.html')return
  catalog.set(url,{title:title.trim(),type})
 }
 add(cards[0][2],cards[0][0],'Уроки')
+add('lessons/lanterns.html?v=1','Под фонарями','Уроки')
+add('hsk2-spring.html','План HSK 2 на январь — март 2027','Справочники')
 add('lessons/market-day.html?v=3','До сеанса. Зимний рынок','Уроки')
 add('lessons/day-quest.html?v=2','До сеанса. Первая часть','Уроки')
 add('wrapped-2026.html','Итоги 2026 года','Отчёты')
@@ -140,7 +143,7 @@ add('lessons/homework-meeting.html','Где встретимся?','Домашк
 add('lessons/2026-12-11-notebook-fix.html','Следы в школе. Разбор ошибок','Уроки')
 add('lessons/winter/2026-12-04-rain.html','Окно между дождями','Уроки')
 add('lessons/winter/2026-12-09-map.html','Поворот у книжного','Уроки')
-add('hsk2-december.html','План HSK 2 на декабрь','Справочники')
+add('hsk2-december.html','Архив. План HSK 2 на декабрь 2026','Справочники')
 add('report-6.html','Итоги абонемента №6. Ноябрь и декабрь 2026','Отчёты')
 add(get('#homework a')?.getAttribute('href'),get('#homework label')?.textContent||'Задание','Домашки')
 add('trainer.html','Слова, аудирование и прописи','Тренажёры')
@@ -157,6 +160,8 @@ document.querySelectorAll('#trainers a[href],#new-student-lesson a[href],.hero a
  add(url,title,/homework/.test(url)?'Домашки':lessonFor('2026-11-22')===url||/^lessons\/2026|^lessons\/riddle|^hsk2-(backpack|tickets)/.test(url)?'Уроки':'Тренажёры')
 })
 const covers={
+ 'lessons/mitten.html?v=1':'lessons/media/mitten/cover.webp',
+ 'hsk2-spring.html':'assets/topics/dates.webp',
  'lessons/lanterns.html?v=1':'lessons/media/lanterns/street.webp',
  'lessons/market-day.html?v=3':'lessons/market.webp',
  'lessons/day-quest.html?v=2':'lessons/media/day/0.webp',
@@ -505,7 +510,7 @@ function celebrate(reason,force=false){
 const theme={
  askarchinese:['На связи агент','Собери номер из трёх пар. В каждой записи звучат две цифры.','Принять звонок','Номер собран','Назови весь номер. В телефоне единица звучит как yāo.','Клуб Аскара','Код'],
  katya:['Дневники подруг','Восстанови дневник по голосовым. Слушай, кто что делает и когда.','Включить дневник','Дневник восстановлен','Сравни утро девочек и расскажи о своём.','Студия Кати','Дневник'],
- lera:['Где искать Сяоюй?','Сообщения приходят одно за другим. Отметь, как меняется маршрут.','Получить улику','Маршрут восстановлен','Объясни бабушке, где теперь девочка и где её ждать.','Бюро Леры','Улика']
+ lera:['Три сообщения из школы','Вспомни, как сказать «в классе» и «у школьных ворот». Послушай, где ждут девочку.','Получить улику','Маршрут восстановлен','Объясни бабушке, где теперь девочка и где её ждать.','Бюро Леры','Улика']
 }[s]
 const scenes={
 askarchinese:[
@@ -519,7 +524,7 @@ katya:[
 lera:[
  ['notebook-fix/s-jiaoshi','Где девочка в начале?','她现在在教室。','Tā xiànzài zài jiàoshì.','教室','图书馆','校门口','Слушай слово после второго zài.'],
  ['notebook-fix/s-dengta','Где ждёт бабушка?','她奶奶在校门口等她。','Tā nǎinai zài xiàoménkǒu děng tā.','校门口','教室','图书馆','Место названо перед 等她 — ждёт её.'],
- ['notebook-fix/s-library','Куда ушла Сяоюй?','她现在不在教室，在图书馆。她奶奶还在校门口等她。','Tā xiànzài bú zài jiàoshì, zài túshūguǎn. Tā nǎinai hái zài xiàoménkǒu děng tā.','图书馆','校门口','教室','不在 отрицает первое место. Бабушка остаётся у ворот.']]
+ ['notebook-fix/s-library','Куда ушла девочка?','她现在不在教室，在图书馆。她奶奶还在校门口等她。','Tā xiànzài bú zài jiàoshì, zài túshūguǎn. Tā nǎinai hái zài xiàoménkǒu děng tā.','图书馆','校门口','教室','不在 отрицает первое место. Бабушка остаётся у ворот.']]
 }[s]
 const sceneKey=s+':listening-room:dec12'
 const getScene=()=>{const v=safeJSON(read(sceneKey));return Array.isArray(v.steps)&&v.steps.length===3?v:{steps:[{},{},{}],current:0}}
@@ -531,8 +536,10 @@ function soundTrace(){
 }
 function highlights(){
  const greeting='<a class="yearLink" href="wrapped-2026.html"><span><span lang="zh-CN">新年快乐</span> Лера, с Новым годом!</span><strong>Итоги 2026 года '+icon('go')+'</strong></a>'
- const lesson=link?'<a class="lanternLink" href="'+escape(cards[0][2])+'"><div><span>'+escape(get('#new-student-lesson .new-lesson-label').textContent)+'</span><strong>'+escape(cards[0][0])+'</strong><p>Помоги Сяоюй найти дорогу к книжному.</p><b>Открыть урок '+icon('go')+'</b></div></a>':''
- return '<div class="highlights">'+greeting+lesson+'</div>'
+ const lessonLabel=assigned?get('#new-student-lesson .new-lesson-label').textContent:'Материалы к уроку '+fmt(date(d.lesson_date.slice(0,10)))
+ const lesson=link?'<a class="lanternLink" href="'+escape(cards[0][2])+'"><div><span>'+escape(lessonLabel)+'</span><strong>'+escape(cards[0][0])+'</strong><p>На катке пропала варежка. Поможешь Линь её найти?</p><b>Открыть урок '+icon('go')+'</b></div></a>':''
+ const plan='<a class="springPlan" href="hsk2-spring.html"><span>План подготовки к HSK 2</span><strong>Январь — март 2027 '+icon('go')+'</strong></a>'
+ return '<div class="highlights">'+greeting+lesson+plan+'</div>'
 }
 function room(hero){
  const schedule='<a class="appointment" href="#dates">'+(next?'<strong>'+fmt(date(next[0]))+'</strong> '+clock:'Расписание')+icon('right')+'</a>'
@@ -564,11 +571,11 @@ function runScene(){
  const i=a.current,v=a.steps[i],q=scenes[i],finished=a.steps.every(k=>k.ok),choices=q.slice(4,7)
  const active=a.started&&!finished
  const done=a.steps.filter(k=>k.ok).length
- const reel='<div class="reel">'+a.steps.map((k,j)=>'<button data-part="'+j+'" '+(k.ok?'':'disabled')+' class="'+(k.ok?'got':active&&i===j?'now':'')+'">'+(k.ok?escape(scenes[j][4]):s==='askarchinese'?'••':s==='katya'?['Кэ-кэ','Сяоюй','Обед'][j]:['Школа','Бабушка','Сяоюй'][j])+'</button>').join('')+'</div>'
+ const reel='<div class="reel">'+a.steps.map((k,j)=>'<button data-part="'+j+'" '+(k.ok?'':'disabled')+' class="'+(k.ok?'got':active&&i===j?'now':'')+'">'+(k.ok?escape(scenes[j][4]):s==='askarchinese'?'••':s==='katya'?['Кэ-кэ','Сяоюй','Обед'][j]:['Школа','Бабушка','Подруга'][j])+'</button>').join('')+'</div>'
  const tag=finished?'Разминка пройдена':active?theme[6]+' '+(i+1)+' из 3':'Разминка на слух'
  const text=finished?theme[4]:active?(v.ok?q[2]:s==='askarchinese'?'Введи цифры на клавиатуре телефона.':s==='katya'?'Меняй время по полчаса кнопками − и +.':'Послушай и выбери место.'):theme[1]
  copy.innerHTML=live?original:'<span class="tag">'+tag+'</span><h2>'+(finished?theme[3]:active?q[1]:theme[0])+'</h2><p>'+escape(text)+'</p>'+(finished?'<a class="cta" href="#voice">Записать ответ</a>':'<button id="listenNow" class="cta">'+icon(active?'sound':'play')+(active?'Слушать ещё':theme[2])+'</button>')
- if(live){$('.after').hidden=true;dock.innerHTML=noHomework?'<a class="more" href="'+escape(cards[0][2])+'">Открыть материал урока</a>':'<a class="more" href="#homework">К домашней работе</a>';return}
+ if(live){$('.after').hidden=true;dock.innerHTML=assigned&&noHomework?'<a class="more" href="'+escape(cards[0][2])+'">Открыть материал урока</a>':noHomework?'<a class="more" href="hsk2-spring.html">План занятий</a>':'<a class="more" href="#homework">К домашней работе</a>';return}
  let controls=''
  if(active&&!v.ok){
  if(s==='askarchinese')controls='<div class="dial">'+[1,2,3,4,5,6,7,8,9,0].map(n=>'<button data-digit="'+n+'">'+n+'</button>').join('')+'<button id="erase" aria-label="Стереть цифру">⌫</button></div>'
@@ -625,7 +632,7 @@ function render(){
   const family='<div class="pair"><article><small>Игорь, преподаватель / '+fmt(date(last[0]))+'</small><h2>Что получилось</h2><p>'+summary+'</p><h2>Как помочь дома</h2><p>'+tip+'</p><a class="more" href="'+base+'#parents">Полный отчёт и журнал '+icon('right')+'</a></article><article><h2>Абонемент №'+d.subscription+'</h2><div class="ring" style="--pct:'+count*10+'%"><div><b>'+count+' / 10</b>проведено</div></div><strong>Остаток по журналу — '+(10-count)+(plural(10-count))+'</strong><p>'+(next?'Ближайший урок '+fmt(date(next[0]))+'<br>'+clock:'Дата уточняется')+'</p></article></div>'
  const greet='<div class="row greeting"><h1>'+['Привет, '+name+'!','Расписание','Родителям'][page]+'</h1>'+(page===1?'<button id="nearest">К ближайшему уроку</button>':'<span>'+(page===2?name:fmt(now,{weekday:'long',day:'numeric',month:'long'}))+'</span>')+'</div>'
  const quick='<div class="quick"><a data-symbol="习" href="#homework">'+(done?'Домашка отмечена':'Моя домашка')+'</a><a data-symbol="说" href="#voice">Мой голос</a><a data-symbol="学" href="#progress">Мой прогресс</a><a data-symbol="书" href="#trainers">Материалы</a></div>'
- $('main').innerHTML=!page?highlights()+room(hero)+toolbox+mapView():page>2?screen(page,done,st)+navigation:greet+(page===2?family+soundTrace()+reportView()+brief(st,done)+familyGame()+chart(st):'<div class="pair">'+(page?'<article id="agenda"></article>':hero)+cal+'</div>'+(page?'<p class="note">Зелёные даты — проведённые уроки. Точки — план. Зачёркнутые даты — отмены и переносы.</p>'+meetings()+'':quick+toolbox+mapView()))
+ $('main').innerHTML=!page?highlights()+room(hero)+toolbox+mapView():page>2?screen(page,done,st)+navigation:greet+(page===2?family+soundTrace()+reportView()+brief(st,done)+familyGame()+chart(st):'<div class="pair">'+(page?'<article id="agenda"></article>':hero)+cal+'</div>'+(page?'<p class="note">6 и 8 января занимаемся в 10:00 МСК. После каникул ориентируемся на среду и пятницу в 19:00 МСК.</p><a class="more" href="hsk2-spring.html">План на январь — март '+icon('right')+'</a><p class="note">Зелёные даты — проведённые уроки. Точки — план. Зачёркнутые даты — отмены и переносы.</p>'+meetings()+'':quick+toolbox+mapView()))
  if(page===1){
   if(location.hash==='#dates'&&next){sel=next[0];month=date(sel);month.setDate(1)}
   calendar()
@@ -669,7 +676,7 @@ mode.textContent='body.fresh{display:block!important;background:#f5f6f8!importan
 mode.textContent+='student-desk #homework,student-desk #parents,student-desk #progress,student-desk #subscription-history{width:100%;max-width:100%;min-width:0;box-sizing:border-box;overflow-wrap:anywhere} student-desk .card{border-radius:22px;box-shadow:0 6px 26px #15273a09} student-desk #parents .legacy{max-width:100%;overflow:auto} student-desk .table-scroll{overflow:auto} student-desk .btn{white-space:normal} student-desk #homework{margin:0} student-desk .voice-settings select{max-width:100%}'
 document.head.append(mode)
 const css=document.createElement('link')
-css.rel='stylesheet';css.href=assets+'desk.css?v=18'
+css.rel='stylesheet';css.href=assets+'desk.css?v=19'
 const panel=document.createElement('div')
 panel.className='desk'
 panel.innerHTML='<a class="skipDesk" href="#content">К содержанию</a><header><div class="wrap"><div id="brand"><b lang="zh">中</b><a href="#home">Мой китайский</a></div><nav><a href="#home">Главная</a><a href="#dates">Календарь</a><a href="#family">Родителям</a></nav><button id="avatar" aria-label="Подсказка от друга">'+companion()+'</button><div id="bubble" role="status" hidden></div></div></header><main id="content" class="wrap" tabindex="-1"></main><footer class="wrap"><a href="#trainers">Материалы</a><button id="motion"></button></footer>'
@@ -685,12 +692,12 @@ panel.querySelector('nav').innerHTML=rails.map(([u,t,label,path])=>'<a data-shor
 const course={
  askarchinese:['Я могу принять заказ','Сейчас тренируем цифры в телефонном номере.','Назвать игрока и заказать ему напиток без образца.','Игрок передумал. Сможешь изменить заказ?','Сыграйте за другого игрока и закажите другое блюдо.','Блюда и цифры','Две цифры на слух','Звонок с новым заказом'],
  katya:['Я могу рассказать о своём дне','Сейчас различаем время подъёма и завтрака.','Назвать три действия по порядку, используя 先 и 然后.','А как проходит утро в выходной?','Предложите другое время и попросите перестроить рассказ.','Время и еда','Два расписания','Мой выходной'],
- lera:['Я могу объяснить, где мы встретимся','Сейчас ищем место встречи в сообщении без пиньиня.','Сказать, где Сяоюй, где её ждут и куда идти.','Если встречу перенесли, что скажешь бабушке?','Поменяйте место встречи и попросите пересказать сообщение.','Слова и места','Сообщение на слух','Новая точка встречи']
+ lera:['Как вернуть потерянную вещь','Сначала вспоминаем, как объяснить дорогу.','Затем учимся спрашивать, чья вещь, и договариваться о встрече.','Где ты подождёшь подругу?','Поменяйте цвет или место встречи и попросите Леру ответить ещё раз.','Цвет и место','Чья это вещь?','Встреча у входа']
 }[s]
 function pathway(){
  const a=getScene(),n=a.steps.filter(z=>z.ok).length
  const state=a.steps.map((v,i)=>'<li><span>'+scenes[i][1]+'</span><b>'+(!v.first?'Ещё нет ответа':!v.ok?'Попробуй ещё':v.first!==scenes[i][4]?'После исправления':v.hintFirst?'С подсказкой':'С первого раза')+'</b></li>').join('')
- return '<section class="study journey"><small>Моя цель</small><h2>'+course[0]+'</h2><ol>'+course.slice(5).map((v,i)=>'<li><small>'+['Повторение','Практика','Следующий шаг'][i]+'</small><b>'+v+'</b></li>').join('')+'</ol><p>'+course[1]+' '+course[2]+'</p><details><summary>Как прошла разминка · '+n+' из 3</summary><ul>'+state+'</ul><p>Здесь видны ответы в этом браузере. Самостоятельный рассказ проверим с преподавателем.</p></details><a class="more" href="'+(n===3?'#voice':'#home')+'">'+(n===3?'Записать рассказ':'К разминке')+' →</a></section>'
+ return '<section class="study journey"><small>Моя цель</small><h2>'+course[0]+'</h2><ol>'+course.slice(5).map((v,i)=>'<li><small>'+['Повторение','Практика','Следующий шаг'][i]+'</small><b>'+v+'</b></li>').join('')+'</ol><p>'+course[1]+' '+course[2]+'</p><a class="more" href="hsk2-spring.html">План подготовки к HSK 2 '+icon('right')+'</a><details><summary>Как прошла разминка · '+n+' из 3</summary><ul>'+state+'</ul><p>Здесь видны ответы в этом браузере. Самостоятельный рассказ проверим с преподавателем.</p></details><a class="more" href="'+(n===3?'#voice':'#home')+'">'+(n===3?'Записать рассказ':'К разминке')+' →</a></section>'
 }
 function compareVoice(items,urls){
  const area=$('#compareVoice')
@@ -791,7 +798,7 @@ function transitionSection(move=false){
 function familyUI(){
  const main=$('main'),g=main.querySelector('.greeting'),pair=main.querySelector('.pair')
  if(!pair)return
- const topics={askarchinese:['Заказ для команды','Распознать две цифры на слух','Спросите, какие две цифры назвал агент. Затем поменяйтесь ролями.','Один, затем ноль. В номере единица может звучать как yāo.'],katya:['День двух подруг','Отличить подъём от завтрака','Попросите Катю назвать время подъёма Кэ-кэ. Пусть покажет его на часах.','Первое время — подъём. Второе — завтрак.'],lera:['В аптеке','Услышать, где находится девочка','Попросите Леру объяснить, где сейчас Сяоюй и где её ждут.','Сяоюй в библиотеке, бабушка у школьных ворот. 不在 означает, что девочки там нет.']}[s]
+ const topics={askarchinese:['Заказ для команды','Распознать две цифры на слух','Спросите, какие две цифры назвал агент. Затем поменяйтесь ролями.','Один, затем ноль. В номере единица может звучать как yāo.'],katya:['День двух подруг','Отличить подъём от завтрака','Попросите Катю назвать время подъёма Кэ-кэ. Пусть покажет его на часах.','Первое время — подъём. Второе — завтрак.'],lera:['В аптеке','Услышать, где находится девочка','Попросите Леру объяснить, где сейчас девочка и где её ждут.','Девочка в библиотеке, бабушка у школьных ворот. 不在 означает, что девочки там нет.']}[s]
  const i=s==='lera'?2:0,q=scenes[i],box=document.createElement('section')
  box.className='review'
  const nav=['Урок','Вместе','Результаты','Расписание']
@@ -816,6 +823,17 @@ function familyUI(){
   letter.insertAdjacentHTML('beforeend','<a class="cta" href="wrapped-2026.html">Итоги 2026 года '+icon('go')+'</a>')
   box.querySelector('.sample').style.backgroundImage='none'
   box.querySelector('.sample').innerHTML='<img alt="Зимний рынок" src="lessons/market.webp" style="width:100%;height:auto;border-radius:16px"><a class="more" href="lessons/market-day.html?v=3">Вернуться на рынок</a><a class="more" href="#journal">Баланс и журнал</a>'
+ }
+ if(last[0]==='2026-12-30'){
+  const letter=box.querySelector('.letter')
+  letter.querySelector('h2').textContent='Под фонарями'
+  letter.querySelector('p').textContent='На последнем уроке года Лера повторила знакомые слова и разобрала новые. Тренировались объяснять дорогу и договариваться о встрече.'
+  letter.querySelector('strong').textContent='Абонемент №'+d.subscription+' оплачен'
+  letter.querySelector('p:last-of-type').textContent='Проведено '+count+' из 10 занятий. Осталось '+(10-count)+plural(10-count)+'. Урок 1 января отменён без списания. 6 и 8 января встречаемся в 10:00 МСК.'
+  letter.querySelector('#tryIt').hidden=true
+  letter.insertAdjacentHTML('beforeend','<a class="cta" href="hsk2-spring.html">План HSK 2 на январь — март '+icon('go')+'</a>')
+  box.querySelector('.sample').style.backgroundImage='none'
+  box.querySelector('.sample').innerHTML='<img alt="Зимняя улица под фонарями" src="lessons/media/lanterns/street.webp" style="width:100%;height:auto;border-radius:16px"><a class="more" href="lessons/lanterns.html?v=1">Открыть «Под фонарями»</a><a class="more" href="#journal">Баланс и журнал</a><a class="more" href="wrapped-2026.html">Итоги 2026 года</a>'
  }
  const panes=[...box.children].slice(1),buttons=[...box.querySelectorAll('.switcher button')]
  const old=[...main.children].filter(x=>x!==pair&&x!==g)

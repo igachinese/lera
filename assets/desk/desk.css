@@ -491,12 +491,14 @@ html{scroll-padding-bottom:85px}
 .yearLink [lang]{font-size:1.1em}
 .highlights strong{display:flex;align-items:center;gap:16px;font:700 clamp(25px,3.2vw,40px)/1.1 var(--cover)}
 .yearLink svg{width:26px;height:26px;color:var(--gold)}
-.highlights .lanternLink{min-height:clamp(252px,24vw,330px);background-color:var(--forest);background-image:linear-gradient(90deg,var(--forest) 15%,rgba(16,57,52,.93) 32%,rgba(16,57,52,.47) 49%,transparent 65%),url(../../lessons/media/lanterns/street.webp);background-size:cover,78% auto;background-position:center,right 29%}
+.highlights .lanternLink{min-height:clamp(252px,24vw,330px);background-color:var(--forest);background-image:linear-gradient(90deg,var(--forest) 20%,rgba(16,57,52,.91) 36%,rgba(16,57,52,.63) 51%,transparent 67%),url(../../lessons/media/mitten/cover.webp);background-size:cover,74% auto;background-position:center,right 62%}
 .lanternLink>div{max-width:60%}
 .lanternLink span{display:block;color:var(--gold);font-weight:600;margin-bottom:12px}
-.lanternLink strong{font-size:clamp(34px,4.2vw,58px);letter-spacing:-.03em}
+.lanternLink strong{font-size:clamp(34px,3.8vw,56px);letter-spacing:-.03em;text-wrap:balance}
 .lanternLink p{margin:8px 0 0;max-width:24em;font-size:clamp(15px,1.4vw,19px);text-wrap:balance}
 .lanternLink b{display:inline-flex;align-items:center;gap:14px;color:var(--forest);background:var(--gold);padding:14px 21px;border-radius:15px;margin-top:24px}
+.highlights .springPlan{background:var(--paper);color:var(--forest);display:flex;flex-flow:row wrap;align-items:center;justify-content:space-between;gap:8px 20px;padding-block:18px;font-size:clamp(16px,1.8vw,22px);font-weight:650}
+.highlights .springPlan strong{font:500 clamp(15px,1.4vw,18px)/1.45 var(--font);gap:10px;color:var(--accent)}
 .highlights svg{flex:none;transition:transform .23s}
 .highlights a:hover svg{transform:translateX(5px)}
 @media(max-width:720px){
@@ -505,7 +507,7 @@ html{scroll-padding-bottom:85px}
  .highlights .yearLink{min-height:106px;background-size:cover,auto 156%;background-position:center,right 40%}
  .yearLink>span{font-size:14px}
  .yearLink [lang]{display:none}
- .highlights .lanternLink{min-height:272px;background-image:linear-gradient(0deg,var(--forest) 0%,rgba(16,57,52,.92) 30%,transparent 73%),linear-gradient(88deg,rgba(16,40,47,.52),transparent 82%),url(../../lessons/media/lanterns/street.webp);background-size:cover,cover,cover;background-position:center,center,57% 35%;justify-content:flex-end}
+ .highlights .lanternLink{min-height:292px;background-image:linear-gradient(0deg,var(--forest) 21%,rgba(16,57,52,.93) 36%,transparent 61%),linear-gradient(67deg,rgba(16,40,47,.78) 15%,transparent 70%),url(../../lessons/media/mitten/cover.webp);background-size:cover,cover,max(100%,425px) auto;background-position:center,center,75% top;justify-content:flex-end}
  .lanternLink>div{max-width:100%}
  .lanternLink span{margin-bottom:6px;font-size:14px}
  .lanternLink p{display:none}
@@ -514,8 +516,8 @@ html{scroll-padding-bottom:85px}
 @media(max-width:400px){
  .highlights a{padding:17px}
  .highlights .yearLink{background-image:linear-gradient(90deg,var(--midnight) 24%,rgba(16,32,67,.72) 57%,transparent 100%),url(new-year.webp)}
- .highlights .lanternLink{background-position:center,center,61% 40%}
- .lanternLink strong{font-size:clamp(28px,9vw,34px)}
+ .highlights .lanternLink{background-position:center,center,78% top}
+ .lanternLink strong{font-size:clamp(26px,8.35vw,34px)}
  .yearLink strong{font-size:clamp(21px,7vw,25px)}
 }
 @media(prefers-reduced-motion:reduce){.highlights svg{transition:none}.highlights a:hover svg{transform:none}}
