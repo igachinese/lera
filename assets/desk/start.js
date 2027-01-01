@@ -122,7 +122,7 @@ function heroView(done){
 const lessons={
  askarchinese:{'11-01':'professii-askar.html','11-15':'askar-fc.html','11-22':'lessons/2026-11-22-press-room.html','11-29':'lessons/riddle-fair.html','12-07':'lessons/2026-12-06-team-snack.html'},
  katya:{'10-18':'time-trainer.html','10-25':'time-trainer.html','11-22':'lessons/2026-11-22-daily-routine.html','12-06':'lessons/two-days.html'},
- lera:{'2027-01-06':'lessons/mitten.html?v=1','12-30':'lessons/lanterns.html?v=1','12-28':'lessons/market-day.html?v=3','12-23':'lessons/day-quest.html?v=2','12-18':'lessons/winter/2026-12-04-rain.html','12-16':'lessons/winter/2026-12-04-rain.html','12-13':'lessons/winter/2026-12-04-rain.html','11-18':'hsk2-backpack.html','11-20':'hsk2-tickets.html','11-25':'lessons/2026-11-25-platform-change.html','11-27':'lessons/rail-time.html','12-02':'lessons/2026-12-02-school-mystery.html','12-04':'lessons/2026-12-02-school-mystery.html#pharmacy','12-09':'lessons/winter/2026-12-04-rain.html'}
+ lera:{'2027-01-06':'lessons/mitten.html?v=2','12-30':'lessons/lanterns.html?v=1','12-28':'lessons/market-day.html?v=3','12-23':'lessons/day-quest.html?v=2','12-18':'lessons/winter/2026-12-04-rain.html','12-16':'lessons/winter/2026-12-04-rain.html','12-13':'lessons/winter/2026-12-04-rain.html','11-18':'hsk2-backpack.html','11-20':'hsk2-tickets.html','11-25':'lessons/2026-11-25-platform-change.html','11-27':'lessons/rail-time.html','12-02':'lessons/2026-12-02-school-mystery.html','12-04':'lessons/2026-12-02-school-mystery.html#pharmacy','12-09':'lessons/winter/2026-12-04-rain.html'}
 }[s]
 const lessonFor=x=>lessons[x]||(x?.startsWith('2026-')&&lessons[x.slice(5)])
 const catalog=new Map()
@@ -160,7 +160,7 @@ document.querySelectorAll('#trainers a[href],#new-student-lesson a[href],.hero a
  add(url,title,/homework/.test(url)?'Домашки':lessonFor('2026-11-22')===url||/^lessons\/2026|^lessons\/riddle|^hsk2-(backpack|tickets)/.test(url)?'Уроки':'Тренажёры')
 })
 const covers={
- 'lessons/mitten.html?v=1':'lessons/media/mitten/cover.webp',
+ 'lessons/mitten.html?v=2':'lessons/media/mitten/cover.webp',
  'hsk2-spring.html':'assets/topics/dates.webp',
  'lessons/lanterns.html?v=1':'lessons/media/lanterns/street.webp',
  'lessons/market-day.html?v=3':'lessons/market.webp',

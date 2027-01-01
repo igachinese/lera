@@ -4,7 +4,8 @@ const $=q=>document.querySelector(q), all=q=>[...document.querySelectorAll(q)];
 const main=$('main'), menu=$('dialog'), track=$('#track div'), motion=matchMedia('(prefers-reduced-motion: reduce)');
 const KEY='lera.mitten.20270106.1', offline=window.mittenData, mem={}, clip=new Audio();
 const bank=[...['cover','friends','lin','jie','both','glove','bag','gate','fruit'].map(i=>i+'.webp'), ...rinkCues.text.map((_,i)=>i+'.mp3'),...rinkCues.scenes.flatMap((_,i)=>['scene'+i+'.mp4','scene'+i+'-dub.mp4'])];
-const file=f=>'media/mitten/'+f+'?v=1', url=f=>offline?.[f]||mem[f]||file(f);
+const revised=new Set(['glove.webp','scene2.mp4','scene2-dub.mp4']);
+const file=f=>'media/mitten/'+f+(revised.has(f)?'?v=2':'?v=1'), url=f=>offline?.[f]||mem[f]||file(f);
 let s={}, t={}, rink, toastTimer, capRAF, snowRAF, busy=false, ready=!!offline, label=offline?'Все материалы на устройстве':'Загрузить всё для урока';
 try{s=JSON.parse(localStorage.getItem(KEY))||{}}catch{}
 const steps=[
